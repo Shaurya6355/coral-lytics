@@ -1,0 +1,231 @@
+// MapLibre setup, land/ocean layers, temperature layer (local + live NOAA),
+// and survey dot/group rendering. Ported from the reference mockup's initMap,
+// oceanVis, drawTemp, drawAll, agg and regroup, plus the live NOAA path added
+// for SPEC.md section 9 (the mockup only draws the Hispaniola 2005 local file).
+import maplibregl from 'maplibre-gl';
+import { state } from './state.js';
+import { balance, ymy, ymm, monthSamples, classOf, DOTC } from './data.js';
+import { monthAnomaly } from './noaa.js';
+
+const OCEANS = [['Pacific Ocean', -150, 8, 0, 6], ['Atlantic Ocean', -38, 14, 0, 6], ['Atlantic Ocean', -58.4, 14.6, 4, 7], ['Indian Ocean', 78, -14, 0, 6], ['Caribbean Sea', -67.2, 14.9, 3.5, 8], ['Gulf of Mexico', -90, 24.5, 3.5, 8], ['Red Sea', 38.3, 20.5, 3.5, 8], ['Arabian Sea', 64, 14, 3.5, 7], ['South China Sea', 113, 13.5, 3.5, 7], ['Coral Sea', 153, -17.5, 3.5, 7], ['Philippine Sea', 132, 19, 3.5, 7], ['Timor Sea', 127, -11, 4, 8], ['Java Sea', 110.5, -5, 4, 8]];
+const EMPTY = { type: 'FeatureCollection', features: [] };
+const FIT_PAD = { top: 70, bottom: 40, left: 390, right: 440 };
+
+let handlers = { onRegionClick: null, onGroupClick: null, onSampleClick: null };
+export function setMapHandlers(h) { handlers = { ...handlers, ...h }; }
+
+export function initMap(container) {
+  return new Promise(resolve => {
+    const map = new maplibregl.Map({
+      container, style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#FFFFFF' } }] },
+      center: [-150, 8], zoom: 1.6, attributionControl: false, renderWorldCopies: false, dragRotate: false, pitchWithRotate: false, fadeDuration: 0,
+    });
+    state.map = map;
+    map.on('load', () => {
+      map.addSource('temp', { type: 'geojson', data: EMPTY });
+      map.addSource('land', { type: 'geojson', data: state.LAND });
+      map.addSource('bbox', { type: 'geojson', data: EMPTY });
+      map.addSource('all', { type: 'geojson', data: EMPTY });
+      map.addSource('cur', { type: 'geojson', data: EMPTY });
+      map.addLayer({ id: 'temp', type: 'fill', source: 'temp', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': .9, 'fill-antialias': false } });
+      map.addLayer({ id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#E9E2CF' } });
+      map.addLayer({ id: 'coast', type: 'line', source: 'land', paint: { 'line-color': '#C9BFA6', 'line-width': .8 } });
+      map.addLayer({ id: 'bbox', type: 'line', source: 'bbox', paint: { 'line-color': '#0A0A0A', 'line-width': 1, 'line-dasharray': [3, 3], 'line-opacity': .55 } });
+      map.addLayer({ id: 'all', type: 'circle', source: 'all', paint: { 'circle-color': ['get', 'c'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 2.6, 8, 4.2, 12, 6.5], 'circle-opacity': .8, 'circle-stroke-color': '#fff', 'circle-stroke-width': .6 } });
+      map.addLayer({ id: 'cur', type: 'circle', source: 'cur', paint: { 'circle-color': ['get', 'c'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 4.5, 8, 7.5, 12, 10], 'circle-stroke-color': ['case', ['==', ['get', 'k'], 0], '#9AA3AC', '#FFFFFF'], 'circle-stroke-width': 1.6 } });
+      OCEANS.forEach(([name, lon, lat, z0, z1]) => {
+        const el = document.createElement('div'); el.className = 'olab'; el.textContent = name;
+        const m = new maplibregl.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
+        state.markers.push({ m, el, z0, z1 });
+      });
+      map.on('zoom', oceanVis);
+      map.on('moveend', () => regroup());
+      map.on('click', onClick);
+      map.on('mousemove', onMove);
+      state.ready = true;
+      oceanVis();
+      resolve(map);
+    });
+  });
+}
+
+function oceanVis() {
+  const z = state.map.getZoom();
+  state.markers.forEach(o => { if (o.z0 != null) o.el.style.display = z >= o.z0 && z <= o.z1 ? '' : 'none'; });
+}
+
+export function worldView(dur) {
+  state.map.fitBounds([[-172, -40], [186, 52]], { padding: { top: 70, bottom: 170, left: 20, right: 20 }, duration: dur || 0 });
+}
+
+export function fitRegion(reg, dur) {
+  const [w, s, e, n] = lonBoxLocal(reg);
+  state.map.fitBounds([[w, s], [e, n]], { padding: FIT_PAD, duration: dur || 0 });
+}
+function lonBoxLocal(r) {
+  let [w, s, e, n] = r.bbox;
+  if (r.lon360) { if (w > 180) w -= 360; if (e > 180) e -= 360; if (e < w) e += 360; }
+  return [w, s, e, n];
+}
+
+export function setBBox(reg) {
+  const [w, s, e, n] = lonBoxLocal(reg);
+  state.map.getSource('bbox').setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[w, s], [e, s], [e, n], [w, n], [w, s]] } });
+}
+export function clearBBox() { state.map.getSource('bbox') && state.map.getSource('bbox').setData(EMPTY); }
+
+/* ---------- temperature layer (local Hispaniola 2005 file, else live NOAA) */
+let tempTimer = null, tempToken = 0;
+const monthCache = new Map();
+
+function cellFeature(lo, la, h, v) {
+  return { type: 'Feature', properties: { c: balance(v) }, geometry: { type: 'Polygon', coordinates: [[[lo - h, la - h], [lo + h, la - h], [lo + h, la + h], [lo - h, la + h], [lo - h, la - h]]] } };
+}
+
+function requestBoxes(reg) {
+  const [w, s, e, n] = reg.bbox;
+  if (!reg.lon360) return [[w, s, e, n]];
+  const wN = w > 180 ? w - 360 : w, eN = e > 180 ? e - 360 : e;
+  if (e <= 180) return [[w, s, e, n]];
+  if (w >= 180) return [[wN, s, eN, n]];
+  return [[w, s, 180, n], [-180, s, eN, n]]; // crosses the date line: two requests
+}
+
+function fetchMonthCells(reg, y, m) {
+  const key = `${reg.id}|${y}|${m}`;
+  if (monthCache.has(key)) return monthCache.get(key);
+  const p = (async () => {
+    const boxes = requestBoxes(reg);
+    const out = [];
+    for (const box of boxes) {
+      const stride = (box[2] - box[0]) > 30 ? 10 : 5, cellDeg = stride * .05;
+      const cells = await monthAnomaly(box, y, m);
+      for (const [lo, la, v] of cells) { let lon = lo; if (reg.lon360 && lon < 0) lon += 360; out.push([lon, la, v, cellDeg]); }
+    }
+    return out;
+  })();
+  monthCache.set(key, p);
+  p.catch(() => monthCache.delete(key));
+  return p;
+}
+
+function setTempFeatures(cells) {
+  const f = cells.map(([lo, la, v, cellDeg]) => cellFeature(lo, la, cellDeg / 2, v));
+  state.map.getSource('temp').setData({ type: 'FeatureCollection', features: f });
+}
+
+export function drawTemp() {
+  const reg = state.reg, src = state.map.getSource('temp');
+  if (!state.tempOn || !reg) { src.setData(EMPTY); clearTimeout(tempTimer); return; }
+  const y = ymy(state.ym), m = ymm(state.ym) + 1;
+  if (y === 2005 && reg.slug.startsWith('hispaniola')) {
+    clearTimeout(tempTimer);
+    const key = `2005-${String(m).padStart(2, '0')}`, g = state.SSTA.ssta[key];
+    if (!g) { src.setData(EMPTY); return; }
+    const h = state.SSTA.cell_deg / 2, f = [];
+    state.SSTA.lats.forEach((la, r) => state.SSTA.lons.forEach((lo, c) => { const v = g[r][c]; if (v == null) return; f.push(cellFeature(lo, la, h, v)); }));
+    src.setData({ type: 'FeatureCollection', features: f });
+    return;
+  }
+  if (y < 1985 || (y === 1985 && m < 4)) { clearTimeout(tempTimer); src.setData(EMPTY); return; }
+  // Live NOAA path: debounce 400ms, keep the previous cells on screen while loading,
+  // prefetch the neighbouring months once the current one resolves.
+  clearTimeout(tempTimer);
+  const myTok = ++tempToken, myReg = reg, myY = y, myM = m;
+  tempTimer = setTimeout(async () => {
+    try {
+      const cells = await fetchMonthCells(myReg, myY, myM);
+      if (tempToken !== myTok || state.reg !== myReg) return;
+      setTempFeatures(cells);
+    } catch (e) {
+      console.warn('NOAA monthly temperature layer failed', e);
+    }
+    fetchMonthCells(myReg, ymy(state.ym - 1), ymm(state.ym - 1) + 1).catch(() => {});
+    fetchMonthCells(myReg, ymy(state.ym + 1), ymm(state.ym + 1) + 1).catch(() => {});
+  }, 400);
+}
+
+export function setTemp(on) { state.tempOn = on; drawTemp(); }
+
+/* ---------- survey dots (the "Show all surveys" layer) */
+export function drawAll() {
+  const src = state.map.getSource('all');
+  if (!state.showAll || !state.reg) { src.setData(EMPTY); return; }
+  const v = state.D.samples, S = state.D.sites, seen = new Set(), f = [];
+  for (const i of state.by.get(state.reg.id) || []) {
+    const si = v.site[i], key = si + '|' + Math.floor(v.date[i] / 100);
+    if (seen.has(key)) continue; seen.add(key);
+    f.push({ type: 'Feature', properties: { c: DOTC[v.cls[i]] }, geometry: { type: 'Point', coordinates: [S.lon[si], S.lat[si]] } });
+  }
+  src.setData({ type: 'FeatureCollection', features: f });
+}
+export function setAll(on) { state.showAll = on; drawAll(); }
+
+/* ---------- grouping sites close together for the current month */
+export function agg(idx) {
+  const v = state.D.samples, S = state.D.sites, m = new Map();
+  for (const i of idx) {
+    const si = v.site[i], c = S.cg[si];
+    let o = m.get(c);
+    if (!o) m.set(c, o = { cg: c, lon: S.lon[si], lat: S.lat[si], sites: new Set(), ix: [] });
+    o.sites.add(si); o.ix.push(i);
+  }
+  return [...m.values()].map(o => {
+    const pbs = o.ix.map(i => v.pb[i]), mean = pbs.reduce((a, b) => a + b, 0) / pbs.length;
+    o.mean = mean; o.cls = classOf(mean); o.sites = [...o.sites];
+    return o;
+  });
+}
+
+export function regroup() {
+  if (!state.ready || !state.reg) return;
+  state.markers.filter(o => o.cl).forEach(o => o.m.remove());
+  state.markers = state.markers.filter(o => !o.cl);
+  const pts = agg(monthSamples(state.ym)).map(o => ({ ...o, p: state.map.project([o.lon, o.lat]) }));
+  const RAD = 30, cs = [];
+  pts.sort((a, b) => b.cls - a.cls);
+  for (const p of pts) {
+    let hit = null;
+    for (const c of cs) { if (Math.hypot(c.x - p.p.x, c.y - p.p.y) < RAD) { hit = c; break; } }
+    if (hit) { hit.m.push(p); hit.x = hit.m.reduce((a, b) => a + b.p.x, 0) / hit.m.length; hit.y = hit.m.reduce((a, b) => a + b.p.y, 0) / hit.m.length; }
+    else cs.push({ x: p.p.x, y: p.p.y, m: [p] });
+  }
+  state.groups = cs.map(c => ({
+    members: c.m, sites: c.m.flatMap(o => o.sites), cls: Math.max(...c.m.map(o => o.cls)),
+    n: c.m.reduce((a, o) => a + o.ix.length, 0),
+    lon: c.m.reduce((a, o) => a + o.lon, 0) / c.m.length, lat: c.m.reduce((a, o) => a + o.lat, 0) / c.m.length,
+    x: c.x, y: c.y,
+  }));
+  const singles = state.groups.filter(g => g.sites.length === 1), multi = state.groups.filter(g => g.sites.length > 1);
+  state.map.getSource('cur').setData({
+    type: 'FeatureCollection',
+    features: singles.map((g, i) => ({ type: 'Feature', id: i, properties: { c: DOTC[g.cls], k: g.cls, gi: state.groups.indexOf(g) }, geometry: { type: 'Point', coordinates: [g.lon, g.lat] } })),
+  });
+  multi.forEach(g => {
+    const el = document.createElement('div'), s = Math.min(40, 20 + g.sites.length * 3);
+    el.className = 'cl';
+    el.style.cssText = `width:${s}px;height:${s}px;background:${DOTC[g.cls]};color:${g.cls >= 2 ? '#fff' : '#0A0A0A'}`;
+    el.textContent = g.sites.length;
+    el.onclick = ev => { ev.stopPropagation(); handlers.onGroupClick && handlers.onGroupClick(g); };
+    const m = new maplibregl.Marker({ element: el }).setLngLat([g.lon, g.lat]).addTo(state.map);
+    state.markers.push({ m, el, cl: true, z0: -1, z1: 99 });
+  });
+}
+
+function onMove(e) {
+  if (!state.ready) return;
+  const f = state.map.queryRenderedFeatures(e.point, { layers: ['cur'] })[0];
+  state.map.getCanvas().style.cursor = f ? 'pointer' : '';
+}
+function onClick(e) {
+  if (!state.ready || !state.reg) return;
+  const f = state.map.queryRenderedFeatures(e.point, { layers: ['cur', 'all'] })[0];
+  if (!f) return;
+  if (f.layer.id === 'cur') { handlers.onGroupClick && handlers.onGroupClick(state.groups[f.properties.gi]); return; }
+  if (f.layer.id === 'all') {
+    const c = f.geometry.coordinates, v = state.D.samples, S = state.D.sites;
+    let best = null, bd = 1e9;
+    for (const i of state.by.get(state.reg.id)) { const si = v.site[i], d = Math.hypot(S.lon[si] - c[0], S.lat[si] - c[1]); if (d < bd) { bd = d; best = i; } }
+    if (best != null) handlers.onSampleClick && handlers.onSampleClick(Math.floor(v.date[best] / 10000) * 12 + Math.floor(v.date[best] / 100) % 100 - 1);
+  }
+}
