@@ -1,39 +1,169 @@
-# Build notes\n\nStarter prepared on 16 Nov 2026. Steps from BUILD_HANDOVER.md section 14 go below.\n
+# v4 build notes
 
-## Step log
-- Step 1: unzip, npm install, dev server OK. All 10 data files return 200. Opened all mockups and the prototype.
-- Step 2: tokens (unchanged), base.css, nav, footer, hash router in main.js, six page shells. Font link changed to the variable range `wght@400..700` so the 650 headline weight renders (discrete 400/500/600/700 would round 650 to 700).
-- Step 3: data.js with eventFor, laterSurveys, percentile, eventsInMonth. Checked: Cane Bay 15 Oct 2005 = 85.8% from 12 surveys. Percentiles vs Hispaniola: heat 97, temp vs normal 84, turbidity 35 (so "Clearer than 65%"). Later surveys 85% / 32% / 9%.
-- Step 4: loading screen. Real progress from the surveys.json stream (80% of the bar) plus the other files (20%). Tested under a Fast 3G style throttle: 3% to 100%, then the fade into the story.
-- Step 5: MapView (canvas, DPR, resize, offscreen layers, 16px bucket hit test), tooltip, dev-only test page at `#/_maptest` (removed in polish). 12,702 sites redraw in about 1.6 ms. Hover tooltip name matches the data.
-- Step 6: four chapters, slider, Heat bar chart, nav colour swap by IntersectionObserver, reveals. Headline sizes follow the mockups per chapter (Reef 64/66, Bleaching 56/58, Heat and Risk 52/54). Ledes in the right column are 17px. Risk dots are hoverable and open their Region.
+Replaces the old (v1/v2) NOTES.md. Source of truth is `handover-v4/SPEC.md`.
 
-## Steps 7 to 12
-- Step 7 Explore, step 8 Story chapters: see earlier entries. Heat glow on Explore uses the 4 degree grid with a reef mask.
-- Step 9 Region: src/pages/region.js. Marker month in the URL (#/region/<slug>/YYYY-MM). Default month is the month with most severe surveys in the worst year. 2005 months for Hispaniola use region_hispaniola_2005.json (no network). Other months fetch NOAA after a 400ms debounce, keep the last grid on screen, and show a loading box. Fiji makes two requests across the date line. Before March 1985 there is no heat and a pill says so.
-- Step 10 Event: src/pages/event.js. Cane Bay 15 Oct 2005 uses the local file for windows up to 30 days. Other windows and events fetch live. Strips use region quantiles. Later survey labels stagger when close.
-- Step 11 Gallery: src/pages/gallery.js, coral.js, corals.js. Tiles are placeholders. Drop photos at public/img/corals/<slug>-healthy.jpg and <slug>-bleached.jpg and they replace the placeholders automatically. The "home waters" card numbers come from the data. Coral text is from handover 8.9 and still needs a source.
-- Step 12 Polish: removed the dev-only _maptest route, checked 1280 and 1920 widths (no horizontal overflow), page titles, keyboard tab order, reduced motion.
+## Step 1: read and run
 
-## Known differences from mockups
-- Heat glow is more diffuse than the mockup.
-- Explore play button sits at x=64, not 56.
-- Zoom buttons omitted.
-- Live NOAA was only tested against a mock, because the build sandbox blocks NOAA. Test it once on a normal network.
-- Fonts: Inter Tight loads from Google Fonts. It was not reachable in the sandbox.
+Read `handover-v4/SPEC.md` and `handover-v4/DESIGN_HISTORY.md` in full. Ran the reference
+mockup (`handover-v4/reference/final-mockup/`) with `python3 -m http.server` and drove it
+headlessly (Chrome DevTools Protocol, software WebGL):
+- Landing view at 1440 wide matches `L1_landing_s.png` pixel for pixel.
+- `window.APP.selectRegion(42, 2005*12+9, 0)` opens Hispaniola Oct 2005: region card reads
+  "838 sites, 1,913 surveys, 1987 - 2019", status pill "Showing Oct 2005", temperature layer on.
+- `window.APP.openSite(8554)` opens Cane Bay. With the map zoomed to the St Croix cluster
+  (so Cane Bay and Salt River are the only two sites in the group, as in `R1_region_s.png`),
+  the panel reads: CANE BAY, Severe, Oct 2005, "This survey month vs normal" +0.80 degC (red),
+  "Warmest week on record here" +3.38 degC (red), "Coldest week on record here" -3.01 degC
+  (blue), Heat stress 7.9 degC-weeks, "Bleaching likely (NOAA).", source "Donner et al. 2017".
+  Opening the site dropdown lists "Cane Bay" and "Salt River", matching `R3_dropdown_s.png`.
+  No "%" appears anywhere in the panel or page chrome.
 
-## v2 update (17 Nov 2026)
-- Explore rebuilt as an eco-region workspace (src/pages/explore.js and src/explore/*). MapLibre GL 5, loaded only on Explore. The old world scrubber, Region and Event pages are gone. Old #/region and #/event links redirect.
-- Temperature layer is the monthly NOAA Coral Reef Watch sea temperature anomaly, with a blue to white to red scale. Hispaniola 2005 reads from a local file. Other months load from ERDDAP after a 400 ms debounce.
-- Survey dots are grey to black. No red, orange or yellow is used for bleaching anywhere. Story dots and the Heat bars were recoloured to match.
-- Same-place surveys group into one dot. Click zooms in, then spreads them out. Esc closes.
-- Drawer shows the survey table, local 30 day chart, later surveys and the source citation. Sources page at #/sources. CSV export per region (Belize: 4,001 rows, every row has a source).
-- Keys: arrows (month), Shift+arrows (year), [ and ] (survey dates), T (temperature), Z (region), W (world), / (search), Esc.
-- OpenFreeMap style loads with an 8 s timeout. If it fails, a built in offline Natural Earth map is used.
-- Removed the duplicate pages.yml workflow. deploy.yml stays.
+Note: at the mockup's default region-level zoom, `openSite(8554)` groups Cane Bay with ~100+
+other St Croix sites ("Site k of 110"), because grouping radius is a fixed 30px regardless of
+zoom. The "Site 1 of 2" grouping shown in the approved screenshot only appears once the map is
+zoomed in further (about zoom 8, centered on St Croix). This is expected prototype behaviour,
+not a bug: production keeps the same fixed-pixel-radius grouping, so group size will depend on
+how far the user has zoomed in, same as the reference.
 
-### Tested and not tested
-- Tested headless (Chrome, software WebGL): all Done-when checks for steps 6 to 12 and 14, with NOAA mocked.
-- NOT tested live: NOAA ERDDAP and OpenFreeMap tiles are blocked in the build sandbox. Open the live site once and check that tiles and temperature cells load for a month other than Oct 2005.
-- The land mask layer that hides temperature cells over land in the online style is unverified against real OpenFreeMap tiles.
-- maplibre chunk is about 1 MB (loads only on Explore).
+## Plan: keep, delete, port
+
+**Delete (out of scope for v4, per SPEC.md section 1):**
+- `src/pages/*` (coral.js, corals.js, explore.js/css, gallery.js/css, sources.js, story.js/css)
+- `src/explore/*` (cites.js, csv.js, drawer.js, mapStyle.js, search.js, timeline.js) - old v2
+  Explore workspace, superseded by the v4 eco-region page.
+- `src/map/*` (MapView.js, projection.js) - old canvas map, superseded by MapLibre.
+- `src/ui/*` (footer.js, loading.js, nav.js, slider.js, tooltip.js) - old chrome for the removed
+  pages. A new, much smaller nav/loading treatment is written for v4.
+- `src/base.css`, `src/tokens.css` - replaced by v4 tokens and component CSS.
+- `src/noaa.js` (old 22-line version) - replaced by the SPEC.md section 9 implementation.
+- `scripts/prep_data.py` - old v1/v2 data prep, replaced by `scripts/prep_v4.py`.
+- `public/img/*` - gallery-only images, gallery is out of scope.
+- Old `public/data/*` not in the v4 list (`explore.json`, `land-110m.json`, `land-50m.json`,
+  `offline-borders.json`, `offline-land.json`, `reef.json`, `region_hispaniola_2005.json` [old
+  shape], `story.json`, `surveys.json`, `world_heat_yearly.json`, old `NOAA_README.md`,
+  old `regions.json`/`sources.json`/`event_cane_bay_2005.json`/`region_hispaniola_2005_ssta.json`
+  which have different shapes to the v4 ones of the same name).
+- `reference/` (old mockup/scrubber folder at repo root - superseded by `handover-v4/reference/`).
+- `BUILD_HANDOVER.md`, `START_HERE.md`, `DEPLOY_PROMPT.md`, `PUSH_PROMPT.md` - superseded by
+  `handover-v4/SPEC.md` per its rule 0.1. Left in git history, removed from the working tree
+  so they cannot be confused with current instructions.
+
+**Keep as-is:** `vite.config.js` (base: './' still correct), `package.json` scripts, `maplibre-gl`
+dependency. `d3-array`, `d3-geo`, `d3-scale`, `d3-shape`, `topojson-client` are no longer used
+by anything in v4 (the mockup does its own SVG/Canvas drawing with no d3 or topojson) - removed
+from `package.json` in the cleanup step.
+
+**Port (behavior, not files) from `handover-v4/reference/final-mockup/index.html` into the
+module structure suggested by SPEC.md section 3:**
+- `src/data.js`: fetch with progress, `by` region index, `monthSamples`, `classOf`.
+- `src/map.js`: MapLibre setup, land/coast layers, ocean label markers, temperature layer,
+  survey dot + group layers/markers, region bbox outline.
+- `src/global.js`: landing view (search, legend, bubbles, play bar, year histogram, Learn More).
+- `src/region.js`: eco-region view (region card, temperature card, legend, status pill, zoom).
+- `src/panel.js`: event page (site switcher, title/severity/date, chart, four rows, details,
+  citation).
+- `src/timeline.js`: bottom timeline, ported as-is (SPEC.md says "approved, port it exactly").
+- `src/noaa.js`: live NOAA (SPEC.md section 9 code, used verbatim) plus prefetch/debounce glue.
+- `src/citations.js`: new, not in the mockup - the Citations dialog (SPEC.md section 10).
+- `src/router.js`: new, not in the mockup - hash routing (SPEC.md section 3).
+- `src/styles/tokens.css`, `src/styles/app.css`: tokens (SPEC.md section 4) and the mockup's
+  component CSS, ported close to verbatim since the design is approved and must not change.
+
+## Assumptions / things for the team to confirm (SPEC.md section 12)
+
+- Landing bubble meaning (number = surveys that year, colour = average class for that year) is
+  assumed from the sketch, per SPEC.md. Keeping it as built in the reference mockup.
+- East Asia bubble overlap: left as in the reference mockup (bubbles can touch/overlap there).
+  Not resolved - the mockup does not merge or shrink them beyond the existing sqrt-scaled sizing,
+  and SPEC.md section 2 says the mockup, not the sketch, is the source of truth for exact pixel
+  layout. Flagged here per section 12 for a team decision (shrink-by-zoom vs. merge).
+- `details.smin` (`SSTA_Minimum`) is assumed to mirror the documented `SSTA_Maximum` meaning
+  (all-time weekly extreme at the site). Not independently verified against CoRTAD docs.
+- Imputed-date samples (`imp`): no special handling needed since the panel only ever shows
+  month and year.
+
+## Loading state
+
+The mockup has no loading screen (it fetches 8 JSON files, including a 6 MB `land10.json`, with
+a single `Promise.all` and nothing shown to the user meanwhile). Since this is noticeable on a
+real network, v4 adds a minimal "Loading Coral-lytics..." message centered on a white page while
+data loads, replaced by the app once ready. This is not in the SPEC or the screenshots; it is a
+judgment call to avoid a blank white flash, not a design change to any approved screen.
+
+## Steps 2-9: build log
+
+Built the v4 module structure from SPEC.md section 3 (state.js, data.js, map.js,
+mode.js, template.js, global.js, region.js, timeline.js, panel.js, noaa.js,
+router.js, citations.js) and ported the reference mockup's CSS and behaviour
+into it. Verified in a headless Chrome session (software WebGL) against the
+reference mockup and the approved screenshots at every major piece (landing,
+eco-region + Cane Bay, dropdown, citations dialog, hash routing, live NOAA for
+a non-Cane-Bay site). See the final report for the specific done-when results.
+
+**Found during testing, fixed:** a handful of the dataset's free-text
+`Bleaching_Comments` values restate the percent code directly (for example
+"Bleaching percent averaged from code: 25-50% Reef Area Bleached" - 7 of the
+8 unique comment strings in the whole dataset contain a `%`). SPEC.md's hard
+rule against showing a percentage anywhere applies to this field too, so
+`src/panel.js` now drops any comment containing `%` before display. Net
+effect: with the current dataset, "Bleaching comments" reads "None recorded"
+for every site, since the only non-percentage comment value is the empty
+string. This is a real limitation of the source data, not a code bug - flagging
+it for the team in case they want cleaner free-text comments added upstream
+in `scripts/prep_v4.py` later (e.g. stripping just the percentage clause
+instead of dropping the whole comment).
+
+## Step 10: polish and checks
+
+- Tested at 1280, 1440 and 1920 px width (landing and eco-region + event panel
+  views). No horizontal overflow or broken layout at any width.
+- `npm run build` succeeds. `dist/data/` contains exactly the eight v4 JSON
+  files.
+- Grepped the built `dist/assets/*.js` and `*.css` for `%` and for
+  "Percent"/"percentage": the only hits are the Learn More chapter text
+  ("Reefs cover less than one percent of the ocean floor" - a reef-area fact
+  from the approved mockup copy, not a bleaching figure), a MapLibre GLSL
+  shader variable name (`poles_hidden_anim_percentage`), and CSS/SVG-data-URL
+  percentages (`width:100%`, `border-radius:50%`, `%23` URL-encoded `#`,
+  etc.) that are unrelated styling syntax. Nothing bleaching-related.
+- `window.APP` does not appear anywhere in the built `dist/assets/*.js`
+  (confirmed both by grep and at runtime: `typeof window.APP` is
+  `"undefined"` when the built `dist/` is served and loaded in Chrome). It is
+  only defined when `import.meta.env.DEV` is true, i.e. under `vite dev`.
+- Removed the unused `d3-array`, `d3-geo`, `d3-scale`, `d3-shape` and
+  `topojson-client` dependencies from `package.json`; nothing in the v4 code
+  uses them (the mockup's map and charts are plain MapLibre/SVG, no d3).
+
+### Known gaps (SPEC.md section 12), carried forward
+
+- **Landing bubble overlap in East Asia.** Not resolved. Ported as-is from the
+  reference mockup (same sqrt-scaled bubble sizing, no shrink-by-zoom or
+  merge logic added). Needs a team decision on which approach to take.
+- **Bubble meaning assumption.** Kept as built: number = surveys in that
+  eco-region that year, colour = class of that year's average. Matches the
+  reference mockup and DESIGN_HISTORY.md; not independently confirmed with
+  the research team.
+- **`details.smin` (`SSTA_Minimum`) meaning.** Assumed to mirror the
+  documented `SSTA_Maximum` (all-time weekly extreme at the site). Not
+  verified against CoRTAD v6 documentation directly.
+- **Imputed dates (`imp`).** No special handling needed or added; the panel
+  only ever shows month and year.
+- **Cross-dateline (`lon360`) live NOAA requests.** Implemented per SPEC.md
+  section 9 (split into two ERDDAP requests at the date line, longitudes
+  converted back into the region's continuous display frame), but not
+  pixel-verified against a live example region that actually crosses the
+  date line (e.g. Fiji) - the sandbox's quick testing focused on the
+  Hispaniola/Cane Bay and Bahamas cases named in SPEC.md's done-when checks.
+  Worth a manual check by the team on a Pacific region before publishing.
+- **NOAA daily-chart hover prefetch** (SPEC.md section 9, "prefetch the daily
+  trace when the user hovers a dot for 300 ms") is implemented
+  (`prefetchDaily` in `src/panel.js`, wired from a `mousemove` listener on
+  the map in `src/main.js`), but only warms the fetch cache for the first
+  site in a group, not every site in it.
+- **Bundle size.** `vite build` warns that `dist/assets/index-*.js` is about
+  1.1 MB (mostly MapLibre GL JS). Not addressed - SPEC.md does not ask for
+  code-splitting, but it would be a reasonable follow-up (e.g. dynamic
+  `import()` of the map module) if load time on the live site is a concern.
+- **Bleaching comments effectively always "None recorded."** See the step
+  2-9 log entry above - this is a consequence of the hard no-percentage rule
+  plus the current dataset's comment text, not a bug.
