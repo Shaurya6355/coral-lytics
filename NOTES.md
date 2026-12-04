@@ -90,4 +90,80 @@ real network, v4 adds a minimal "Loading Coral-lytics..." message centered on a 
 data loads, replaced by the app once ready. This is not in the SPEC or the screenshots; it is a
 judgment call to avoid a blank white flash, not a design change to any approved screen.
 
-(Further log entries added as later build steps complete.)
+## Steps 2-9: build log
+
+Built the v4 module structure from SPEC.md section 3 (state.js, data.js, map.js,
+mode.js, template.js, global.js, region.js, timeline.js, panel.js, noaa.js,
+router.js, citations.js) and ported the reference mockup's CSS and behaviour
+into it. Verified in a headless Chrome session (software WebGL) against the
+reference mockup and the approved screenshots at every major piece (landing,
+eco-region + Cane Bay, dropdown, citations dialog, hash routing, live NOAA for
+a non-Cane-Bay site). See the final report for the specific done-when results.
+
+**Found during testing, fixed:** a handful of the dataset's free-text
+`Bleaching_Comments` values restate the percent code directly (for example
+"Bleaching percent averaged from code: 25-50% Reef Area Bleached" - 7 of the
+8 unique comment strings in the whole dataset contain a `%`). SPEC.md's hard
+rule against showing a percentage anywhere applies to this field too, so
+`src/panel.js` now drops any comment containing `%` before display. Net
+effect: with the current dataset, "Bleaching comments" reads "None recorded"
+for every site, since the only non-percentage comment value is the empty
+string. This is a real limitation of the source data, not a code bug - flagging
+it for the team in case they want cleaner free-text comments added upstream
+in `scripts/prep_v4.py` later (e.g. stripping just the percentage clause
+instead of dropping the whole comment).
+
+## Step 10: polish and checks
+
+- Tested at 1280, 1440 and 1920 px width (landing and eco-region + event panel
+  views). No horizontal overflow or broken layout at any width.
+- `npm run build` succeeds. `dist/data/` contains exactly the eight v4 JSON
+  files.
+- Grepped the built `dist/assets/*.js` and `*.css` for `%` and for
+  "Percent"/"percentage": the only hits are the Learn More chapter text
+  ("Reefs cover less than one percent of the ocean floor" - a reef-area fact
+  from the approved mockup copy, not a bleaching figure), a MapLibre GLSL
+  shader variable name (`poles_hidden_anim_percentage`), and CSS/SVG-data-URL
+  percentages (`width:100%`, `border-radius:50%`, `%23` URL-encoded `#`,
+  etc.) that are unrelated styling syntax. Nothing bleaching-related.
+- `window.APP` does not appear anywhere in the built `dist/assets/*.js`
+  (confirmed both by grep and at runtime: `typeof window.APP` is
+  `"undefined"` when the built `dist/` is served and loaded in Chrome). It is
+  only defined when `import.meta.env.DEV` is true, i.e. under `vite dev`.
+- Removed the unused `d3-array`, `d3-geo`, `d3-scale`, `d3-shape` and
+  `topojson-client` dependencies from `package.json`; nothing in the v4 code
+  uses them (the mockup's map and charts are plain MapLibre/SVG, no d3).
+
+### Known gaps (SPEC.md section 12), carried forward
+
+- **Landing bubble overlap in East Asia.** Not resolved. Ported as-is from the
+  reference mockup (same sqrt-scaled bubble sizing, no shrink-by-zoom or
+  merge logic added). Needs a team decision on which approach to take.
+- **Bubble meaning assumption.** Kept as built: number = surveys in that
+  eco-region that year, colour = class of that year's average. Matches the
+  reference mockup and DESIGN_HISTORY.md; not independently confirmed with
+  the research team.
+- **`details.smin` (`SSTA_Minimum`) meaning.** Assumed to mirror the
+  documented `SSTA_Maximum` (all-time weekly extreme at the site). Not
+  verified against CoRTAD v6 documentation directly.
+- **Imputed dates (`imp`).** No special handling needed or added; the panel
+  only ever shows month and year.
+- **Cross-dateline (`lon360`) live NOAA requests.** Implemented per SPEC.md
+  section 9 (split into two ERDDAP requests at the date line, longitudes
+  converted back into the region's continuous display frame), but not
+  pixel-verified against a live example region that actually crosses the
+  date line (e.g. Fiji) - the sandbox's quick testing focused on the
+  Hispaniola/Cane Bay and Bahamas cases named in SPEC.md's done-when checks.
+  Worth a manual check by the team on a Pacific region before publishing.
+- **NOAA daily-chart hover prefetch** (SPEC.md section 9, "prefetch the daily
+  trace when the user hovers a dot for 300 ms") is implemented
+  (`prefetchDaily` in `src/panel.js`, wired from a `mousemove` listener on
+  the map in `src/main.js`), but only warms the fetch cache for the first
+  site in a group, not every site in it.
+- **Bundle size.** `vite build` warns that `dist/assets/index-*.js` is about
+  1.1 MB (mostly MapLibre GL JS). Not addressed - SPEC.md does not ask for
+  code-splitting, but it would be a reasonable follow-up (e.g. dynamic
+  `import()` of the map module) if load time on the live site is a concern.
+- **Bleaching comments effectively always "None recorded."** See the step
+  2-9 log entry above - this is a consequence of the hard no-percentage rule
+  plus the current dataset's comment text, not a bug.
