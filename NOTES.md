@@ -234,12 +234,12 @@ Source of truth: `handover-v5/SPEC.md`.
 
 ### M4: the two timeline markers
 
-- Both markers sit at the centre of the same month and are drawn together. A thin
-  connector links them. The All-years marker can be dragged.
-- The connector is hidden while the month is outside the detail window (possible
-  after moving the frame), so it does not run across the row labels.
-- **Question for the team:** is "aligned" as proposed in the design doc right
-  (same month, linked by a connector, not the same screen position)?
+- Both markers sit at the centre of the same month and are drawn together. The
+  All-years marker can be dragged.
+- The connector line was built, then removed after review on 7 Dec 2026: it made
+  the timeline confusing to operate.
+- **Question for the team:** is "aligned" right as "same month, not the same screen
+  position"?
 - Seen while testing, not changed (it is v4 behaviour in `setMonth()`): with a
   narrowed frame, picking one of the last months can leave the detail window
   running past the region's last month.
@@ -306,7 +306,6 @@ dialog under "Learn More sources".
 
 - Two baseline nudges: "at survey sites" down 1 px, and the seasons-view bottom row
   up 4 px. That row was already clipped by 3 px in v4.
-- The M4 connector can cross a year label under the All-years box.
 
 ### Step 19: final checks (7 Dec 2026)
 
@@ -345,6 +344,8 @@ These replace parts of the v5 spec.
   https://www.bco-dmo.org/dataset/773466/description . The repo holds no local
   metadata file.
 
+- **Timeline:** connector line removed (see M4).
+
 ## v5 open questions for the team
 
 1. H3: keep the softer bubble scale, or accept pure area?
@@ -352,7 +353,7 @@ These replace parts of the v5 spec.
 3. Region page: other bubbles show the homepage year. Keep, hide, or show the
    viewed year?
 4. F1: the wordmark keeps the homepage year. Confirm.
-5. M4: is "same month, linked by a connector" what "aligned" means?
+5. M4: is "same month in both rows" what "aligned" means?
 6. E5: confirm turbidity as Kd490 in m⁻¹ and the hint wording.
 7. (Closed.) World now returns to the homepage.
 8. H7: confirm the headline wording and sea colour `#EAF2F7`.

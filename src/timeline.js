@@ -63,8 +63,6 @@ export function drawTimeline() {
   // marker
   const mxp = dx(state.ym) + bw / 2;
   const HY = TY - 12; // top of the drag handle
-  // Connector between the two markers, when the month is inside the detail window.
-  if (state.ym >= win[0] && state.ym <= win[1]) out.push(`<line class="link" x1="${ox}" y1="${NY + NH}" x2="${mxp}" y2="${HY}" stroke="#0A0A0A" stroke-width="1" opacity=".5"/>`);
   out.push(`<line x1="${mxp}" x2="${mxp}" y1="${TY - 6}" y2="${AY}" stroke="#0A0A0A" stroke-width="2"/><rect x="${mxp - 6}" y="${HY}" width="12" height="16" rx="3" fill="#0A0A0A"/><path d="M${mxp - 2} ${HY + 4}v8M${mxp + 2} ${HY + 4}v8" stroke="#fff" stroke-width="1"/>`);
   out.push(`<rect class="mk" x="${mxp - 8}" y="${HY}" width="16" height="${AY - HY}" fill="transparent"/>`);
   svg.innerHTML = out.join('');
