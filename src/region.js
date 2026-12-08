@@ -7,7 +7,7 @@ import { setMode } from './mode.js';
 import { drawTemp, drawAll, regroup, setBBox, fitRegion, worldViewRegion, setTemp as mapSetTemp, setAll as mapSetAll } from './map.js';
 import { drawTimeline } from './timeline.js';
 import { closeDrawer } from './panel.js';
-import { setActiveRegionBubble } from './global.js';
+import { setActiveRegionBubble, stopPlay } from './global.js';
 
 const $ = s => document.querySelector(s);
 let onChangeCb = null;
@@ -16,6 +16,7 @@ export function setOnChange(fn) { onChangeCb = fn; }
 export function selectRegion(id, startYM, dur = 0) {
   const reg = state.regIdx[id];
   if (!reg) return;
+  stopPlay(); // a running play would clear the other regions' bubbles
   state.reg = reg;
   setMode('region');
   setActiveRegionBubble(reg.id);

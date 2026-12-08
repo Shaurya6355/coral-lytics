@@ -231,7 +231,7 @@ const PLAY_ICON = '<svg viewBox="0 0 20 20"><path d="M4 2l14 8-14 8z"/></svg>';
 const PAUSE_ICON = '<svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg>';
 
 // Stops play and leaves the marker on the current year's centre.
-function stopPlay() {
+export function stopPlay() {
   if (!state.gtimer) return;
   cancelAnimationFrame(state.gtimer); state.gtimer = null;
   $('#play').innerHTML = PLAY_ICON;

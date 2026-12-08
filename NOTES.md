@@ -321,9 +321,9 @@ dialog under "Learn More sources".
 - `details.json` still ships 7 bleaching comment strings that contain percentages,
   as in v4. The panel never shows them. Step 1b says no percentage may ship with
   the site, so this needs a decision.
-- If Play is running when a region is opened, it keeps running and all homepage
-  bubbles disappear from the region map (same as v4). M2 then has no bubbles to
-  click.
+- Fixed at the user's request (7 Dec 2026): in v4, Play kept running after a region
+  was opened and all homepage bubbles disappeared from the region map. Opening a
+  region now stops Play.
 - A shared site link can log a console error if the user leaves the region within
   0.7 s of loading (v4 timer in `src/router.js`).
 - Some sites near land get an empty answer from NOAA and show the "couldn't load"
