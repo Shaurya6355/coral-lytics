@@ -21,27 +21,54 @@ export function closeResults() { $('#results').classList.remove('open'); $('.sea
 export function initSearch() {
   const q = $('#q'), box = $('#results');
   let sel = 0, items = [];
+  const isOpen = () => box.classList.contains('open');
+  const row = (r, i, nm) => `<div class="opt" role="option" data-i="${i}" aria-selected="${i === sel}"><span>${nm}</span><small>${fmt(r.surveys)} surveys</small></div>`;
   const render = () => {
     const t = q.value.trim().toLowerCase();
-    if (!t) { closeResults(); return; }
-    items = state.R.filter(r => r.name.toLowerCase().includes(t) || r.countries.some(c => c.toLowerCase().includes(t))).sort((a, b) => a.realm.localeCompare(b.realm) || b.surveys - a.surveys);
-    let h = '', last = '';
-    items.forEach((r, i) => {
-      if (r.realm !== last) { h += `<div class="grp">${r.realm}</div>`; last = r.realm; }
-      const nm = r.name.replace(new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig'), '<mark>$1</mark>');
-      h += `<div class="opt" role="option" data-i="${i}" aria-selected="${i === sel}"><span>${nm}</span><small>${fmt(r.surveys)} surveys</small></div>`;
-    });
+    let h = '';
+    if (!t) {
+      // Empty box: every eco-region, A to Z, with no realm headers.
+      items = [...state.R].sort((a, b) => a.name.localeCompare(b.name));
+      h = items.map((r, i) => row(r, i, r.name)).join('');
+    } else {
+      items = state.R.filter(r => r.name.toLowerCase().includes(t) || r.countries.some(c => c.toLowerCase().includes(t))).sort((a, b) => a.realm.localeCompare(b.realm) || b.surveys - a.surveys);
+      let last = '';
+      items.forEach((r, i) => {
+        if (r.realm !== last) { h += `<div class="grp">${r.realm}</div>`; last = r.realm; }
+        h += row(r, i, r.name.replace(new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig'), '<mark>$1</mark>'));
+      });
+    }
     box.innerHTML = h || '<div class="grp">No eco-region matches</div>';
     box.classList.add('open'); $('.search').setAttribute('aria-expanded', 'true');
+    box.scrollTop = 0;
   };
+  const open = () => { if (!isOpen()) { sel = 0; render(); } };
+  // Move the highlight without rebuilding the list, so the scroll position holds.
+  const move = to => {
+    const rows = box.querySelectorAll('.opt');
+    if (!rows.length) return;
+    rows[sel]?.setAttribute('aria-selected', 'false');
+    sel = Math.max(0, Math.min(rows.length - 1, to));
+    rows[sel].setAttribute('aria-selected', 'true');
+    rows[sel].scrollIntoView({ block: 'nearest' });
+  };
+  const choose = r => { closeResults(); q.blur(); selectRegion(r.id, null, 900); };
+  q.addEventListener('focus', open);
+  q.addEventListener('click', open);
+  q.addEventListener('blur', closeResults);
   q.addEventListener('input', () => { sel = 0; render(); });
   q.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown') { sel = Math.min(items.length - 1, sel + 1); render(); e.preventDefault(); }
-    if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); render(); e.preventDefault(); }
-    if (e.key === 'Enter' && items[sel]) selectRegion(items[sel].id, null, 900);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!isOpen()) open(); else move(sel + (e.key === 'ArrowDown' ? 1 : -1));
+    }
+    if (e.key === 'Enter' && isOpen() && items[sel]) choose(items[sel]);
     if (e.key === 'Escape') closeResults();
   });
-  box.addEventListener('mousedown', e => { const o = e.target.closest('.opt'); if (o) selectRegion(items[+o.dataset.i].id, null, 900); });
+  // preventDefault keeps focus in the box, so dragging the list's scrollbar does not close it.
+  box.addEventListener('mousedown', e => { e.preventDefault(); const o = e.target.closest('.opt'); if (o) choose(items[+o.dataset.i]); });
+  // The map can swallow the focus change, so close on any press outside the box too.
+  addEventListener('pointerdown', e => { if (!e.target.closest('.search')) closeResults(); }, true);
   addEventListener('keydown', e => {
     if (e.key === '/' && document.activeElement !== q && state.mode === 'global') { e.preventDefault(); q.focus(); }
   });

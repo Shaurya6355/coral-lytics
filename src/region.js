@@ -32,7 +32,7 @@ export function selectRegion(id, startYM, dur = 0) {
   });
 }
 
-function closeResultsIfAny() { const r = $('#results'); if (r) { r.classList.remove('open'); } }
+function closeResultsIfAny() { const r = $('#results'); if (r) { r.classList.remove('open'); $('.search').setAttribute('aria-expanded', 'false'); } }
 
 export function setMonth(k) {
   state.ym = k;
