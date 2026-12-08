@@ -307,3 +307,38 @@ dialog under "Learn More sources".
 - Two baseline nudges: "at survey sites" down 1 px, and the seasons-view bottom row
   up 4 px. That row was already clipped by 3 px in v4.
 - The M4 connector can cross a year label under the All-years box.
+
+### Step 19: final checks (7 Dec 2026)
+
+- `npm run build` succeeds. The built site loads, and `window.APP` is absent.
+- Checked at 1280, 1440 and 1920 px, and with reduced motion emulated. No
+  horizontal overflow and no console errors. Tests ran in headless Chrome.
+- In `dist/assets`, the only "percent" is a MapLibre shader name.
+- `src/noaa.js`, `.gitignore` and `handover-v4/` are unchanged.
+
+### Found during testing, not changed
+
+- `details.json` still ships 7 bleaching comment strings that contain percentages,
+  as in v4. The panel never shows them. Step 1b says no percentage may ship with
+  the site, so this needs a decision.
+- If Play is running when a region is opened, it keeps running and all homepage
+  bubbles disappear from the region map (same as v4). M2 then has no bubbles to
+  click.
+- A shared site link can log a console error if the user leaves the region within
+  0.7 s of loading (v4 timer in `src/router.js`).
+- Some sites near land get an empty answer from NOAA and show the "couldn't load"
+  text.
+
+## v5 open questions for the team
+
+1. H3: keep the softer bubble scale, or accept pure area?
+2. Should the year bar include 2020 (45 surveys, no temperature values)?
+3. Region page: other bubbles show the homepage year. Keep, hide, or show the
+   viewed year?
+4. F1: the wordmark keeps the homepage year. Confirm.
+5. M4: is "same month, linked by a connector" what "aligned" means?
+6. E5: confirm turbidity as Kd490 in m⁻¹ and the hint wording.
+7. M2: accept that part of the world sits behind the panel, or zoom out further?
+8. H7: confirm the headline wording and sea colour `#EAF2F7`.
+9. F3: check the chapter wording and sources, and supply licensed photos.
+10. Should the percentage comment strings be removed from `details.json`?
