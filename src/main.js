@@ -7,7 +7,7 @@ import { APP_HTML } from './template.js';
 import { initMap, setMapHandlers, worldView } from './map.js';
 import { drawTimeline, attachTimelineEvents } from './timeline.js';
 import { selectRegion, setMonth, jump, bindRegionControls, setOnChange as setRegionOnChange } from './region.js';
-import { bindGlobalControls, buildYears, renderGlobal, setOnGoGlobal, goGlobal, setYear } from './global.js';
+import { bindGlobalControls, buildYears, renderGlobal, setOnGoGlobal, goGlobal, setYear, closeResults } from './global.js';
 import { openGroup, openSiteById, closeDrawer, setOnChange as setPanelOnChange, prefetchDaily } from './panel.js';
 import { initCitations } from './citations.js';
 import { initRouter, updateHash } from './router.js';
@@ -19,6 +19,20 @@ const loadScreen = document.createElement('div');
 loadScreen.id = 'load-screen';
 loadScreen.textContent = 'Loading Coral-lytics…';
 document.body.appendChild(loadScreen);
+
+// The wordmark goes home from anywhere: global view, panel closed, page top.
+// Handled here because a link to #/ fires no hashchange when already on #/.
+function bindWordmark() {
+  document.querySelector('nav .logo').addEventListener('click', e => {
+    e.preventDefault();
+    if (state.mode === 'region') goGlobal();
+    else worldView(600);
+    closeResults();
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: still ? 'instant' : 'smooth' });
+    history.replaceState(null, '', '#/');
+  });
+}
 
 async function boot() {
   try {
@@ -43,6 +57,7 @@ async function boot() {
 
   bindGlobalControls();
   bindRegionControls();
+  bindWordmark();
   initCitations();
   setOnGoGlobal(updateHash);
   setRegionOnChange(updateHash);

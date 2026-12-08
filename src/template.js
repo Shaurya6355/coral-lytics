@@ -3,7 +3,7 @@
 // are not part of v4). Filled in and wired up by main.js.
 export const APP_HTML = `
 <nav aria-label="Coral-lytics">
-  <span class="logo">Coral-lytics</span>
+  <a class="logo" href="#/" aria-label="Coral-lytics home">Coral-lytics</a>
   <div class="links"><a id="cite-link" role="button" tabindex="0">Citations</a></div>
 </nav>
 <h1 class="sr">Explore coral bleaching surveys and ocean temperature by eco-region</h1>

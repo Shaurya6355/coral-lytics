@@ -188,3 +188,11 @@ Source of truth: `handover-v5/SPEC.md`.
 - Step 1 check "Searching Cocos finds nothing" is worded too widely. "Cocos Keeling
   Atolls Indian Ocean" (33 surveys, also in v4) still matches. The region the spec
   meant, "Cocos Island Costa Rica", is gone. The user accepted this on 7 Dec 2026.
+
+### F1: wordmark goes home
+
+- The wordmark keeps the homepage year the user was on (design doc recommendation).
+  **The team still has to confirm this.**
+- With reduced motion on, the scroll to top uses `behavior: 'instant'`, not the
+  spec's `'auto'`. `html{scroll-behavior:smooth}` would make `'auto'` glide.
+  The user accepted this on 7 Dec 2026.

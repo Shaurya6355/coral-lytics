@@ -17,7 +17,7 @@ export const LAST_YEAR = 2019;
 export function setOnGoGlobal(fn) { onGoGlobalCb = fn; }
 
 /* ---------- search */
-function closeResults() { $('#results').classList.remove('open'); $('.search').setAttribute('aria-expanded', 'false'); $('#q').classList.remove('focus'); }
+export function closeResults() { $('#results').classList.remove('open'); $('.search').setAttribute('aria-expanded', 'false'); $('#q').classList.remove('focus'); }
 export function initSearch() {
   const q = $('#q'), box = $('#results');
   let sel = 0, items = [];
