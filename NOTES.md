@@ -231,3 +231,15 @@ Source of truth: `handover-v5/SPEC.md`.
 - MapLibre cooperative gestures are on for the homepage only, with its default hint.
 - Side effect: on touch screens, one finger now scrolls the page on the homepage.
   The map needs two fingers to pan.
+
+### M4: the two timeline markers
+
+- Both markers sit at the centre of the same month and are drawn together. A thin
+  connector links them. The All-years marker can be dragged.
+- The connector is hidden while the month is outside the detail window (possible
+  after moving the frame), so it does not run across the row labels.
+- **Question for the team:** is "aligned" as proposed in the design doc right
+  (same month, linked by a connector, not the same screen position)?
+- Seen while testing, not changed (it is v4 behaviour in `setMonth()`): with a
+  narrowed frame, picking one of the last months can leave the detail window
+  running past the region's last month.

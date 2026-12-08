@@ -24,8 +24,12 @@ export function drawTimeline() {
   const wa = nx(win[0]), wb = nx(win[1] + 1);
   out.push(`<rect x="${L}" y="${NY}" width="${wa - L}" height="${NH}" fill="#ECF0F4" opacity=".75"/><rect x="${wb}" y="${NY}" width="${L + wdt - wb}" height="${NH}" fill="#ECF0F4" opacity=".75"/>`);
   out.push(`<rect id="wf" x="${wa}" y="${NY}" width="${wb - wa}" height="${NH}" fill="rgba(10,10,10,.05)" stroke="#0A0A0A" stroke-width="1.6" style="cursor:grab"/>`);
+  // All-years marker: centre of its month. Its hit area sits above the frame
+  // (so it wins over a frame drag) and below the frame's edge handles.
+  const ox = nx(state.ym) + (wdt / N) / 2;
+  out.push(`<rect class="mk nm" x="${ox - 8}" y="${NY}" width="16" height="${NH}" fill="transparent"/>`);
   [wa, wb].forEach((xx, i) => out.push(`<rect class="wh" data-e="${i}" x="${xx - 5}" y="${NY + 8}" width="10" height="${NH - 16}" rx="4" fill="#0A0A0A" style="cursor:ew-resize"/><path d="M${xx - 1.2} ${NY + 15}v${NH - 30}M${xx + 1.2} ${NY + 15}v${NH - 30}" stroke="#fff" stroke-width=".8"/>`));
-  out.push(`<line x1="${nx(state.ym) + .5}" x2="${nx(state.ym) + .5}" y1="${NY}" y2="${NY + NH}" stroke="#0A0A0A" stroke-width="1"/>`);
+  out.push(`<line x1="${ox}" x2="${ox}" y1="${NY}" y2="${NY + NH}" stroke="#0A0A0A" stroke-width="1" pointer-events="none"/>`);
   for (let y = Math.ceil(A / 12 / 5) * 5; y <= B / 12; y += 5) out.push(`<text x="${nx(y * 12)}" y="${NY + NH + 12}" font-size="10" fill="#5C6670" text-anchor="middle">${y}</text>`);
   // detail
   const Wn = win[1] - win[0] + 1, dx = k => L + (k - win[0]) / Wn * wdt, bw = wdt / Wn, TY = 74;
@@ -59,6 +63,8 @@ export function drawTimeline() {
   // marker
   const mxp = dx(state.ym) + bw / 2;
   const HY = TY - 12; // top of the drag handle
+  // Connector between the two markers, when the month is inside the detail window.
+  if (state.ym >= win[0] && state.ym <= win[1]) out.push(`<line class="link" x1="${ox}" y1="${NY + NH}" x2="${mxp}" y2="${HY}" stroke="#0A0A0A" stroke-width="1" opacity=".5"/>`);
   out.push(`<line x1="${mxp}" x2="${mxp}" y1="${TY - 6}" y2="${AY}" stroke="#0A0A0A" stroke-width="2"/><rect x="${mxp - 6}" y="${HY}" width="12" height="16" rx="3" fill="#0A0A0A"/><path d="M${mxp - 2} ${HY + 4}v8M${mxp + 2} ${HY + 4}v8" stroke="#fff" stroke-width="1"/>`);
   out.push(`<rect class="mk" x="${mxp - 8}" y="${HY}" width="16" height="${AY - HY}" fill="transparent"/>`);
   svg.innerHTML = out.join('');
@@ -75,6 +81,13 @@ export function attachTimelineEvents(onPickMonth) {
     if (!reg) return;
     const L = +svg.dataset.L, w = +svg.dataset.w, r = svg.getBoundingClientRect(), A = reg.first * 12, N = reg.last * 12 + 11 - A + 1, y = e.clientY - r.top;
     const k2 = px => A + (px - r.left - L) / w * N;
+    if (e.target.classList.contains('nm')) {
+      svg.setPointerCapture(e.pointerId);
+      svg.classList.add('dragging');
+      svg.onpointermove = ev => { const k = Math.max(A, Math.min(A + N - 1, Math.floor(k2(ev.clientX)))); if (k !== state.ym) onPickMonth(k); };
+      svg.onpointerup = () => { svg.onpointermove = null; };
+      return;
+    }
     if (e.target.classList.contains('wh')) {
       const side = +e.target.dataset.e;
       svg.setPointerCapture(e.pointerId);
