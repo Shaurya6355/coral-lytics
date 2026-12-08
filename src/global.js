@@ -103,13 +103,38 @@ export function buildYears() {
   $('#pax').innerHTML = state.GY.filter(y => y % 5 === 0).map(y => `<span style="left:${((y - FIRST_YEAR) + .5) / state.GY.length * 100}%">${y}</span>`).join('');
   setYear(state.gyear);
 }
-export function setYear(y) {
+const YEAR_MS = 900; // time per year during play
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let markerT = 0, glideId = null;
+
+// The year marker's position is separate from the selected year, so it can glide.
+// t is a fractional year index: 0 is the centre of FIRST_YEAR.
+export function setMarkerPos(t) {
+  markerT = t;
+  const x = (t + 0.5) / state.GY.length * 1000, m = $('#gmk');
+  if (m) { m.setAttribute('x1', x); m.setAttribute('x2', x); }
+}
+function stopGlide() { cancelAnimationFrame(glideId); glideId = null; }
+function glideTo(t, ms) {
+  stopGlide();
+  if (reducedMotion()) { setMarkerPos(t); return; }
+  const from = markerT, t0 = performance.now();
+  const step = now => {
+    const p = Math.max(0, Math.min(1, (now - t0) / ms));
+    setMarkerPos(from + (t - from) * (1 - (1 - p) ** 3));
+    glideId = p < 1 ? requestAnimationFrame(step) : null;
+  };
+  glideId = requestAnimationFrame(step);
+}
+
+// Selects a year. Pass marker=false when the caller is moving the marker itself.
+export function setYear(y, marker = true) {
   state.gyear = Math.max(FIRST_YEAR, Math.min(LAST_YEAR, y));
   $('#yr').textContent = state.gyear;
-  const x = ((state.gyear - FIRST_YEAR) + .5) / state.GY.length * 1000, m = $('#gmk');
-  if (m) { m.setAttribute('x1', x); m.setAttribute('x2', x); }
+  if (marker) { stopGlide(); setMarkerPos(state.gyear - FIRST_YEAR); }
   if (state.ready) renderGlobal();
 }
+
 // Bubble diameter in px, compared against the largest count in the selected year.
 // 20 px minimum, 46 px maximum; the size above the minimum grows with sqrt(count).
 const bubbleSize = (n, maxN) => Math.round(20 + 26 * Math.sqrt(n / maxN));
@@ -201,17 +226,59 @@ export function renderGlobal() {
     } else showBubble(el);
   });
 }
+const PLAY_ICON = '<svg viewBox="0 0 20 20"><path d="M4 2l14 8-14 8z"/></svg>';
+const PAUSE_ICON = '<svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg>';
+
+// Stops play and leaves the marker on the current year's centre.
+function stopPlay() {
+  if (!state.gtimer) return;
+  cancelAnimationFrame(state.gtimer); state.gtimer = null;
+  $('#play').innerHTML = PLAY_ICON;
+  setMarkerPos(state.gyear - FIRST_YEAR);
+}
 export function togglePlay() {
-  const b = $('#play');
-  if (state.gtimer) { clearInterval(state.gtimer); state.gtimer = null; b.innerHTML = '<svg viewBox="0 0 20 20"><path d="M4 2l14 8-14 8z"/></svg>'; return; }
-  b.innerHTML = '<svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg>';
-  state.gtimer = setInterval(() => setYear(state.gyear >= LAST_YEAR ? FIRST_YEAR : state.gyear + 1), 900);
+  if (state.gtimer) { stopPlay(); return; }
+  $('#play').innerHTML = PAUSE_ICON;
+  stopGlide();
+  setMarkerPos(state.gyear - FIRST_YEAR);
+  let t0 = performance.now();
+  const frame = now => {
+    if (now - t0 >= YEAR_MS) {
+      // Advance one year. If frames were paused, restart the clock instead of racing.
+      t0 = now - t0 >= 2 * YEAR_MS ? now : t0 + YEAR_MS;
+      setYear(state.gyear >= LAST_YEAR ? FIRST_YEAR : state.gyear + 1, false);
+    }
+    // Glide towards the next year's centre. The last year holds, then jumps back.
+    const frac = reducedMotion() || state.gyear >= LAST_YEAR ? 0 : Math.max(0, Math.min(1, (now - t0) / YEAR_MS));
+    setMarkerPos(state.gyear - FIRST_YEAR + frac);
+    state.gtimer = requestAnimationFrame(frame);
+  };
+  state.gtimer = requestAnimationFrame(frame);
 }
 export function scrub() {
   const s = $('#gsv');
-  const pick = e => { const r = s.getBoundingClientRect(); setYear(FIRST_YEAR + Math.floor((e.clientX - r.left) / r.width * state.GY.length)); };
-  s.addEventListener('pointerdown', e => { pick(e); s.setPointerCapture(e.pointerId); s.onpointermove = pick; s.onpointerup = () => { s.onpointermove = null; }; });
-  s.addEventListener('keydown', e => { if (e.key === 'ArrowRight') setYear(state.gyear + 1); if (e.key === 'ArrowLeft') setYear(state.gyear - 1); });
+  const pick = e => {
+    const r = s.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    const y = FIRST_YEAR + Math.min(state.GY.length - 1, Math.floor(f * state.GY.length));
+    if (y !== state.gyear) setYear(y, false);
+    // The marker follows the pointer exactly (with reduced motion it jumps by year).
+    setMarkerPos(reducedMotion() ? y - FIRST_YEAR : f * state.GY.length - 0.5);
+  };
+  const release = () => { s.onpointermove = null; glideTo(state.gyear - FIRST_YEAR, 150); };
+  s.addEventListener('pointerdown', e => {
+    stopPlay(); stopGlide();
+    pick(e);
+    s.setPointerCapture(e.pointerId);
+    s.onpointermove = pick;
+  });
+  s.addEventListener('lostpointercapture', release);
+  s.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    stopPlay();
+    setYear(state.gyear + d, false);
+    glideTo(state.gyear - FIRST_YEAR, 300);
+  });
 }
 
 export function bindGlobalControls() {
