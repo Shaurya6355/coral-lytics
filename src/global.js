@@ -109,14 +109,19 @@ export function setYear(y) {
   if (m) { m.setAttribute('x1', x); m.setAttribute('x2', x); }
   if (state.ready) renderGlobal();
 }
+// Bubble diameter in px, compared against the largest count in the selected year.
+// 20 px minimum, 46 px maximum; the size above the minimum grows with sqrt(count).
+const bubbleSize = (n, maxN) => Math.round(20 + 26 * Math.sqrt(n / maxN));
+
 export function renderGlobal() {
   state.gmk.forEach(m => m.remove()); state.gmk = [];
   if (!state.ready || state.reg) return;
   const y = state.gyear, rows = [];
   state.R.forEach(r => { const e = r.yearly.find(a => a[0] === y); if (e) rows.push([r, e]); });
   rows.sort((a, b) => b[1][1] - a[1][1]);
+  const maxN = Math.max(...rows.map(([, e]) => e[1]));
   rows.forEach(([r, e]) => {
-    const n = e[1], c = e[3], s = Math.round(Math.min(46, 20 + Math.sqrt(n) * 2.1)), el = document.createElement('div');
+    const n = e[1], c = e[3], s = bubbleSize(n, maxN), el = document.createElement('div');
     el.className = 'rb';
     el.style.cssText = `width:${s}px;height:${s}px;background:${DOTC[c]};color:${c >= 2 ? '#fff' : '#0A0A0A'}`;
     el.textContent = n;

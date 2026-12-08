@@ -196,3 +196,14 @@ Source of truth: `handover-v5/SPEC.md`.
 - With reduced motion on, the scroll to top uses `behavior: 'instant'`, not the
   spec's `'auto'`. `html{scroll-behavior:smooth}` would make `'auto'` glide.
   The user accepted this on 7 Dec 2026.
+
+### H3: bubble size within the selected year
+
+- The design doc says v4 scales bubbles against the whole database. It did not. v4
+  used a fixed formula (`20 + sqrt(n) * 2.1`) capped at 46 px, so any region with
+  154 or more surveys was full size in every year.
+- v5 uses `20 + 26 * sqrt(n / maxN)` (`bubbleSize()` in `src/global.js`), where
+  `maxN` is the largest count in the selected year. A bubble with twice the surveys
+  is not exactly twice the area.
+- **Question for the team:** Pure area makes most bubbles the same minimum size.
+  Keep the softer scale, or accept pure area?
