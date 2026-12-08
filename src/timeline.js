@@ -2,7 +2,7 @@
 // reference." Ported verbatim from the mockup's drawTimeline and the
 // timeline-related part of bind(), with bare globals replaced by state.*.
 import { state } from './state.js';
-import { balance, ymy, ymm } from './data.js';
+import { balance, ymy, ymm, monthLabel } from './data.js';
 
 const $ = s => document.querySelector(s);
 
@@ -58,13 +58,18 @@ export function drawTimeline() {
   }
   // marker
   const mxp = dx(state.ym) + bw / 2;
-  out.push(`<line x1="${mxp}" x2="${mxp}" y1="${TY - 6}" y2="${AY}" stroke="#0A0A0A" stroke-width="2"/><path d="M${mxp - 6} ${TY - 12}h12l-6 8z" fill="#0A0A0A"/>`);
+  const HY = TY - 12; // top of the drag handle
+  out.push(`<line x1="${mxp}" x2="${mxp}" y1="${TY - 6}" y2="${AY}" stroke="#0A0A0A" stroke-width="2"/><rect x="${mxp - 6}" y="${HY}" width="12" height="16" rx="3" fill="#0A0A0A"/><path d="M${mxp - 2} ${HY + 4}v8M${mxp + 2} ${HY + 4}v8" stroke="#fff" stroke-width="1"/>`);
+  out.push(`<rect class="mk" x="${mxp - 8}" y="${HY}" width="16" height="${AY - HY}" fill="transparent"/>`);
   svg.innerHTML = out.join('');
   svg.dataset.L = L; svg.dataset.w = wdt;
+  svg.setAttribute('aria-valuetext', monthLabel(state.ym));
 }
 
 export function attachTimelineEvents(onPickMonth) {
   const svg = $('#tl');
+  // A class on the svg, because the marker elements are redrawn on every month.
+  svg.addEventListener('lostpointercapture', () => svg.classList.remove('dragging'));
   svg.addEventListener('pointerdown', e => {
     const reg = state.reg;
     if (!reg) return;
@@ -89,11 +94,13 @@ export function attachTimelineEvents(onPickMonth) {
       svg.onpointerup = () => { svg.onpointermove = null; };
       return;
     }
-    if (y > 66) {
+    const onMarker = e.target.classList.contains('mk');
+    if (onMarker || y > 66) {
       const Wn = state.win[1] - state.win[0] + 1;
       const pick = ev => { const k = Math.max(state.win[0], Math.min(state.win[1], state.win[0] + Math.floor((ev.clientX - r.left - L) / w * Wn))); if (k !== state.ym) onPickMonth(k); };
-      pick(e);
+      if (!onMarker) pick(e); // pressing the marker itself waits for movement
       svg.setPointerCapture(e.pointerId);
+      svg.classList.add('dragging');
       svg.onpointermove = pick;
       svg.onpointerup = () => { svg.onpointermove = null; };
     }

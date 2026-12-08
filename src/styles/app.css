@@ -66,6 +66,8 @@ aside.side{grid-row:1/3;border-right:1px solid var(--hair);padding:18px 18px 24p
 #tip.on{opacity:1}
 .time{grid-column:1;border-top:1px solid var(--hair);background:var(--band);padding:8px 20px 6px}
 #tl{display:block;width:100%;height:200px;touch-action:none;user-select:none}
+#tl .mk{cursor:grab}
+#tl.dragging,#tl.dragging *{cursor:grabbing!important}
 .drawer{position:absolute;top:0;right:0;bottom:0;width:380px;background:#fff;border-left:1px solid var(--hair);box-shadow:-8px 0 30px rgba(10,10,10,.08);z-index:8;transform:translateX(100%);transition:transform .28s var(--ease);overflow:auto;padding:16px 20px 28px}
 .drawer.open{transform:none}
 .drawer .x{position:absolute;right:8px;top:8px;width:36px;height:36px;border:0;background:none;font-size:20px;cursor:pointer}
