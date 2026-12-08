@@ -107,6 +107,18 @@ export function prefetchDaily(g) {
   dailyAnomaly(S.lat[si], S.lon[si], isoOf(addDays(d, -30)), isoOf(addDays(d, 30))).catch(() => {});
 }
 
+// Copies the source's citation with its DOI (or its URL when it has no DOI),
+// then says so on the button for 2 seconds.
+let copyTimer = null;
+async function copyCitation(btn, sc) {
+  const text = [sc.citation, sc.doi || sc.url].filter(Boolean).join(' ').trim();
+  let msg = 'Citation copied';
+  try { await navigator.clipboard.writeText(text); } catch { msg = 'Copy failed'; }
+  clearTimeout(copyTimer);
+  btn.textContent = msg;
+  copyTimer = setTimeout(() => { btn.textContent = 'Copy citation'; }, 2000);
+}
+
 function drawDrawer(list) {
   const S = state.D.sites, v = state.D.samples, T = state.DT, selSite = state.selSite;
   const sample = monthSamples(state.ym).filter(i => v.site[i] === selSite);
@@ -129,7 +141,7 @@ function drawDrawer(list) {
   h += `<div class="sec"><h3>Sea temperature vs normal</h3><div id="chart30">${skeletonChart()}</div><div class="cap2">Normal is NOAA's long-term average temperature for each calendar month at this spot (baseline 1985 to 1990 and 1993), estimated for each day from the monthly averages.</div>`;
   h += `<table class="kt"><tr><td>This survey month vs normal</td><td>${sgc(ssta)}</td></tr><tr><td>Warmest week on record here</td><td>${sgc(avg(sample.map(i => T.smax[i])))}</td></tr><tr><td>Coldest week on record here</td><td>${sgc(avg(sample.map(i => T.smin[i])))}</td></tr><tr><td>Heat stress</td><td>${dhw == null ? 'n/a' : dhw.toFixed(1) + ' °C-weeks'}</td></tr></table>${alert ? `<div class="cap2">${alert}.</div>` : ''}<details class="how"><summary>How are these measured?</summary><div class="cap2">The three temperature rows come from the survey dataset (NOAA CoRTAD). Each one is a weekly sea temperature minus that spot's weekly normal. Records cover 1982 to 2019. The chart above uses NOAA Coral Reef Watch daily data, so its normal is slightly different.</div></details></div>`;
   h += `<div class="dh">Details</div><dl class="dl"><dt>Exposure:</dt><dd>${common(T.expT, T.exp, sample) || 'Not recorded'}</dd><dt>Depth:</dt><dd>${depth == null ? 'Not recorded' : depth.toFixed(depth % 1 ? 1 : 0) + ' m'}</dd><dt>Substrate name:</dt><dd>${common(T.subT, T.sub, sample) || 'Not recorded'}</dd><dt>Bleaching comments:</dt><dd>${comments.length ? comments.join('; ') : 'None recorded'}</dd></dl>`;
-  h += `<div class="sec"><div class="sub">Survey source: ${sc.label}</div><div class="srcrow"><span class="chip">reported values</span><button class="btn" id="copyc">Copy citation</button></div></div>`;
+  h += `<div class="sec"><div class="sub">Survey source: ${sc.label}</div><div class="srcrow"><span class="chip">reported values</span><button class="btn" id="copyc" aria-live="polite">Copy citation</button></div></div>`;
   $('#dbody').innerHTML = h;
 
   {
@@ -140,7 +152,7 @@ function drawDrawer(list) {
   }
   $('#kprev').onclick = () => { state.selSite = list[(k - 1 + n) % n]; drawDrawer(list); };
   $('#knext').onclick = () => { state.selSite = list[(k + 1) % n]; drawDrawer(list); };
-  $('#copyc').onclick = () => navigator.clipboard && navigator.clipboard.writeText(`${sc.citation || ''} ${sc.doi || ''}`);
+  $('#copyc').onclick = e => copyCitation(e.currentTarget, sc);
 
   loadChart(selSite, v.date[sample[0]]);
   onChangeCb && onChangeCb(selSite);
