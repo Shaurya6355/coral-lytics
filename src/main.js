@@ -7,9 +7,10 @@ import { APP_HTML } from './template.js';
 import { initMap, setMapHandlers, worldView } from './map.js';
 import { drawTimeline, attachTimelineEvents } from './timeline.js';
 import { selectRegion, setMonth, jump, bindRegionControls, setOnChange as setRegionOnChange } from './region.js';
-import { bindGlobalControls, buildYears, renderGlobal, setOnGoGlobal, goGlobal } from './global.js';
+import { bindGlobalControls, buildYears, renderGlobal, setOnGoGlobal, goGlobal, setYear, closeResults } from './global.js';
 import { openGroup, openSiteById, closeDrawer, setOnChange as setPanelOnChange, prefetchDaily } from './panel.js';
 import { initCitations } from './citations.js';
+import { applyModeToMap } from './mode.js';
 import { initRouter, updateHash } from './router.js';
 
 const root = document.getElementById('app-root');
@@ -19,6 +20,23 @@ const loadScreen = document.createElement('div');
 loadScreen.id = 'load-screen';
 loadScreen.textContent = 'Loading Coral-lytics…';
 document.body.appendChild(loadScreen);
+
+// The wordmark and the region page's World button both go home: global view,
+// panel closed, page top. Handled here because a link to #/ fires no hashchange
+// when already on #/.
+function bindHomeLinks() {
+  const goHome = e => {
+    e.preventDefault();
+    if (state.mode === 'region') goGlobal();
+    else worldView(600);
+    closeResults();
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: still ? 'instant' : 'smooth' });
+    history.replaceState(null, '', '#/');
+  };
+  document.querySelector('nav .logo').addEventListener('click', goHome);
+  document.getElementById('zworld').addEventListener('click', goHome);
+}
 
 async function boot() {
   try {
@@ -37,12 +55,14 @@ async function boot() {
   });
 
   await initMap('map');
+  applyModeToMap();
   worldView(0);
   buildYears();
   renderGlobal();
 
   bindGlobalControls();
   bindRegionControls();
+  bindHomeLinks();
   initCitations();
   setOnGoGlobal(updateHash);
   setRegionOnChange(updateHash);
@@ -75,7 +95,7 @@ async function boot() {
 
   if (import.meta.env.DEV) {
     window.APP = {
-      setMonth, selectRegion, goGlobal, openSiteById,
+      setMonth, selectRegion, goGlobal, openSiteById, setYear,
       setTemp(on) { document.getElementById('tTemp').setAttribute('aria-checked', on); state.tempOn = on; },
       get map() { return state.map; }, get D() { return state.D; }, get groups() { return state.groups; },
       get reg() { return state.reg; }, get win() { return state.win; }, get ym() { return state.ym; },

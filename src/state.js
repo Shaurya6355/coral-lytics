@@ -34,7 +34,7 @@ export const state = {
 
   // global (landing) view
   gyear: 2016,
-  gmk: [],
+  gmk: new Map(), // region id -> homepage bubble {marker, root, inner, removeTimer, textTimer}
   gtimer: null,
   GY: [],
   TOT: {},

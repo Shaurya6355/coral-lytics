@@ -11,8 +11,13 @@ export const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep
 export const fmt = n => n.toLocaleString('en-US');
 export const avg = a => { a = a.filter(x => x != null); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; };
 
-// Class bins (internal only, never displayed). None=0, Mild=0<pb<=10, Moderate=10<pb<=50, Severe>50.
-export function classOf(mean) { return mean === 0 ? 0 : mean <= 10 ? 1 : mean <= 50 ? 2 : 3; }
+// Dominant class of several surveys (classes 0 to 3): the class with the most
+// surveys. On a tie, the more severe (higher) class wins.
+export function dominantClass(classes) {
+  const n = [0, 0, 0, 0];
+  for (const c of classes) n[c]++;
+  return n.reduce((best, count, c) => count >= n[best] ? c : best, 0);
+}
 
 export const ymy = k => Math.floor(k / 12);
 export const ymm = k => k % 12;
@@ -47,8 +52,7 @@ export function monthSamples(k) {
 // The class of one site's samples in the current month (used to sort/label the site switcher).
 export function cls0(si) {
   const ix = monthSamples(state.ym).filter(i => state.D.samples.site[i] === si);
-  const m = ix.reduce((a, i) => a + state.D.samples.pb[i], 0) / (ix.length || 1);
-  return classOf(m);
+  return dominantClass(ix.map(i => state.D.samples.cls[i]));
 }
 
 const FILES = ['samples', 'regions', 'sources', 'land10', 'region_hispaniola_2005_ssta', 'event_cane_bay_2005', 'details'];

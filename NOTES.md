@@ -167,3 +167,196 @@ instead of dropping the whole comment).
 - **Bleaching comments effectively always "None recorded."** See the step
   2-9 log entry above - this is a consequence of the hard no-percentage rule
   plus the current dataset's comment text, not a bug.
+
+## v5 build log
+
+Source of truth: `handover-v5/SPEC.md`.
+
+### Step 1: cleaned dataset and dominant class
+
+- The site now reads `data-raw/bleaching_cleaned.csv` (not committed) through
+  `scripts/prep_v5.py`: 23,136 surveys, 10,959 sites, 112 regions.
+- **Class rule.** Each survey's class comes only from `Bleaching_Severity`. Several
+  surveys combined take the most common class; a tie goes to the more severe class
+  (`dominantClass()` in `src/data.js`). This replaces v4's averaged percentages.
+  Grouped dots on the region map still show the worst site in the group.
+- Removed `pct_bleached` from `event_cane_bay_2005.json` and updated the survey
+  counts in `sources.json`.
+- Year bar runs from the earliest year in the data (1998) to 2019.
+- **Question for the team:** the data has 45 surveys from 2020, none with a
+  temperature value. v4 never showed 2020. Should the year bar include it?
+- Step 1 check "Searching Cocos finds nothing" is worded too widely. "Cocos Keeling
+  Atolls Indian Ocean" (33 surveys, also in v4) still matches. The region the spec
+  meant, "Cocos Island Costa Rica", is gone. The user accepted this on 7 Dec 2026.
+
+### F1: wordmark goes home
+
+- The wordmark keeps the homepage year the user was on (design doc recommendation).
+  **The team still has to confirm this.**
+- With reduced motion on, the scroll to top uses `behavior: 'instant'`, not the
+  spec's `'auto'`. `html{scroll-behavior:smooth}` would make `'auto'` glide.
+  The user accepted this on 7 Dec 2026.
+
+### H3: bubble size within the selected year
+
+- The design doc says v4 scales bubbles against the whole database. It did not. v4
+  used a fixed formula (`20 + sqrt(n) * 2.1`) capped at 46 px, so any region with
+  154 or more surveys was full size in every year.
+- v5 uses `20 + 26 * sqrt(n / maxN)` (`bubbleSize()` in `src/global.js`), where
+  `maxN` is the largest count in the selected year. A bubble with twice the surveys
+  is not exactly twice the area.
+- **Question for the team:** Pure area makes most bubbles the same minimum size.
+  Keep the softer scale, or accept pure area?
+
+### M1: no bubble for the region being viewed
+
+- `setActiveRegionBubble()` in `src/global.js` hides it. Other bubbles stay.
+- **Question for the team:** On the region page, other regions' bubbles show the
+  homepage year, not the year being viewed. Keep, hide, or show the viewed year?
+
+### M2: World button
+
+- Built as specified. MapLibre logs no padding warning at 1280, 1440 or 1920 px.
+- **Check not fully met, accepted by the user on 7 Dec 2026.** With
+  `renderWorldCopies:false`, MapLibre will not zoom out past the point where the
+  world fills the map width, so the padding has no effect. At 1280 px, everything
+  east of about 70°E sits behind the event panel (about 106°E at 1920 px), and the
+  west is under the left cards. Panning sideways is not possible at that zoom.
+- **Question for the team:** keep this, or let World zoom out further so the whole
+  world fits between the cards and the panel? A quick prototype did fit it, but the
+  map was small and some bubbles drew on the wrong side.
+
+### F2: scroll down to Learn More
+
+- MapLibre cooperative gestures are on for the homepage only, with its default hint.
+- Side effect: on touch screens, one finger now scrolls the page on the homepage.
+  The map needs two fingers to pan.
+
+### M4: the two timeline markers
+
+- Both markers sit at the centre of the same month and are drawn together. The
+  All-years marker can be dragged.
+- The connector line was built, then removed after review on 7 Dec 2026: it made
+  the timeline confusing to operate.
+- **Question for the team:** is "aligned" right as "same month, not the same screen
+  position"?
+- Seen while testing, not changed (it is v4 behaviour in `setMonth()`): with a
+  narrowed frame, picking one of the last months can leave the detail window
+  running past the region's last month.
+
+### E2: coral loading animation
+
+- The loading block is the chart's real size (aspect 340 by 154, 157 px tall in the
+  panel), not the spec's 134 px, so the panel does not jump. The user accepted this
+  on 7 Dec 2026.
+
+### E5: turbidity
+
+- **Data check passed.** The dataset page's parameter table
+  (https://www.bco-dmo.org/dataset/773466/description, van Woesik and Burkepile 2022,
+  BCO-DMO version 2) defines Turbidity as "Kd490 with a 100-km buffer", in
+  reciprocal meters (m-1). Higher Kd490 means higher turbidity.
+- That table names no satellite and no averaging period (the page calls it "mean
+  turbidity"). So the hint does not say "satellite". It reads: "how fast light
+  fades in the water, within 100 km; higher is murkier".
+- The Scientific Data paper itself could not be read (login redirect).
+- `details.json` gains `tur` and drops the substrate fields.
+- **Question for the team:** confirm the unit (m⁻¹) and the hint wording.
+
+### H7: a clearer coral homepage (suggestions for the team to confirm)
+
+- Headline line ("Where and when coral reefs bleached, 1998 to 2019."): built,
+  then removed after review on 7 Dec 2026. The change was in commit `bdf0a7a`.
+- Homepage sea colour (`#EAF2F7`): built, then removed for now after review on
+  7 Dec 2026. The sea is white on both pages. The change was in commit `bdf0a7a`.
+- Options C (coral photo) and D (separate colour scheme) were not built.
+
+### F3: Learn More content
+
+Four text chapters replace the placeholders. All sources are in the Citations
+dialog under "Learn More sources".
+
+- Chapters are longer than the spec's "two or three short sentences". The required
+  points did not fit. The user chose to keep all of them, as short sentences, on
+  7 Dec 2026.
+- **What is a coral?**
+  - https://oceanservice.noaa.gov/facts/coral.html (corals are animals)
+  - https://oceanservice.noaa.gov/education/tutorial_corals/coral02_zooxanthellae.html
+    (algae live in most coral polyps, supply food, colour many stony corals)
+- **What is bleaching?**
+  - https://oceanservice.noaa.gov/facts/coral_bleach.html (algae expelled, white,
+    not dead, under stress, can recover or die)
+  - https://oceanservice.noaa.gov/education/tutorial_corals/coral02_zooxanthellae.html
+    (starvation)
+- **Why heat causes it**
+  - https://oceanservice.noaa.gov/facts/coral_bleach.html (warm water is the
+    leading cause)
+  - https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php and
+    https://coralreefwatch.noaa.gov/product/5km/methodology.php (temperature
+    compared with the usual for the day of year)
+  - https://coralreefwatch.noaa.gov/product/5km/index_5km_dhw.php (heat built up
+    over 12 weeks, 4 and 8 °C-weeks)
+- **How to read this map** describes this site, so it has no outside source.
+- **Team still to supply:** licensed photos with credits, one per chapter (for
+  example from Ocean Image Bank). The chapters are text only.
+- **Team to check:** the wording against these pages. "It can recover if conditions
+  improve" is the spec's wording; NOAA says recovery is possible when bleaching is
+  not severe and that coral dies if the stress continues.
+
+### M6: timeline text one pixel larger
+
+- Two baseline nudges: "at survey sites" down 1 px, and the seasons-view bottom row
+  up 4 px. That row was already clipped by 3 px in v4.
+
+### Step 19: final checks (7 Dec 2026)
+
+- `npm run build` succeeds. The built site loads, and `window.APP` is absent.
+- Checked at 1280, 1440 and 1920 px, and with reduced motion emulated. No
+  horizontal overflow and no console errors. Tests ran in headless Chrome.
+- In `dist/assets`, the only "percent" is a MapLibre shader name.
+- `src/noaa.js`, `.gitignore` and `handover-v4/` are unchanged.
+
+### Found during testing, not changed
+
+- `details.json` still ships 7 bleaching comment strings that contain percentages,
+  as in v4. The panel never shows them. Step 1b says no percentage may ship with
+  the site, so this needs a decision.
+- Fixed at the user's request (7 Dec 2026): in v4, Play kept running after a region
+  was opened and all homepage bubbles disappeared from the region map. Opening a
+  region now stops Play.
+- A shared site link can log a console error if the user leaves the region within
+  0.7 s of loading (v4 timer in `src/router.js`).
+- Some sites near land get an empty answer from NOAA and show the "couldn't load"
+  text.
+
+## Changes after review (user, 7 Dec 2026)
+
+These replace parts of the v5 spec.
+
+- **World button (M2):** it now returns to the homepage, the same as the wordmark.
+  It keeps the selected homepage year. This closes the question about the area
+  hidden behind the panel.
+
+- **Temperature info popup:** it ran off the left edge of the screen (also in v4).
+  It now opens to the right of the icon.
+
+- **Turbidity info button:** the inline hint moved into an info button. Source for
+  the wording: the Turbidity row of the parameter table at
+  https://www.bco-dmo.org/dataset/773466/description . The repo holds no local
+  metadata file.
+
+- **Timeline:** connector line removed (see M4).
+
+## v5 open questions for the team
+
+1. H3: keep the softer bubble scale, or accept pure area?
+2. Should the year bar include 2020 (45 surveys, no temperature values)?
+3. Region page: other bubbles show the homepage year. Keep, hide, or show the
+   viewed year?
+4. F1: the wordmark keeps the homepage year. Confirm.
+5. M4: is "same month in both rows" what "aligned" means?
+6. E5: confirm turbidity as Kd490 in m⁻¹ and the hint wording.
+7. (Closed.) World now returns to the homepage.
+8. H7: both additions (headline line, sea colour) are removed. Bring either back later?
+9. F3: check the chapter wording and sources, and supply licensed photos.
+10. Should the percentage comment strings be removed from `details.json`?

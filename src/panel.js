@@ -2,7 +2,7 @@
 // openGroup/drawDrawer/chart30, generalised so any site's daily chart loads
 // live from NOAA (SPEC.md section 9) instead of only Cane Bay.
 import { state } from './state.js';
-import { DOTC, CLS, MON, monthSamples, cls0, avg, monthLabel, classOf } from './data.js';
+import { DOTC, CLS, MON, monthSamples, cls0, avg, monthLabel, dominantClass } from './data.js';
 import { dailyAnomaly, NOAA_START } from './noaa.js';
 
 const $ = s => document.querySelector(s);
@@ -64,7 +64,20 @@ function chartSVG(days, surveyISO) {
   });
   return s + '</svg>';
 }
-function skeletonChart() { return `<div class="skel" style="height:134px"></div><div class="cap2" style="margin-top:6px">Loading daily temperature from NOAA…</div>`; }
+// Loading state, the same shape as the chart so the panel does not jump: a small
+// swaying coral with a friendly face.
+function loadingChart() {
+  return `<div class="loadc"><svg class="coral" viewBox="0 0 60 58" aria-hidden="true">
+<path d="M17 57q5-3 5-10v-7q0-8 8-8t8 8v7q0 7 5 10z" fill="#9AA3AC"/>
+<g fill="none" stroke="#9AA3AC" stroke-linecap="round" stroke-linejoin="round">
+<path d="M27 36C18 32 13 25 12 12M17 25Q10 25 5 19M14 19l5-8" stroke-width="5.5"/>
+<path d="M30 34C31 24 27 17 29 6M29 21l8-9M29 15l-6-7" stroke-width="5.5"/>
+<path d="M33 36C42 32 47 26 48 13M44 26Q51 26 55 20M47 19l-5-8" stroke-width="5.5"/>
+</g>
+<circle cx="26" cy="41" r="1.8" fill="#0A0A0A"/><circle cx="34" cy="41" r="1.8" fill="#0A0A0A"/>
+<path d="M26 47q4 3.5 8 0" fill="none" stroke="#0A0A0A" stroke-width="1.5" stroke-linecap="round"/>
+</svg><div class="cap2">Loading temperature from NOAA…</div></div>`;
+}
 
 let chartToken = 0;
 async function loadChart(selSite, surveyDateInt) {
@@ -80,7 +93,7 @@ async function loadChart(selSite, surveyDateInt) {
     if (container()) container().innerHTML = `<div class="cap2">No daily satellite data before 1985.</div>`;
     return;
   }
-  if (container()) container().innerHTML = skeletonChart();
+  if (container()) container().innerHTML = loadingChart();
   const startISO = isoOf(addDays(surveyDate, -30)), endISO = isoOf(addDays(surveyDate, 30));
   try {
     const days = await dailyAnomaly(S.lat[selSite], S.lon[selSite], startISO, endISO);
@@ -90,7 +103,7 @@ async function loadChart(selSite, surveyDateInt) {
   } catch (e) {
     if (token !== chartToken) return;
     console.warn('NOAA daily chart failed', e);
-    if (container()) container().innerHTML = `<div class="cap2">Daily temperature could not load. The values below are from the survey data.</div>`;
+    if (container()) container().innerHTML = `<div class="cap2">Daily temperature couldn't load. The values below are from the survey data.</div>`;
   }
 }
 
@@ -107,10 +120,22 @@ export function prefetchDaily(g) {
   dailyAnomaly(S.lat[si], S.lon[si], isoOf(addDays(d, -30)), isoOf(addDays(d, 30))).catch(() => {});
 }
 
+// Copies the source's citation with its DOI (or its URL when it has no DOI),
+// then says so on the button for 2 seconds.
+let copyTimer = null;
+async function copyCitation(btn, sc) {
+  const text = [sc.citation, sc.doi || sc.url].filter(Boolean).join(' ').trim();
+  let msg = 'Citation copied';
+  try { await navigator.clipboard.writeText(text); } catch { msg = 'Copy failed'; }
+  clearTimeout(copyTimer);
+  btn.textContent = msg;
+  copyTimer = setTimeout(() => { btn.textContent = 'Copy citation'; }, 2000);
+}
+
 function drawDrawer(list) {
   const S = state.D.sites, v = state.D.samples, T = state.DT, selSite = state.selSite;
   const sample = monthSamples(state.ym).filter(i => v.site[i] === selSite);
-  const pbs = sample.map(i => v.pb[i]), mean = pbs.reduce((a, b) => a + b, 0) / pbs.length, c = classOf(mean);
+  const c = dominantClass(sample.map(i => v.cls[i]));
   const srcCode = state.D.sources[v.src[sample[0]]], sc = state.SRC.survey_sources.find(x => x.code === srcCode) || { label: srcCode };
   const k = list.indexOf(selSite), n = list.length, depth = avg(sample.map(i => v.depth[i]));
   // Hard rule: never show a bleaching percentage anywhere. A handful of the source
@@ -120,16 +145,17 @@ function drawDrawer(list) {
   const comments = [...new Set(sample.map(i => T.comT[T.com[i]]).filter(Boolean).filter(c => !/%/.test(c)))].slice(0, 2);
   const arrL = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2L4 7l5 5"/></svg>';
   const arrR = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2l5 5-5 5"/></svg>';
+  const tur = avg(sample.map(i => T.tur[i]));
   const ssta = avg(sample.map(i => v.ssta[i])), dhw = avg(sample.map(i => v.dhw[i]));
   const alert = dhw == null ? '' : dhw >= 8 ? 'Severe bleaching likely (NOAA)' : dhw >= 4 ? 'Bleaching likely (NOAA)' : 'Below NOAA bleaching alert levels';
   const opt = list.map((si, q) => `<li role="option" aria-selected="${q === k}" data-q="${q}" class="${q === k ? 'cur' : ''}"><i class="dot" style="background:${DOTC[cls0(si)]}"></i>${S.name[si] || 'Unnamed site'}</li>`).join('');
 
   let h = `<div class="pn"><button class="nbtn" id="kprev" aria-label="Previous site" ${n > 1 ? '' : 'disabled'}>${arrL}</button><div class="dd"><button id="ddb" class="ddb" aria-haspopup="listbox" aria-expanded="false" ${n > 1 ? '' : 'disabled'}>${n > 1 ? `Site ${k + 1} of ${n}` : '1 site at this location'}<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l4 4 4-4"/></svg></button><ul id="ddl" class="ddl" role="listbox" aria-label="Sites at this location" hidden>${opt}</ul></div><button class="nbtn" id="knext" aria-label="Next site" ${n > 1 ? '' : 'disabled'}>${arrR}</button></div>`;
   h += `<h2>${S.name[selSite] || 'Unnamed site'}</h2><div class="sev"><i class="dot" style="background:${DOTC[c]}"></i>${CLS[c]}</div><div class="sub">${monthLabel(state.ym)}</div>`;
-  h += `<div class="sec"><h3>Sea temperature vs normal</h3><div id="chart30">${skeletonChart()}</div><div class="cap2">Normal is NOAA's long-term average temperature for each calendar month at this spot (baseline 1985 to 1990 and 1993), estimated for each day from the monthly averages.</div>`;
+  h += `<div class="sec"><h3>Sea temperature vs normal</h3><div id="chart30">${loadingChart()}</div><div class="cap2">Normal is NOAA's long-term average temperature for each calendar month at this spot (baseline 1985 to 1990 and 1993), estimated for each day from the monthly averages.</div>`;
   h += `<table class="kt"><tr><td>This survey month vs normal</td><td>${sgc(ssta)}</td></tr><tr><td>Warmest week on record here</td><td>${sgc(avg(sample.map(i => T.smax[i])))}</td></tr><tr><td>Coldest week on record here</td><td>${sgc(avg(sample.map(i => T.smin[i])))}</td></tr><tr><td>Heat stress</td><td>${dhw == null ? 'n/a' : dhw.toFixed(1) + ' °C-weeks'}</td></tr></table>${alert ? `<div class="cap2">${alert}.</div>` : ''}<details class="how"><summary>How are these measured?</summary><div class="cap2">The three temperature rows come from the survey dataset (NOAA CoRTAD). Each one is a weekly sea temperature minus that spot's weekly normal. Records cover 1982 to 2019. The chart above uses NOAA Coral Reef Watch daily data, so its normal is slightly different.</div></details></div>`;
-  h += `<div class="dh">Details</div><dl class="dl"><dt>Exposure:</dt><dd>${common(T.expT, T.exp, sample) || 'Not recorded'}</dd><dt>Depth:</dt><dd>${depth == null ? 'Not recorded' : depth.toFixed(depth % 1 ? 1 : 0) + ' m'}</dd><dt>Substrate name:</dt><dd>${common(T.subT, T.sub, sample) || 'Not recorded'}</dd><dt>Bleaching comments:</dt><dd>${comments.length ? comments.join('; ') : 'None recorded'}</dd></dl>`;
-  h += `<div class="sec"><div class="sub">Survey source: ${sc.label}</div><div class="srcrow"><span class="chip">reported values</span><button class="btn" id="copyc">Copy citation</button></div></div>`;
+  h += `<div class="dh">Details</div><dl class="dl"><dt>Exposure:</dt><dd>${common(T.expT, T.exp, sample) || 'Not recorded'}</dd><dt>Depth:</dt><dd>${depth == null ? 'Not recorded' : depth.toFixed(depth % 1 ? 1 : 0) + ' m'}</dd><dt class="tip">Turbidity:<span class="info" tabindex="0" aria-label="About turbidity" aria-describedby="turpop">i<span class="pop" id="turpop" role="tooltip">How fast light fades as it goes down into the water. Higher means murkier water. It is measured for blue-green light (Kd490, in m⁻¹). It uses a 100 km buffer around the site.</span></span></dt><dd>${tur == null ? 'Not recorded' : `${tur.toFixed(3)} m⁻¹`}</dd><dt>Bleaching comments:</dt><dd>${comments.length ? comments.join('; ') : 'None recorded'}</dd></dl>`;
+  h += `<div class="sec"><div class="sub">Survey source: ${sc.label}</div><div class="srcrow"><span class="chip">reported values</span><button class="btn" id="copyc" aria-live="polite">Copy citation</button></div></div>`;
   $('#dbody').innerHTML = h;
 
   {
@@ -140,7 +166,7 @@ function drawDrawer(list) {
   }
   $('#kprev').onclick = () => { state.selSite = list[(k - 1 + n) % n]; drawDrawer(list); };
   $('#knext').onclick = () => { state.selSite = list[(k + 1) % n]; drawDrawer(list); };
-  $('#copyc').onclick = () => navigator.clipboard && navigator.clipboard.writeText(`${sc.citation || ''} ${sc.doi || ''}`);
+  $('#copyc').onclick = e => copyCitation(e.currentTarget, sc);
 
   loadChart(selSite, v.date[sample[0]]);
   onChangeCb && onChangeCb(selSite);
