@@ -113,22 +113,83 @@ export function setYear(y) {
 // 20 px minimum, 46 px maximum; the size above the minimum grows with sqrt(count).
 const bubbleSize = (n, maxN) => Math.round(20 + 26 * Math.sqrt(n / maxN));
 
+const BUBBLE_MS = 400; // matches the .rb transition in app.css
+
+// One marker per region, reused across years. MapLibre writes `transform` on the
+// root to position it, so only the inner .rb element is ever animated.
+function createBubble(r) {
+  const root = document.createElement('div'), inner = document.createElement('div');
+  root.className = 'rbw';
+  inner.className = 'rb';
+  root.appendChild(inner);
+  inner.onclick = ev => {
+    ev.stopPropagation();
+    const y = state.gyear;
+    let b = 0, k = null;
+    r.monthly.forEach(([yy, mm, nn]) => { if (yy === y && nn > b) { b = nn; k = yy * 12 + mm - 1; } });
+    selectRegion(r.id, k, 900);
+  };
+  const lon = r.lon360 && r.center[0] > 180 ? r.center[0] - 360 : r.center[0];
+  const marker = new maplibregl.Marker({ element: root }).setLngLat([lon, r.center[1]]).addTo(state.map);
+  return { marker, root, inner, removeTimer: null, textTimer: null, leaving: false };
+}
+
+function showBubble(inner) { inner.style.opacity = '1'; inner.style.transform = 'scale(1)'; }
+function hideBubble(inner) { inner.style.opacity = '0'; inner.style.transform = 'scale(0)'; }
+
+function removeBubble(id) {
+  const o = state.gmk.get(id);
+  if (!o) return;
+  clearTimeout(o.removeTimer); clearTimeout(o.textTimer);
+  o.marker.remove();
+  state.gmk.delete(id);
+}
+
 export function renderGlobal() {
-  state.gmk.forEach(m => m.remove()); state.gmk = [];
-  if (!state.ready || state.reg) return;
+  if (!state.ready || state.reg) { [...state.gmk.keys()].forEach(removeBubble); return; }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const y = state.gyear, rows = [];
   state.R.forEach(r => { const e = r.yearly.find(a => a[0] === y); if (e) rows.push([r, e]); });
   rows.sort((a, b) => b[1][1] - a[1][1]);
   const maxN = Math.max(...rows.map(([, e]) => e[1]));
-  rows.forEach(([r, e]) => {
-    const n = e[1], c = e[3], s = bubbleSize(n, maxN), el = document.createElement('div');
-    el.className = 'rb';
-    el.style.cssText = `width:${s}px;height:${s}px;background:${DOTC[c]};color:${c >= 2 ? '#fff' : '#0A0A0A'}`;
-    el.textContent = n;
-    el.title = `${r.name}: ${n} surveys in ${y}`;
-    el.onclick = ev => { ev.stopPropagation(); let b = 0, k = null; r.monthly.forEach(([yy, mm, nn]) => { if (yy === y && nn > b) { b = nn; k = yy * 12 + mm - 1; } }); selectRegion(r.id, k, 900); };
-    const lon = r.lon360 && r.center[0] > 180 ? r.center[0] - 360 : r.center[0];
-    state.gmk.push(new maplibregl.Marker({ element: el }).setLngLat([lon, r.center[1]]).addTo(state.map));
+
+  const present = new Set(rows.map(([r]) => r.id));
+  for (const [id, o] of state.gmk) {
+    if (present.has(id)) continue;
+    if (still) { removeBubble(id); continue; }
+    if (o.leaving) continue;
+    o.leaving = true;
+    clearTimeout(o.textTimer);
+    o.inner.style.transition = '';
+    o.inner.style.pointerEvents = 'none';
+    hideBubble(o.inner);
+    o.removeTimer = setTimeout(() => removeBubble(id), BUBBLE_MS);
+  }
+
+  rows.forEach(([r, e], rank) => {
+    const n = e[1], c = e[3], s = bubbleSize(n, maxN);
+    const isNew = !state.gmk.has(r.id);
+    const o = isNew ? createBubble(r) : state.gmk.get(r.id);
+    if (isNew) state.gmk.set(r.id, o);
+    clearTimeout(o.removeTimer); clearTimeout(o.textTimer);
+    o.leaving = false;
+    o.root.style.zIndex = rank + 1; // largest at the back, smallest on top
+    const el = o.inner;
+    el.style.transition = still ? 'none' : '';
+    el.style.pointerEvents = '';
+    el.style.width = el.style.height = `${s}px`;
+    el.style.backgroundColor = DOTC[c];
+    const label = () => {
+      el.textContent = n;
+      el.style.color = c >= 2 ? '#fff' : '#0A0A0A';
+      el.title = `${r.name}: ${n} surveys in ${y}`;
+    };
+    if (isNew || still) label();
+    else o.textTimer = setTimeout(label, BUBBLE_MS);
+    if (isNew && !still) {
+      hideBubble(el);
+      requestAnimationFrame(() => { if (o.leaving) return; void el.offsetWidth; showBubble(el); });
+    } else showBubble(el);
   });
 }
 export function togglePlay() {
