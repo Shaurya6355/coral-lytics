@@ -10,6 +10,7 @@ import { selectRegion, setMonth, jump, bindRegionControls, setOnChange as setReg
 import { bindGlobalControls, buildYears, renderGlobal, setOnGoGlobal, goGlobal, setYear, closeResults } from './global.js';
 import { openGroup, openSiteById, closeDrawer, setOnChange as setPanelOnChange, prefetchDaily } from './panel.js';
 import { initCitations } from './citations.js';
+import { applyModeToMap } from './mode.js';
 import { initRouter, updateHash } from './router.js';
 
 const root = document.getElementById('app-root');
@@ -51,6 +52,7 @@ async function boot() {
   });
 
   await initMap('map');
+  applyModeToMap();
   worldView(0);
   buildYears();
   renderGlobal();

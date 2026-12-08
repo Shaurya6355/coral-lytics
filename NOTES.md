@@ -225,3 +225,9 @@ Source of truth: `handover-v5/SPEC.md`.
 - **Question for the team:** keep this, or let World zoom out further so the whole
   world fits between the cards and the panel? A quick prototype did fit it, but the
   map was small and some bubbles drew on the wrong side.
+
+### F2: scroll down to Learn More
+
+- MapLibre cooperative gestures are on for the homepage only, with its default hint.
+- Side effect: on touch screens, one finger now scrolls the page on the homepage.
+  The map needs two fingers to pan.

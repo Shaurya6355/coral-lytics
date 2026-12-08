@@ -9,7 +9,7 @@ export const APP_HTML = `
 <h1 class="sr">Explore coral bleaching surveys and ocean temperature by eco-region</h1>
 <div class="app global" id="app">
  <div class="mapwrap" id="mapwrap">
-  <div id="map" role="region" aria-label="Map. Scroll or pinch to zoom, drag to pan."></div>
+  <div id="map" role="region" aria-label="Map. Use Ctrl or Command and scroll to zoom, or the zoom buttons. Drag to pan."></div>
   <div class="fl" id="fl">
    <div class="fc lcard glob-only" id="lcard">
     <h2>Global Coral Bleaching</h2>
