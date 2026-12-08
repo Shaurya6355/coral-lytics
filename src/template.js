@@ -45,7 +45,7 @@ export const APP_HTML = `
    <div class="it"><i class="dot" style="background:var(--d1)"></i>Mild</div>
    <div class="it"><i class="dot" style="background:var(--d2)"></i>Moderate</div>
    <div class="it"><i class="dot" style="background:var(--d3)"></i>Severe</div>
-   <div class="gnote">Number = surveys in that eco-region this year. Colour = average bleaching.</div></div>
+   <div class="gnote">Number = surveys in that eco-region this year. Colour = most common bleaching class.</div></div>
   <div class="pbar glob-only" id="pbar"><button class="play" id="play" aria-label="Play years"><svg viewBox="0 0 20 20"><path d="M4 2l14 8-14 8z"/></svg></button>
    <div class="pscr"><svg id="gsv" viewBox="0 0 1000 64" preserveAspectRatio="none" role="slider" aria-label="Year" tabindex="0"></svg><div class="pax" id="pax"></div></div>
    <div class="yr" id="yr">2016</div></div>

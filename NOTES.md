@@ -167,3 +167,24 @@ instead of dropping the whole comment).
 - **Bleaching comments effectively always "None recorded."** See the step
   2-9 log entry above - this is a consequence of the hard no-percentage rule
   plus the current dataset's comment text, not a bug.
+
+## v5 build log
+
+Source of truth: `handover-v5/SPEC.md`.
+
+### Step 1: cleaned dataset and dominant class
+
+- The site now reads `data-raw/bleaching_cleaned.csv` (not committed) through
+  `scripts/prep_v5.py`: 23,136 surveys, 10,959 sites, 112 regions.
+- **Class rule.** Each survey's class comes only from `Bleaching_Severity`. Several
+  surveys combined take the most common class; a tie goes to the more severe class
+  (`dominantClass()` in `src/data.js`). This replaces v4's averaged percentages.
+  Grouped dots on the region map still show the worst site in the group.
+- Removed `pct_bleached` from `event_cane_bay_2005.json` and updated the survey
+  counts in `sources.json`.
+- Year bar runs from the earliest year in the data (1998) to 2019.
+- **Question for the team:** the data has 45 surveys from 2020, none with a
+  temperature value. v4 never showed 2020. Should the year bar include it?
+- Step 1 check "Searching Cocos finds nothing" is worded too widely. "Cocos Keeling
+  Atolls Indian Ocean" (33 surveys, also in v4) still matches. The region the spec
+  meant, "Cocos Island Costa Rica", is gone. The user accepted this on 7 Dec 2026.

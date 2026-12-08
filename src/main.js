@@ -7,7 +7,7 @@ import { APP_HTML } from './template.js';
 import { initMap, setMapHandlers, worldView } from './map.js';
 import { drawTimeline, attachTimelineEvents } from './timeline.js';
 import { selectRegion, setMonth, jump, bindRegionControls, setOnChange as setRegionOnChange } from './region.js';
-import { bindGlobalControls, buildYears, renderGlobal, setOnGoGlobal, goGlobal } from './global.js';
+import { bindGlobalControls, buildYears, renderGlobal, setOnGoGlobal, goGlobal, setYear } from './global.js';
 import { openGroup, openSiteById, closeDrawer, setOnChange as setPanelOnChange, prefetchDaily } from './panel.js';
 import { initCitations } from './citations.js';
 import { initRouter, updateHash } from './router.js';
@@ -75,7 +75,7 @@ async function boot() {
 
   if (import.meta.env.DEV) {
     window.APP = {
-      setMonth, selectRegion, goGlobal, openSiteById,
+      setMonth, selectRegion, goGlobal, openSiteById, setYear,
       setTemp(on) { document.getElementById('tTemp').setAttribute('aria-checked', on); state.tempOn = on; },
       get map() { return state.map; }, get D() { return state.D; }, get groups() { return state.groups; },
       get reg() { return state.reg; }, get win() { return state.win; }, get ym() { return state.ym; },

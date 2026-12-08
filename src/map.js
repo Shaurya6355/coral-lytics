@@ -4,7 +4,7 @@
 // for SPEC.md section 9 (the mockup only draws the Hispaniola 2005 local file).
 import maplibregl from 'maplibre-gl';
 import { state } from './state.js';
-import { balance, ymy, ymm, monthSamples, classOf, DOTC } from './data.js';
+import { balance, ymy, ymm, monthSamples, dominantClass, DOTC } from './data.js';
 import { monthAnomaly } from './noaa.js';
 
 const OCEANS = [['Pacific Ocean', -150, 8, 0, 6], ['Atlantic Ocean', -38, 14, 0, 6], ['Atlantic Ocean', -58.4, 14.6, 4, 7], ['Indian Ocean', 78, -14, 0, 6], ['Caribbean Sea', -67.2, 14.9, 3.5, 8], ['Gulf of Mexico', -90, 24.5, 3.5, 8], ['Red Sea', 38.3, 20.5, 3.5, 8], ['Arabian Sea', 64, 14, 3.5, 7], ['South China Sea', 113, 13.5, 3.5, 7], ['Coral Sea', 153, -17.5, 3.5, 7], ['Philippine Sea', 132, 19, 3.5, 7], ['Timor Sea', 127, -11, 4, 8], ['Java Sea', 110.5, -5, 4, 8]];
@@ -171,8 +171,7 @@ export function agg(idx) {
     o.sites.add(si); o.ix.push(i);
   }
   return [...m.values()].map(o => {
-    const pbs = o.ix.map(i => v.pb[i]), mean = pbs.reduce((a, b) => a + b, 0) / pbs.length;
-    o.mean = mean; o.cls = classOf(mean); o.sites = [...o.sites];
+    o.cls = dominantClass(o.ix.map(i => v.cls[i])); o.sites = [...o.sites];
     return o;
   });
 }

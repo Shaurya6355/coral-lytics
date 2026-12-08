@@ -2,7 +2,7 @@
 // openGroup/drawDrawer/chart30, generalised so any site's daily chart loads
 // live from NOAA (SPEC.md section 9) instead of only Cane Bay.
 import { state } from './state.js';
-import { DOTC, CLS, MON, monthSamples, cls0, avg, monthLabel, classOf } from './data.js';
+import { DOTC, CLS, MON, monthSamples, cls0, avg, monthLabel, dominantClass } from './data.js';
 import { dailyAnomaly, NOAA_START } from './noaa.js';
 
 const $ = s => document.querySelector(s);
@@ -110,7 +110,7 @@ export function prefetchDaily(g) {
 function drawDrawer(list) {
   const S = state.D.sites, v = state.D.samples, T = state.DT, selSite = state.selSite;
   const sample = monthSamples(state.ym).filter(i => v.site[i] === selSite);
-  const pbs = sample.map(i => v.pb[i]), mean = pbs.reduce((a, b) => a + b, 0) / pbs.length, c = classOf(mean);
+  const c = dominantClass(sample.map(i => v.cls[i]));
   const srcCode = state.D.sources[v.src[sample[0]]], sc = state.SRC.survey_sources.find(x => x.code === srcCode) || { label: srcCode };
   const k = list.indexOf(selSite), n = list.length, depth = avg(sample.map(i => v.depth[i]));
   // Hard rule: never show a bleaching percentage anywhere. A handful of the source

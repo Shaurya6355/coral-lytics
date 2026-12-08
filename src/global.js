@@ -3,7 +3,7 @@
 // renderGlobal/togglePlay/scrub.
 import maplibregl from 'maplibre-gl';
 import { state } from './state.js';
-import { fmt, classOf, DOTC } from './data.js';
+import { fmt, DOTC } from './data.js';
 import { setMode } from './mode.js';
 import { worldView } from './map.js';
 import { closeDrawer } from './panel.js';
@@ -11,6 +11,9 @@ import { selectRegion } from './region.js';
 
 const $ = s => document.querySelector(s);
 let onGoGlobalCb = null;
+// Year bar range. FIRST_YEAR is the earliest year in the data (set by buildYears).
+export let FIRST_YEAR = null;
+export const LAST_YEAR = 2019;
 export function setOnGoGlobal(fn) { onGoGlobalCb = fn; }
 
 /* ---------- search */
@@ -59,7 +62,8 @@ export function goGlobal() {
 /* ---------- year play bar */
 export function buildYears() {
   state.R.forEach(r => r.yearly.forEach(([y, n, sv]) => { const o = state.TOT[y] || (state.TOT[y] = { n: 0, sv: 0 }); o.n += n; o.sv += sv; }));
-  state.GY = []; for (let y = 1985; y <= 2019; y++) state.GY.push(y);
+  FIRST_YEAR = Math.min(...state.R.flatMap(r => r.yearly.map(a => a[0])));
+  state.GY = []; for (let y = FIRST_YEAR; y <= LAST_YEAR; y++) state.GY.push(y);
   const mx = Math.max(...state.GY.map(y => (state.TOT[y] || { n: 0 }).n)), W = 1000 / state.GY.length;
   let s = '';
   state.GY.forEach((y, i) => {
@@ -68,13 +72,13 @@ export function buildYears() {
   });
   s += '<line id="gmk" x1="0" x2="0" y1="0" y2="64" stroke="#0A0A0A" stroke-width="3"/><line x1="0" x2="1000" y1="63" y2="63" stroke="#9AA3AC"/>';
   $('#gsv').innerHTML = s;
-  $('#pax').innerHTML = [1985, 1990, 1995, 2000, 2005, 2010, 2015].map(y => `<span style="left:${((y - 1985) + .5) / state.GY.length * 100}%">${y}</span>`).join('');
+  $('#pax').innerHTML = state.GY.filter(y => y % 5 === 0).map(y => `<span style="left:${((y - FIRST_YEAR) + .5) / state.GY.length * 100}%">${y}</span>`).join('');
   setYear(state.gyear);
 }
 export function setYear(y) {
-  state.gyear = Math.max(1985, Math.min(2019, y));
+  state.gyear = Math.max(FIRST_YEAR, Math.min(LAST_YEAR, y));
   $('#yr').textContent = state.gyear;
-  const x = ((state.gyear - 1985) + .5) / state.GY.length * 1000, m = $('#gmk');
+  const x = ((state.gyear - FIRST_YEAR) + .5) / state.GY.length * 1000, m = $('#gmk');
   if (m) { m.setAttribute('x1', x); m.setAttribute('x2', x); }
   if (state.ready) renderGlobal();
 }
@@ -85,7 +89,7 @@ export function renderGlobal() {
   state.R.forEach(r => { const e = r.yearly.find(a => a[0] === y); if (e) rows.push([r, e]); });
   rows.sort((a, b) => b[1][1] - a[1][1]);
   rows.forEach(([r, e]) => {
-    const n = e[1], c = classOf(e[3]), s = Math.round(Math.min(46, 20 + Math.sqrt(n) * 2.1)), el = document.createElement('div');
+    const n = e[1], c = e[3], s = Math.round(Math.min(46, 20 + Math.sqrt(n) * 2.1)), el = document.createElement('div');
     el.className = 'rb';
     el.style.cssText = `width:${s}px;height:${s}px;background:${DOTC[c]};color:${c >= 2 ? '#fff' : '#0A0A0A'}`;
     el.textContent = n;
@@ -99,11 +103,11 @@ export function togglePlay() {
   const b = $('#play');
   if (state.gtimer) { clearInterval(state.gtimer); state.gtimer = null; b.innerHTML = '<svg viewBox="0 0 20 20"><path d="M4 2l14 8-14 8z"/></svg>'; return; }
   b.innerHTML = '<svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg>';
-  state.gtimer = setInterval(() => setYear(state.gyear >= 2019 ? 1985 : state.gyear + 1), 900);
+  state.gtimer = setInterval(() => setYear(state.gyear >= LAST_YEAR ? FIRST_YEAR : state.gyear + 1), 900);
 }
 export function scrub() {
   const s = $('#gsv');
-  const pick = e => { const r = s.getBoundingClientRect(); setYear(1985 + Math.floor((e.clientX - r.left) / r.width * state.GY.length)); };
+  const pick = e => { const r = s.getBoundingClientRect(); setYear(FIRST_YEAR + Math.floor((e.clientX - r.left) / r.width * state.GY.length)); };
   s.addEventListener('pointerdown', e => { pick(e); s.setPointerCapture(e.pointerId); s.onpointermove = pick; s.onpointerup = () => { s.onpointermove = null; }; });
   s.addEventListener('keydown', e => { if (e.key === 'ArrowRight') setYear(state.gyear + 1); if (e.key === 'ArrowLeft') setYear(state.gyear - 1); });
 }

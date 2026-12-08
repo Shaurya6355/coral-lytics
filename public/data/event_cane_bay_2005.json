@@ -4,7 +4,6 @@
  "lat": 17.775,
  "lon": -64.825,
  "survey_date": "2005-10-15",
- "pct_bleached": 86,
  "source": "NOAA Coral Reef Watch v3.1 daily 5km, via PacIOOS ERDDAP dhw_5km",
  "days": [
   {
