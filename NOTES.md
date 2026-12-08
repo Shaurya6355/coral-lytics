@@ -243,3 +243,9 @@ Source of truth: `handover-v5/SPEC.md`.
 - Seen while testing, not changed (it is v4 behaviour in `setMonth()`): with a
   narrowed frame, picking one of the last months can leave the detail window
   running past the region's last month.
+
+### E2: coral loading animation
+
+- The loading block is the chart's real size (aspect 340 by 154, 157 px tall in the
+  panel), not the spec's 134 px, so the panel does not jump. The user accepted this
+  on 7 Dec 2026.
