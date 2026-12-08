@@ -13,7 +13,6 @@ export const APP_HTML = `
   <div class="fl" id="fl">
    <div class="fc lcard glob-only" id="lcard">
     <h2>Global Coral Bleaching</h2>
-    <div class="lsub" id="lsub"></div>
     <p>Click an eco-region to begin or search below</p>
     <div class="search" role="combobox" aria-expanded="false" aria-haspopup="listbox">
      <input id="q" type="text" placeholder="Search..." aria-label="Search eco-regions or countries" aria-autocomplete="list" autocomplete="off">

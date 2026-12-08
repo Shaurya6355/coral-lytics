@@ -265,8 +265,8 @@ Source of truth: `handover-v5/SPEC.md`.
 
 ### H7: a clearer coral homepage (suggestions for the team to confirm)
 
-- Headline line: "Where and when coral reefs bleached, 1998 to 2019." The years
-  come from the data.
+- Headline line ("Where and when coral reefs bleached, 1998 to 2019."): built,
+  then removed after review on 7 Dec 2026. The change was in commit `bdf0a7a`.
 - Homepage sea colour (`#EAF2F7`): built, then removed for now after review on
   7 Dec 2026. The sea is white on both pages. The change was in commit `bdf0a7a`.
 - Options C (coral photo) and D (separate colour scheme) were not built.
@@ -357,6 +357,6 @@ These replace parts of the v5 spec.
 5. M4: is "same month in both rows" what "aligned" means?
 6. E5: confirm turbidity as Kd490 in m⁻¹ and the hint wording.
 7. (Closed.) World now returns to the homepage.
-8. H7: confirm the headline wording. Bring back a homepage sea colour later?
+8. H7: both additions (headline line, sea colour) are removed. Bring either back later?
 9. F3: check the chapter wording and sources, and supply licensed photos.
 10. Should the percentage comment strings be removed from `details.json`?
