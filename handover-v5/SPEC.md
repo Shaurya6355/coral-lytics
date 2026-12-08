@@ -625,7 +625,7 @@ Source: `bleaching_cleaned.csv`, 23,136 surveys from 1998 to 2020 at 10,959 site
 | --- | --- |
 | `public/data/regions.json` | 112 regions, of which 111 are not "Unassigned". `yearly` = `[year, surveys, severeCount, dominantClass]`. Bubbles use `surveys` for the number and `dominantClass` for the colour. |
 | `public/data/samples.json` | Columnar sites and samples. `samples` = `site, date, cls, src, imp, depth, ssta, dhw`. `cls` comes from `Bleaching_Severity`. There is no `pb`. |
-| `public/data/details.json` | Aligned to samples: `expT, exp, subT, sub, comT, com, smin, smax`. After step 15: `expT, exp, comT, com, smin, smax, tur`. |
+| `public/data/details.json` | Aligned to samples: `expT, exp, comT, com, smin, smax, tur` (step 15 added `tur` and removed the substrate fields). |
 | `public/data/sources.json` | `survey_sources[]` with `code, label, citation, doi, url, surveys`. |
 
 ## 5. When you finish

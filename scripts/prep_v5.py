@@ -4,7 +4,9 @@ Input: the team's cleaned CSV (bleaching_cleaned.csv), which has a Bleaching_Sev
 v5 rules: each survey's class comes only from Bleaching_Severity (none/mild/moderate/severe).
 Bleaching percentages are never read or written. When several surveys are combined
 (region-year, site-year), the class is the most common one; ties go to the more severe class.
-Reef Check substrate pairs are collapsed (keep the Hard Coral row)."""
+Reef Check substrate pairs are collapsed (keep the Hard Coral row).
+details.json includes `tur`, the Turbidity column: Kd490 with a 100-km buffer, in m-1
+(BCO-DMO dataset 773466, parameter table)."""
 import json, re, numpy as np, pandas as pd
 import sys
 CSV=sys.argv[1]  # e.g. data-raw/bleaching_cleaned.csv
@@ -42,8 +44,8 @@ S['yr']=S.Date_Year.astype(int);S['mo']=S.Date_Month.astype(int)
 # details aligned to samples order
 def tab(c,lim=None):
     vals=[s(v)[:lim] if lim else s(v) for v in S[c]]; u=sorted(set(vals)); ix={x:i for i,x in enumerate(u)}; return u,[ix[v] for v in vals]
-eu,ei=tab('Exposure'); su,si=tab('Substrate_Name'); cu,ci=tab('Bleaching_Comments',170)
-det=dict(expT=eu,exp=ei,subT=su,sub=si,comT=cu,com=ci,smin=col('SSTA_Minimum',2),smax=col('SSTA_Maximum',2))
+eu,ei=tab('Exposure'); cu,ci=tab('Bleaching_Comments',170)
+det=dict(expT=eu,exp=ei,comT=cu,com=ci,smin=col('SSTA_Minimum',2),smax=col('SSTA_Maximum',2),tur=col('Turbidity',4))
 json.dump(det,open(f'{OUT}/details.json','w'),separators=(',',':'))
 R=[]
 for name in regs:

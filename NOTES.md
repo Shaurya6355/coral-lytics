@@ -249,3 +249,16 @@ Source of truth: `handover-v5/SPEC.md`.
 - The loading block is the chart's real size (aspect 340 by 154, 157 px tall in the
   panel), not the spec's 134 px, so the panel does not jump. The user accepted this
   on 7 Dec 2026.
+
+### E5: turbidity
+
+- **Data check passed.** The dataset page's parameter table
+  (https://www.bco-dmo.org/dataset/773466/description, van Woesik and Burkepile 2022,
+  BCO-DMO version 2) defines Turbidity as "Kd490 with a 100-km buffer", in
+  reciprocal meters (m-1). Higher Kd490 means higher turbidity.
+- That table names no satellite and no averaging period (the page calls it "mean
+  turbidity"). So the hint does not say "satellite". It reads: "how fast light
+  fades in the water, within 100 km; higher is murkier".
+- The Scientific Data paper itself could not be read (login redirect).
+- `details.json` gains `tur` and drops the substrate fields.
+- **Question for the team:** confirm the unit (m⁻¹) and the hint wording.
