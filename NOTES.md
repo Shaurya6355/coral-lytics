@@ -337,6 +337,9 @@ These replace parts of the v5 spec.
   It keeps the selected homepage year. This closes the question about the area
   hidden behind the panel.
 
+- **Temperature info popup:** it ran off the left edge of the screen (also in v4).
+  It now opens to the right of the icon.
+
 ## v5 open questions for the team
 
 1. H3: keep the softer bubble scale, or accept pure area?
