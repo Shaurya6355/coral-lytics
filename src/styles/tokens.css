@@ -11,14 +11,12 @@
   --warm:#A52125; --cool:#0C5EBE;
   /* chart fills */
   --warm-fill:#BF573A; --cool-fill:#0C5EBE;
-  /* pastel coral for every surface that is not the sea or a chart */
-  --paper:#FFE5DD;
-  --glass:rgba(255,229,221,.96);
+  --glass:rgba(255,255,255,.96);
   --shadow:0 6px 24px rgba(10,10,10,.10);
   --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:'Inter Tight','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);font-family:'Inter Tight','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
