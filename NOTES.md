@@ -301,3 +301,9 @@ dialog under "Learn More sources".
 - **Team to check:** the wording against these pages. "It can recover if conditions
   improve" is the spec's wording; NOAA says recovery is possible when bleaching is
   not severe and that coral dies if the stress continues.
+
+### M6: timeline text one pixel larger
+
+- Two baseline nudges: "at survey sites" down 1 px, and the seasons-view bottom row
+  up 4 px. That row was already clipped by 3 px in v4.
+- The M4 connector can cross a year label under the All-years box.

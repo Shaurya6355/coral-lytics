@@ -17,7 +17,7 @@ export function drawTimeline() {
   reg.monthly.forEach(([y, m, n, s]) => { cnt.set(y * 12 + m - 1, n); if (s != null) ss.set(y * 12 + m - 1, s); });
   const mx = Math.max(...cnt.values()), out = [];
   const nx = k => L + (k - A) / N * wdt, NY = 4, NH = 40;
-  out.push(`<text x="0" y="${NY + 16}" font-size="12" font-weight="600" fill="#0A0A0A">All years</text><text x="0" y="${NY + 31}" font-size="11" fill="#5C6670">drag the frame</text>`);
+  out.push(`<text x="0" y="${NY + 16}" font-size="13" font-weight="600" fill="#0A0A0A">All years</text><text x="0" y="${NY + 31}" font-size="12" fill="#5C6670">drag the frame</text>`);
   out.push(`<rect x="${L}" y="${NY}" width="${wdt}" height="${NH}" fill="#fff" stroke="#D9DEE3"/>`);
   for (const [k, n] of cnt) { const h = Math.sqrt(n / mx) * (NH - 6); out.push(`<rect x="${nx(k).toFixed(1)}" y="${NY + NH - h}" width="${Math.max(1, wdt / N).toFixed(2)}" height="${h.toFixed(1)}" fill="#9AA3AC"/>`); }
   const win = state.win;
@@ -30,14 +30,14 @@ export function drawTimeline() {
   out.push(`<rect class="mk nm" x="${ox - 8}" y="${NY}" width="16" height="${NH}" fill="transparent"/>`);
   [wa, wb].forEach((xx, i) => out.push(`<rect class="wh" data-e="${i}" x="${xx - 5}" y="${NY + 8}" width="10" height="${NH - 16}" rx="4" fill="#0A0A0A" style="cursor:ew-resize"/><path d="M${xx - 1.2} ${NY + 15}v${NH - 30}M${xx + 1.2} ${NY + 15}v${NH - 30}" stroke="#fff" stroke-width=".8"/>`));
   out.push(`<line x1="${ox}" x2="${ox}" y1="${NY}" y2="${NY + NH}" stroke="#0A0A0A" stroke-width="1" pointer-events="none"/>`);
-  for (let y = Math.ceil(A / 12 / 5) * 5; y <= B / 12; y += 5) out.push(`<text x="${nx(y * 12)}" y="${NY + NH + 12}" font-size="10" fill="#5C6670" text-anchor="middle">${y}</text>`);
+  for (let y = Math.ceil(A / 12 / 5) * 5; y <= B / 12; y += 5) out.push(`<text x="${nx(y * 12)}" y="${NY + NH + 12}" font-size="11" fill="#5C6670" text-anchor="middle">${y}</text>`);
   // detail
   const Wn = win[1] - win[0] + 1, dx = k => L + (k - win[0]) / Wn * wdt, bw = wdt / Wn, TY = 74;
-  out.push(`<text x="0" y="${TY + 14}" font-size="12" font-weight="600">Temp. vs normal</text><text x="0" y="${TY + 28}" font-size="11" fill="#5C6670">at survey sites</text>`);
+  out.push(`<text x="0" y="${TY + 14}" font-size="13" font-weight="600">Temp. vs normal</text><text x="0" y="${TY + 29}" font-size="12" fill="#5C6670">at survey sites</text>`);
   out.push(`<rect x="${L}" y="${TY}" width="${wdt}" height="16" fill="#fff"/>`);
   for (let k = win[0]; k <= win[1]; k++) { const s = ss.get(k); if (s != null) out.push(`<rect x="${dx(k).toFixed(1)}" y="${TY}" width="${Math.max(bw, 1).toFixed(2)}" height="16" fill="${balance(s)}"/>`); }
   const BY = TY + 26, BH = 56;
-  out.push(`<text x="0" y="${BY + BH - 24}" font-size="12" font-weight="600">Surveys per month</text>`);
+  out.push(`<text x="0" y="${BY + BH - 24}" font-size="13" font-weight="600">Surveys per month</text>`);
   const wm = Math.max(1, ...[...cnt].filter(([k]) => k >= win[0] && k <= win[1]).map(([, n]) => n));
   out.push(`<line x1="${L}" x2="${L + wdt}" y1="${BY + BH}" y2="${BY + BH}" stroke="#9AA3AC"/>`);
   for (const [k, n] of cnt) { if (k < win[0] || k > win[1]) continue; const h = n / wm * (BH - 4); out.push(`<rect x="${dx(k).toFixed(1)}" y="${BY + BH - h}" width="${Math.max(bw - (bw > 5 ? 1 : 0), 1).toFixed(2)}" height="${h.toFixed(1)}" fill="#9AA3AC"/>`); }
@@ -50,15 +50,15 @@ export function drawTimeline() {
         const k0 = (sm === 11 ? (y - 1) : y) * 12 + sm, k1 = k0 + 3;
         const a = Math.max(k0, win[0]), b = Math.min(k1, win[1] + 1);
         if (b <= a) return;
-        out.push(`<rect x="${dx(a) + .5}" y="${AY}" width="${dx(b) - dx(a) - 1}" height="22" fill="${qi % 2 ? '#E2E7EC' : '#D3DAE1'}"/><text x="${(dx(a) + dx(b)) / 2}" y="${AY + 15}" font-size="11" fill="#0A0A0A" text-anchor="middle">${(dx(b) - dx(a)) > 44 ? names[si] : ''}</text>`);
+        out.push(`<rect x="${dx(a) + .5}" y="${AY}" width="${dx(b) - dx(a) - 1}" height="22" fill="${qi % 2 ? '#E2E7EC' : '#D3DAE1'}"/><text x="${(dx(a) + dx(b)) / 2}" y="${AY + 15}" font-size="12" fill="#0A0A0A" text-anchor="middle">${(dx(b) - dx(a)) > 44 ? names[si] : ''}</text>`);
       });
     }
-    for (let y = ymy(win[0]); y <= ymy(win[1]); y++) { const xx = dx(y * 12); if (xx >= L - 1) out.push(`<line x1="${xx}" x2="${xx}" y1="${BY}" y2="${AY + 30}" stroke="#0A0A0A" stroke-width=".8" opacity=".55"/><text x="${xx + 4}" y="${AY + 42}" font-size="12" font-weight="600">${y}</text>`); }
-    out.push(`<text x="${L + wdt}" y="${AY + 42}" font-size="10.5" fill="#5C6670" text-anchor="end">Seasons shown for the ${reg.center[1] >= 0 ? 'northern' : 'southern'} hemisphere</text>`);
+    for (let y = ymy(win[0]); y <= ymy(win[1]); y++) { const xx = dx(y * 12); if (xx >= L - 1) out.push(`<line x1="${xx}" x2="${xx}" y1="${BY}" y2="${AY + 30}" stroke="#0A0A0A" stroke-width=".8" opacity=".55"/><text x="${xx + 4}" y="${AY + 38}" font-size="13" font-weight="600">${y}</text>`); }
+    out.push(`<text x="${L + wdt}" y="${AY + 38}" font-size="11.5" fill="#5C6670" text-anchor="end">Seasons shown for the ${reg.center[1] >= 0 ? 'northern' : 'southern'} hemisphere</text>`);
   } else {
     const step = Wn > 300 ? 5 : Wn > 110 ? 2 : 1;
     out.push(`<line x1="${L}" x2="${L + wdt}" y1="${AY}" y2="${AY}" stroke="#9AA3AC"/>`);
-    for (let y = ymy(win[0]); y <= ymy(win[1]) + 1; y++) { const xx = dx(y * 12); if (xx < L - 1 || xx > L + wdt + 1) continue; const lab = y % step === 0; out.push(`<line x1="${xx}" x2="${xx}" y1="${AY}" y2="${AY + (lab ? 7 : 4)}" stroke="#5C6670"/>${lab && xx < L + wdt - 14 ? `<text x="${xx}" y="${AY + 20}" font-size="11" fill="#0A0A0A" text-anchor="middle">${y}</text>` : ''}`); }
+    for (let y = ymy(win[0]); y <= ymy(win[1]) + 1; y++) { const xx = dx(y * 12); if (xx < L - 1 || xx > L + wdt + 1) continue; const lab = y % step === 0; out.push(`<line x1="${xx}" x2="${xx}" y1="${AY}" y2="${AY + (lab ? 7 : 4)}" stroke="#5C6670"/>${lab && xx < L + wdt - 14 ? `<text x="${xx}" y="${AY + 20}" font-size="12" fill="#0A0A0A" text-anchor="middle">${y}</text>` : ''}`); }
   }
   // marker
   const mxp = dx(state.ym) + bw / 2;
