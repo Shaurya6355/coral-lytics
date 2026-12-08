@@ -172,7 +172,9 @@ html{scroll-behavior:smooth}
 .nbtn:disabled{opacity:.25;cursor:default}
 .dl{display:grid;grid-template-columns:130px 1fr;row-gap:6px;font-size:13.5px;margin-top:8px}
 .dl dt{color:var(--mut)}.dl dd{margin:0;font-weight:500}
-.dl .hint{color:var(--mut);font-weight:400}
+.dl dt.tip{position:relative;display:flex;align-items:center;gap:6px;align-self:start}
+.dl .info{position:static}
+.dl .info .pop{left:0;right:auto;top:auto;bottom:calc(100% + 6px);width:280px}
 .dh{display:flex;align-items:center;gap:10px;margin:16px 0 0;font-size:13px;font-weight:650}
 .dh::after{content:'';flex:1;border-top:1px solid var(--ink)}
 @media (max-height:760px){.fl .lcard p{display:none}.fl .lcard .lsub{margin-bottom:12px}}

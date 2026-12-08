@@ -340,6 +340,11 @@ These replace parts of the v5 spec.
 - **Temperature info popup:** it ran off the left edge of the screen (also in v4).
   It now opens to the right of the icon.
 
+- **Turbidity info button:** the inline hint moved into an info button. Source for
+  the wording: the Turbidity row of the parameter table at
+  https://www.bco-dmo.org/dataset/773466/description . The repo holds no local
+  metadata file.
+
 ## v5 open questions for the team
 
 1. H3: keep the softer bubble scale, or accept pure area?
