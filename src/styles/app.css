@@ -213,6 +213,7 @@ body.glass .eyebrow,body.glass .legend h4,body.glass .rampl,body.glass .gnote{co
 .citelink{background:none;border:0;cursor:pointer}
 .cmodal{max-width:560px;width:calc(100% - 48px);max-height:80vh;overflow:auto;background:#fff;border-radius:16px;padding:24px 28px 28px;box-shadow:var(--shadow)}
 .cmodal h2{margin:0 0 14px;font-size:20px}
+.cmodal h3{margin:22px 0 12px;font-size:16px}
 .cmodal .citem{margin:0 0 16px;font-size:13.5px;line-height:1.5}
 .cmodal .citem b{display:block;font-size:14px;margin-bottom:2px}
 .cmodal .cclose{position:absolute;top:10px;right:10px}

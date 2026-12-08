@@ -269,3 +269,35 @@ Source of truth: `handover-v5/SPEC.md`.
   come from the data.
 - Homepage sea colour: `--ocean: #EAF2F7`. The region page keeps a white sea.
 - Options C (coral photo) and D (separate colour scheme) were not built.
+
+### F3: Learn More content
+
+Four text chapters replace the placeholders. All sources are in the Citations
+dialog under "Learn More sources".
+
+- Chapters are longer than the spec's "two or three short sentences". The required
+  points did not fit. The user chose to keep all of them, as short sentences, on
+  7 Dec 2026.
+- **What is a coral?**
+  - https://oceanservice.noaa.gov/facts/coral.html (corals are animals)
+  - https://oceanservice.noaa.gov/education/tutorial_corals/coral02_zooxanthellae.html
+    (algae live in most coral polyps, supply food, colour many stony corals)
+- **What is bleaching?**
+  - https://oceanservice.noaa.gov/facts/coral_bleach.html (algae expelled, white,
+    not dead, under stress, can recover or die)
+  - https://oceanservice.noaa.gov/education/tutorial_corals/coral02_zooxanthellae.html
+    (starvation)
+- **Why heat causes it**
+  - https://oceanservice.noaa.gov/facts/coral_bleach.html (warm water is the
+    leading cause)
+  - https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php and
+    https://coralreefwatch.noaa.gov/product/5km/methodology.php (temperature
+    compared with the usual for the day of year)
+  - https://coralreefwatch.noaa.gov/product/5km/index_5km_dhw.php (heat built up
+    over 12 weeks, 4 and 8 °C-weeks)
+- **How to read this map** describes this site, so it has no outside source.
+- **Team still to supply:** licensed photos with credits, one per chapter (for
+  example from Ocean Image Bank). The chapters are text only.
+- **Team to check:** the wording against these pages. "It can recover if conditions
+  improve" is the spec's wording; NOAA says recovery is possible when bleaching is
+  not severe and that coral dies if the stress continues.

@@ -59,10 +59,10 @@ export const APP_HTML = `
  <section class="time reg-only" id="time" aria-label="Timeline"><svg id="tl" role="slider" tabindex="0" aria-label="Month"></svg></section>
 </div>
 <section class="learn" id="learn">
-<div class="chap"><div><div class="k">The reef</div><h2>What a reef does</h2></div><div><p>Reefs cover less than one percent of the ocean floor. They shelter about a quarter of marine species.</p></div></div>
-<div class="chap"><div><div class="k">Bleaching</div><h2>What bleaching looks like</h2></div><div><p>When seas stay too warm, corals push out their algae and turn white. Some recover. Many do not.</p></div></div>
-<div class="chap"><div><div class="k">Heat</div><h2>How the oceans are warming</h2></div><div><p>Existing story chapters continue here, unchanged from the current site.</p></div></div>
-<div class="chap"><div><div class="k">Risk</div><h2>Where it is worst</h2></div><div><p>Existing story chapters continue here, unchanged from the current site.</p></div></div>
+<div class="chap"><div><div class="k">Corals</div><h2>What is a coral?</h2></div><div><p>Corals are animals. Most have tiny algae living inside their tissue. The algae give them food and often their colour.</p></div></div>
+<div class="chap"><div><div class="k">Bleaching</div><h2>What is bleaching?</h2></div><div><p>Under stress, mostly heat, corals push out their algae and turn white. A bleached coral is still alive but starving. It can recover if conditions improve. It can die if they don't.</p></div></div>
+<div class="chap"><div><div class="k">Heat</div><h2>Why heat causes it</h2></div><div><p>Corals bleach when the water stays too warm for them. "Temperature vs normal" is how much warmer or cooler the sea is than usual for that time of year. "Heat stress" is heat that builds up over weeks, measured in °C-weeks. NOAA says bleaching is a risk from 4&nbsp;°C-weeks. At 8&nbsp;°C-weeks, widespread bleaching and some coral deaths are likely.</p></div></div>
+<div class="chap"><div><div class="k">This map</div><h2>How to read this map</h2></div><div><p>Each bubble is an eco-region. The number is the surveys there that year. The colour is the most common bleaching class. Size compares regions within that year. The year bar plays through time. Surveys measured bleaching in different ways. So only the four classes can be compared.</p></div></div>
 </section>
 <div class="modal" id="cite-modal" role="dialog" aria-modal="true" aria-label="Citations">
   <div class="cmodal" style="position:relative">
