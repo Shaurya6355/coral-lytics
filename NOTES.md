@@ -329,6 +329,14 @@ dialog under "Learn More sources".
 - Some sites near land get an empty answer from NOAA and show the "couldn't load"
   text.
 
+## Changes after review (user, 7 Dec 2026)
+
+These replace parts of the v5 spec.
+
+- **World button (M2):** it now returns to the homepage, the same as the wordmark.
+  It keeps the selected homepage year. This closes the question about the area
+  hidden behind the panel.
+
 ## v5 open questions for the team
 
 1. H3: keep the softer bubble scale, or accept pure area?
@@ -338,7 +346,7 @@ dialog under "Learn More sources".
 4. F1: the wordmark keeps the homepage year. Confirm.
 5. M4: is "same month, linked by a connector" what "aligned" means?
 6. E5: confirm turbidity as Kd490 in m⁻¹ and the hint wording.
-7. M2: accept that part of the world sits behind the panel, or zoom out further?
+7. (Closed.) World now returns to the homepage.
 8. H7: confirm the headline wording and sea colour `#EAF2F7`.
 9. F3: check the chapter wording and sources, and supply licensed photos.
 10. Should the percentage comment strings be removed from `details.json`?

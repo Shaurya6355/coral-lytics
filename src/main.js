@@ -21,10 +21,11 @@ loadScreen.id = 'load-screen';
 loadScreen.textContent = 'Loading Coral-lytics…';
 document.body.appendChild(loadScreen);
 
-// The wordmark goes home from anywhere: global view, panel closed, page top.
-// Handled here because a link to #/ fires no hashchange when already on #/.
-function bindWordmark() {
-  document.querySelector('nav .logo').addEventListener('click', e => {
+// The wordmark and the region page's World button both go home: global view,
+// panel closed, page top. Handled here because a link to #/ fires no hashchange
+// when already on #/.
+function bindHomeLinks() {
+  const goHome = e => {
     e.preventDefault();
     if (state.mode === 'region') goGlobal();
     else worldView(600);
@@ -32,7 +33,9 @@ function bindWordmark() {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: still ? 'instant' : 'smooth' });
     history.replaceState(null, '', '#/');
-  });
+  };
+  document.querySelector('nav .logo').addEventListener('click', goHome);
+  document.getElementById('zworld').addEventListener('click', goHome);
 }
 
 async function boot() {
@@ -59,7 +62,7 @@ async function boot() {
 
   bindGlobalControls();
   bindRegionControls();
-  bindWordmark();
+  bindHomeLinks();
   initCitations();
   setOnGoGlobal(updateHash);
   setRegionOnChange(updateHash);
