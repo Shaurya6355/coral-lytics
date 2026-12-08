@@ -7,6 +7,7 @@ import { setMode } from './mode.js';
 import { drawTemp, drawAll, regroup, setBBox, fitRegion, setTemp as mapSetTemp, setAll as mapSetAll } from './map.js';
 import { drawTimeline } from './timeline.js';
 import { closeDrawer } from './panel.js';
+import { setActiveRegionBubble } from './global.js';
 
 const $ = s => document.querySelector(s);
 let onChangeCb = null;
@@ -17,6 +18,7 @@ export function selectRegion(id, startYM, dur = 0) {
   if (!reg) return;
   state.reg = reg;
   setMode('region');
+  setActiveRegionBubble(reg.id);
   const q = $('#q'); if (q) q.value = '';
   closeResultsIfAny();
   closeDrawer();

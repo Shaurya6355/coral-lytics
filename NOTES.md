@@ -207,3 +207,9 @@ Source of truth: `handover-v5/SPEC.md`.
   is not exactly twice the area.
 - **Question for the team:** Pure area makes most bubbles the same minimum size.
   Keep the softer scale, or accept pure area?
+
+### M1: no bubble for the region being viewed
+
+- `setActiveRegionBubble()` in `src/global.js` hides it. Other bubbles stay.
+- **Question for the team:** On the region page, other regions' bubbles show the
+  homepage year, not the year being viewed. Keep, hide, or show the viewed year?

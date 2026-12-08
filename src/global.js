@@ -81,6 +81,7 @@ export function goGlobal() {
   state.markers.filter(o => o.cl).forEach(o => o.m.remove());
   state.markers = state.markers.filter(o => !o.cl);
   closeDrawer();
+  setActiveRegionBubble(null);
   setMode('global');
   requestAnimationFrame(() => { state.map.resize(); worldView(600); renderGlobal(); });
   onGoGlobalCb && onGoGlobalCb();
@@ -145,6 +146,13 @@ function removeBubble(id) {
   state.gmk.delete(id);
 }
 
+// The region being viewed has no bubble of its own. null shows every bubble.
+let activeRegionId = null;
+export function setActiveRegionBubble(id) {
+  activeRegionId = id;
+  for (const [rid, o] of state.gmk) o.root.style.display = rid === id ? 'none' : '';
+}
+
 export function renderGlobal() {
   if (!state.ready || state.reg) { [...state.gmk.keys()].forEach(removeBubble); return; }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -174,6 +182,7 @@ export function renderGlobal() {
     clearTimeout(o.removeTimer); clearTimeout(o.textTimer);
     o.leaving = false;
     o.root.style.zIndex = rank + 1; // largest at the back, smallest on top
+    o.root.style.display = r.id === activeRegionId ? 'none' : '';
     const el = o.inner;
     el.style.transition = still ? 'none' : '';
     el.style.pointerEvents = '';
