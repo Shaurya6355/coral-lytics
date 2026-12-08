@@ -5,6 +5,8 @@
 :root{
   --ink:#0A0A0A; --mut:#5C6670; --hair:#D9DEE3; --band:#ECF0F4; --white:#FFFFFF;
   --land:#E9E2CF; --coast:#C9BFA6;
+  /* homepage sea */
+  --ocean:#EAF2F7;
   /* survey class colours, grey to black: None, Mild, Moderate, Severe */
   --d0:#D9DEE3; --d1:#9AA3AC; --d2:#5C6670; --d3:#0A0A0A;
   /* temperature text in the panel */

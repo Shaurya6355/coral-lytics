@@ -128,6 +128,7 @@ html{scroll-behavior:smooth}
 .fl .lcard{background:var(--glass);border:1px solid var(--hair);border-radius:20px;box-shadow:var(--shadow);padding:18px 20px 18px;width:100%}
 .lcard h2{margin:0 0 6px;font-size:27px;line-height:1.1;letter-spacing:-.025em;font-weight:700}
 .lcard p{margin:0 0 14px;font-size:14px;line-height:1.45;color:#2c333a}
+.lsub{margin:0 0 6px;font-size:15px;font-weight:600;line-height:1.35;color:var(--ink);text-wrap:balance}
 .fl .lcard .search{height:46px;border-radius:23px;box-shadow:none;border:1px solid #AEB6BE;background:#fff}
 .fl .lcard .search input{height:44px;padding:0 46px 0 18px;font-size:15px;border-radius:23px}
 .fl .lcard .search .sg{left:auto;right:16px;top:14px}
@@ -174,7 +175,7 @@ html{scroll-behavior:smooth}
 .dl .hint{color:var(--mut);font-weight:400}
 .dh{display:flex;align-items:center;gap:10px;margin:16px 0 0;font-size:13px;font-weight:650}
 .dh::after{content:'';flex:1;border-top:1px solid var(--ink)}
-@media (max-height:760px){.fl .lcard p{display:none}}
+@media (max-height:760px){.fl .lcard p{display:none}.fl .lcard .lsub{margin-bottom:12px}}
 
 .pn{display:grid!important;grid-template-columns:32px 1fr 32px;align-items:center;text-align:center;margin-bottom:12px!important;font-size:13px;font-weight:600;color:var(--ink)!important}
 .drawer h2{font-size:32px;line-height:1.05}

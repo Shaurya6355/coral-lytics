@@ -262,3 +262,10 @@ Source of truth: `handover-v5/SPEC.md`.
 - The Scientific Data paper itself could not be read (login redirect).
 - `details.json` gains `tur` and drops the substrate fields.
 - **Question for the team:** confirm the unit (m⁻¹) and the hint wording.
+
+### H7: a clearer coral homepage (suggestions for the team to confirm)
+
+- Headline line: "Where and when coral reefs bleached, 1998 to 2019." The years
+  come from the data.
+- Homepage sea colour: `--ocean: #EAF2F7`. The region page keeps a white sea.
+- Options C (coral photo) and D (separate colour scheme) were not built.

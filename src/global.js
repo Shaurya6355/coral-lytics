@@ -101,6 +101,7 @@ export function buildYears() {
   s += '<line id="gmk" x1="0" x2="0" y1="0" y2="64" stroke="#0A0A0A" stroke-width="3"/><line x1="0" x2="1000" y1="63" y2="63" stroke="#9AA3AC"/>';
   $('#gsv').innerHTML = s;
   $('#pax').innerHTML = state.GY.filter(y => y % 5 === 0).map(y => `<span style="left:${((y - FIRST_YEAR) + .5) / state.GY.length * 100}%">${y}</span>`).join('');
+  $('#lsub').textContent = `Where and when coral reefs bleached, ${FIRST_YEAR} to ${LAST_YEAR}.`;
   setYear(state.gyear);
 }
 const YEAR_MS = 900; // time per year during play
