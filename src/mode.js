@@ -17,9 +17,6 @@ export function applyModeToMap() {
   $('#map').setAttribute('aria-label', MAP_LABEL[state.mode]);
   if (!state.map) return;
   state.map.cooperativeGestures[state.mode === 'global' ? 'enable' : 'disable']();
-  // Pale blue sea on the homepage. White on the region page, where blue means cooler water.
-  const ocean = getComputedStyle(document.documentElement).getPropertyValue('--ocean').trim();
-  if (state.ready) state.map.setPaintProperty('bg', 'background-color', state.mode === 'global' ? ocean : '#FFFFFF');
 }
 
 export function setMode(m) {
