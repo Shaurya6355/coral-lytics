@@ -347,6 +347,11 @@ These replace parts of the v5 spec.
 
 - **Timeline:** connector line removed (see M4).
 
+- **Pastel coral surfaces:** `--paper: #FFE5DD` replaces white on the nav, cards,
+  buttons, pop-ups, panel, timeline strip, Learn More, Citations and loading
+  screen. The sea, chart backgrounds and data colours are unchanged. Text on it
+  has at least 4.8:1 contrast.
+
 ## v5 open questions for the team
 
 1. H3: keep the softer bubble scale, or accept pure area?
