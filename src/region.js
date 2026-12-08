@@ -4,7 +4,7 @@
 import { state } from './state.js';
 import { fmt, monthLabel, peak } from './data.js';
 import { setMode } from './mode.js';
-import { drawTemp, drawAll, regroup, setBBox, fitRegion, setTemp as mapSetTemp, setAll as mapSetAll } from './map.js';
+import { drawTemp, drawAll, regroup, setBBox, fitRegion, worldViewRegion, setTemp as mapSetTemp, setAll as mapSetAll } from './map.js';
 import { drawTimeline } from './timeline.js';
 import { closeDrawer } from './panel.js';
 import { setActiveRegionBubble } from './global.js';
@@ -67,4 +67,5 @@ export function bindRegionControls() {
   $('#zin').onclick = () => state.map.zoomIn();
   $('#zout').onclick = () => state.map.zoomOut();
   $('#zreg').onclick = () => { if (state.reg) fitRegion(state.reg, 300); };
+  $('#zworld').onclick = () => worldViewRegion(600);
 }

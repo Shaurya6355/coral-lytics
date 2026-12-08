@@ -51,7 +51,7 @@ export const APP_HTML = `
    <div class="yr" id="yr">2016</div></div>
   <button class="learnmore glob-only" id="lm">Learn More<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l5 5 5-5"/></svg></button>
   <div id="status" class="reg-only" role="status"></div>
-  <div class="rtop"><div class="mctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button class="txt reg-only" id="zreg">Region</button></div></div>
+  <div class="rtop"><div class="mctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button class="txt reg-only" id="zreg">Region</button><button class="txt reg-only" id="zworld">World</button></div></div>
   <div id="tip"></div>
   <aside class="drawer reg-only" id="drawer" aria-label="Survey details"><div id="dbody"></div></aside>
  </div>

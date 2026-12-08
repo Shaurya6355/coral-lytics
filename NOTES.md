@@ -213,3 +213,15 @@ Source of truth: `handover-v5/SPEC.md`.
 - `setActiveRegionBubble()` in `src/global.js` hides it. Other bubbles stay.
 - **Question for the team:** On the region page, other regions' bubbles show the
   homepage year, not the year being viewed. Keep, hide, or show the viewed year?
+
+### M2: World button
+
+- Built as specified. MapLibre logs no padding warning at 1280, 1440 or 1920 px.
+- **Check not fully met, accepted by the user on 7 Dec 2026.** With
+  `renderWorldCopies:false`, MapLibre will not zoom out past the point where the
+  world fills the map width, so the padding has no effect. At 1280 px, everything
+  east of about 70°E sits behind the event panel (about 106°E at 1920 px), and the
+  west is under the left cards. Panning sideways is not possible at that zoom.
+- **Question for the team:** keep this, or let World zoom out further so the whole
+  world fits between the cards and the panel? A quick prototype did fit it, but the
+  map was small and some bubbles drew on the wrong side.

@@ -58,6 +58,11 @@ export function worldView(dur) {
   state.map.fitBounds([[-172, -40], [186, 52]], { padding: { top: 70, bottom: 170, left: 20, right: 20 }, duration: dur || 0 });
 }
 
+// The World button on the region page: same bounds, padded clear of the cards and panel.
+export function worldViewRegion(dur) {
+  state.map.fitBounds([[-172, -40], [186, 52]], { padding: { top: 20, bottom: 20, left: 380, right: 420 }, duration: dur || 0 });
+}
+
 export function fitRegion(reg, dur) {
   const [w, s, e, n] = lonBoxLocal(reg);
   state.map.fitBounds([[w, s], [e, n]], { padding: FIT_PAD, duration: dur || 0 });
