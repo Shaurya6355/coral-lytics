@@ -14,10 +14,11 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Image placeholder. Size and subject are written on it until licensed
-// Ocean Image Bank photos are added.
-const ph = (size, subject, cls = '') =>
-  `<figure class="ph ${cls}" role="img" aria-label="Photo placeholder: ${subject}"><div class="ph-in"><span>${size}</span><span>${subject}</span></div></figure>`;
+// Ocean Image Bank photo, credited on the image. Non-commercial use with credit.
+// Each photo has a 1200 and a 2400 px wide version in public/img/oib/.
+const IMG = `${import.meta.env.BASE_URL}img/oib/`;
+const photo = (name, alt, credit, cls = '') =>
+  `<figure class="ph ${cls}"><div class="ph-in"><img src="${IMG}${name}-1200.jpg" srcset="${IMG}${name}-1200.jpg 1200w, ${IMG}${name}-2400.jpg 2400w" sizes="(max-width: 899px) 100vw, 60vw" alt="${alt}" loading="lazy" decoding="async"></div><figcaption class="credit">${credit} / Ocean Image Bank</figcaption></figure>`;
 
 // Scene 3 illustration: a warm spell, 16 weeks. Not real data.
 const WEEKS = [-0.4, -0.2, 0.1, 0.3, 0.6, 1.0, 1.3, 1.6, 1.9, 1.8, 2.0, 1.7, 1.4, 0.9, 0.4, -0.1];
@@ -26,23 +27,18 @@ export const LEARN_HTML = `
 <section class="learn" id="learn" aria-label="Learn more about coral bleaching">
 
  <article class="sc sc-w sc1">
-  <h2 class="hl hook"><span class="ln">Corals</span><span class="ln"><span class="hook-dot" aria-hidden="true"></span>are</span><span class="ln">animals</span></h2>
+  <h2 class="hl hook"><span class="ln">Corals</span><span class="ln"><span class="hook-dot" aria-hidden="true"><img src="${IMG}polyps-1200.jpg" alt=""></span>are</span><span class="ln">animals</span></h2>
   <div class="sc1-body">
    <p class="tx">A reef looks like rock, but it is built by animals. Most reef-building corals have tiny algae living inside them. The algae make food for the coral. They also give many corals their colour.</p>
   </div>
-  ${ph('Full screen, 2400 × 1600', 'Close-up of coral polyps, each small animal visible', 'wipe sc1-ph')}
+  ${photo('polyps', 'Close-up of coral polyps, each one a small round animal.', 'Katerina Katopis', 'wipe sc1-ph')}
  </article>
 
  <article class="sc sc-b sc2">
   <h2 class="hl">When corals turn white</h2>
   <div class="row">
    <p class="tx">When the water gets too warm, corals push out their algae and turn white. A bleached coral is not dead. But it has lost its main source of food. If the heat goes on too long, it can die.</p>
-   <div class="cmp wipe" id="cmp" style="--p:50%">
-    ${ph('1600 × 1100, matched pair', 'Healthy coral, full colour', 'cmp-a')}
-    ${ph('1600 × 1100, matched pair', 'The same kind of coral, bleached white', 'cmp-b')}
-    <div class="cmp-h" aria-hidden="true"><i></i></div>
-    <input type="range" min="0" max="100" value="50" aria-label="Compare a healthy coral with a bleached one" aria-valuetext="Half healthy, half bleached">
-   </div>
+   ${photo('bleached-maldives', 'A table coral turned bright white by bleaching in the Maldives, 2016.', 'The Ocean Agency', 'wipe sc2-ph')}
   </div>
  </article>
 
@@ -58,7 +54,7 @@ export const LEARN_HTML = `
  </article>
 
  <article class="sc sc-b sc4">
-  ${ph('Full width, 2400 × 1200', 'A busy, healthy reef full of fish', 'wipe sc4-ph')}
+  ${photo('reef', 'A healthy shallow coral reef with schools of orange fish in the Ras Mohammed Marine Park, Egypt.', 'Alex Mustard', 'wipe sc4-ph')}
   <h2 class="hl">Tiny in area, vast in life</h2>
   <p class="tx">Reefs cover only a tiny part of the ocean. Yet they are home to at least a quarter of all ocean life. They protect coasts from waves, storms and floods. Visitors to reefs bring billions of dollars to local economies.</p>
  </article>
@@ -250,16 +246,6 @@ function drawReadDiagram() {
 
 /* ---------- interaction */
 
-function bindCompare() {
-  const cmp = $('#cmp'), input = $('input', cmp);
-  const set = () => {
-    const v = +input.value;
-    cmp.style.setProperty('--p', `${v}%`);
-    input.setAttribute('aria-valuetext', v < 10 ? 'Healthy' : v > 90 ? 'Bleached' : `${v} percent of the way to bleached`);
-  };
-  input.addEventListener('input', set);
-}
-
 function bindCta() {
   $('#lm-go').addEventListener('click', () => {
     const q = $('#q');
@@ -318,7 +304,7 @@ function motion() {
   $$('.wipe', root).forEach(el => {
     const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 80%', once: true } });
     tl.fromTo(el, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.4, ease: 'expo.inOut' });
-    const inner = $$('.ph-in', el);
+    const inner = $$('.ph-in img', el);
     if (inner.length) tl.from(inner, { scale: 1.18, duration: 1.8, ease: 'expo.out' }, 0.1);
   });
 
@@ -368,7 +354,6 @@ export function initLearn() {
   drawSources();
   drawEffort();
   drawReadDiagram();
-  bindCompare();
   bindCta();
   $('.sc7').dataset.step = 5;
   if (still()) { setDotsYear(2019); return; }

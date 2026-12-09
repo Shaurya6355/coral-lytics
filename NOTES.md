@@ -368,14 +368,24 @@ Built from the approved text in `../LEARN_MORE_DRAFT.md` and the brief in
 ScrollTrigger), `src/styles/learn.css`. Nine full-screen scenes, white and black
 in turn. Scenes 3 and 7 are the only ones that use the map's colours.
 
+Sources, resolved 8 Dec 2026 from the database paper's full text (Europe PMC, PMC8776938):
+- Scene 6, "Reef Check volunteers": the acknowledgements thank "the thousands of
+  volunteer scientists and citizen scientists who have collected Reef Check data".
+- Scene 7, eco-region: sites are assigned to Veron et al. (2015)'s 150 ecoregions.
+  Veron: "each ecoregion has a known internal consistency and significant external
+  differences from other ecoregions", based on coral species. The approved line
+  ("a stretch of ocean with similar reefs") is kept. A tighter option, if wanted:
+  "a part of the ocean whose reefs share a similar mix of coral species".
+
+Photos (Ocean Image Bank, credited on each image and in Citations):
+- Scene 1: coral polyps, Katerina Katopis (also in the round cut-out in the headline).
+- Scene 2: bleached table coral, Maldives 2016, The Ocean Agency. The planned
+  healthy-to-bleached slider needs a matched pair of photos, which we don't have.
+  It is a single photo until a pair is found.
+- Scene 4: healthy reef, Ras Mohammed, Egypt, Alex Mustard.
+
 Open:
-1. Scene 6, "Reef Check volunteers": [SOURCE NEEDED]. Confirm the wording against
-   van Woesik and Kratochwill 2022.
-2. Scene 7, "a stretch of ocean with similar reefs": [SOURCE NEEDED]. Which
-   eco-region scheme does the database use?
-3. Photos: scenes 1, 2 (matched healthy/bleached pair) and 4 show placeholders
-   with the size and subject written on them. Ocean Image Bank photos still
-   need choosing, with credits in `src/citations.js`.
-4. Not ported from `learn-more-photos`: the smoother world-to-region flight
+1. Scene 2 slider: find a licensed matched pair (healthy and bleached, same coral).
+2. Not ported from `learn-more-photos`: the smoother world-to-region flight
    (`src/region.js`, `src/global.js`, `src/map.js`). It is outside this brief.
    Port it separately if wanted.

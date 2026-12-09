@@ -14,7 +14,15 @@ const LEARN_SOURCES = [
   ['SST Anomaly Product (Version 3.1)', CRW, 'https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php'],
   ['Degree Heating Week Product (Version 3.1)', CRW, 'https://coralreefwatch.noaa.gov/product/5km/index_5km_dhw.php'],
   ['5km Methodology', CRW, 'https://coralreefwatch.noaa.gov/product/5km/methodology.php'],
+  ['Overview of distribution patterns of zooxanthellate Scleractinia (eco-regions)', 'Veron, J., Stafford-Smith, M., DeVantier, L., & Turak, E. (2015). Frontiers in Marine Science 1, 81.', 'https://doi.org/10.3389/fmars.2014.00081'],
   ['Corals Tutorial: Importance of Coral Reefs', NOS, 'https://oceanservice.noaa.gov/education/tutorial_corals/coral07_importance.html'],
+];
+
+// Ocean Image Bank photos in Learn More. Credit format: PHOTOGRAPHER / OCEAN IMAGE BANK.
+const PHOTOS = [
+  ['Macro coral polyps', 'Katerina Katopis'],
+  ['Coral bleaching in the Maldives, 2016', 'The Ocean Agency'],
+  ['Shallow coral reef, Ras Mohammed Marine Park, Egypt', 'Alex Mustard'],
 ];
 
 function buildBody() {
@@ -34,6 +42,8 @@ function buildBody() {
     'Thyng, K. M., Greene, C. A., Hetland, R. D., Zimmerle, H. M., & DiMarco, S. F. (2016). True colors of oceanography: Guidelines for effective and accurate colormap selection. Oceanography, 29(3), 9-13.',
     'https://doi.org/10.5670/oceanog.2016.66');
   h += item('Natural Earth (land outlines)', 'Free vector and raster map data. Public domain.', 'https://www.naturalearthdata.com');
+  h += '<h3>Learn More photos</h3>';
+  PHOTOS.forEach(([title, who]) => { h += item(title, `${who} / Ocean Image Bank`); });
   h += '<h3>Learn More sources</h3>';
   LEARN_SOURCES.forEach(([label, publisher, url]) => { h += item(label, publisher, url); });
   return h;
