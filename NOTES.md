@@ -357,6 +357,11 @@ These replace parts of the v5 spec.
   repeat across rows in the cleaned CSV (same site and date); 10290453 and
   10323635 have two different severity classes under one ID.
 
+- **Unnamed sites:** a site with no `Site_Name` is shown as its `Data_Source`
+  and its first `Sample_ID` for the month, for example `Reef_Check #10323886`.
+  If it has more than one survey that month, all its IDs follow in brackets.
+  8,600 of the 10,959 sites have no name.
+
 ## v5 open questions for the team
 
 1. H3: keep the softer bubble scale, or accept pure area?
