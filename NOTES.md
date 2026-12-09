@@ -440,9 +440,7 @@ it at once, so it starts hidden (same space, no layout jump).
 
 ### E1 open questions
 
-1. The script must be rerun by hand after any data change. Add it to the
-   prep steps?
-2. Pairs outside the file (new data before a rerun) still go live. Fine as a
-   fallback?
+1. (Closed.) The survey data is fixed, so the script will not need a rerun.
+2. (Closed.) Same reason: the live fallback should never be needed.
 3. 804 pairs have no NOAA data. Keep the current failure
    text for them, or a clearer "no satellite data here" line?
