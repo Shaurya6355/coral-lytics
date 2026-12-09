@@ -225,3 +225,9 @@ body.glass .eyebrow,body.glass .legend h4,body.glass .rampl,body.glass .gnote{co
 .loadc .cap2{margin:0;text-align:center}
 @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @media (prefers-reduced-motion: reduce){.sec .loadc svg{animation:none}}
+/* Sample IDs sit on their own compact lines under the site name; a site can have many */
+.drawer h2 small{display:block;margin:4px 0 2px;line-height:1.45;overflow-wrap:anywhere}
+/* the site list wraps, so every Sample ID is readable */
+.ddl{width:300px;max-height:220px}
+.ddl li{height:auto;min-height:36px;padding:8px 10px;white-space:normal;line-height:1.45}
+.ddl li .dot{flex:none}

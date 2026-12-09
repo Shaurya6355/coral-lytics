@@ -134,9 +134,17 @@ async function copyCitation(btn, sc) {
   copyTimer = setTimeout(() => { btn.textContent = 'Copy citation'; }, 2000);
 }
 
+// The Sample IDs, from the data, of the surveys the panel shows for a site this month.
+// A few IDs repeat across rows in the source, so each is listed once.
+const sampleIds = (si, month) => {
+  const v = state.D.samples;
+  return [...new Set(month.filter(i => v.site[i] === si).map(i => v.sid[i]))].sort((a, b) => a - b).join(', ');
+};
+
 function drawDrawer(list) {
   const S = state.D.sites, v = state.D.samples, T = state.DT, selSite = state.selSite;
-  const sample = monthSamples(state.ym).filter(i => v.site[i] === selSite);
+  const month = monthSamples(state.ym);
+  const sample = month.filter(i => v.site[i] === selSite);
   const c = dominantClass(sample.map(i => v.cls[i]));
   const srcCode = state.D.sources[v.src[sample[0]]], sc = state.SRC.survey_sources.find(x => x.code === srcCode) || { label: srcCode };
   const k = list.indexOf(selSite), n = list.length, depth = avg(sample.map(i => v.depth[i]));
@@ -150,10 +158,10 @@ function drawDrawer(list) {
   const tur = avg(sample.map(i => T.tur[i]));
   const ssta = avg(sample.map(i => v.ssta[i])), dhw = avg(sample.map(i => v.dhw[i]));
   const alert = dhw == null ? '' : dhw >= 8 ? 'Severe bleaching likely (NOAA)' : dhw >= 4 ? 'Bleaching likely (NOAA)' : 'Below NOAA bleaching alert levels';
-  const opt = list.map((si, q) => `<li role="option" aria-selected="${q === k}" data-q="${q}" class="${q === k ? 'cur' : ''}"><i class="dot" style="background:${DOTC[cls0(si)]}"></i>${S.name[si] || 'Unnamed site'}</li>`).join('');
+  const opt = list.map((si, q) => `<li role="option" aria-selected="${q === k}" data-q="${q}" class="${q === k ? 'cur' : ''}"><i class="dot" style="background:${DOTC[cls0(si)]}"></i>${S.name[si] || 'Unnamed site'} (${sampleIds(si, month)})</li>`).join('');
 
   let h = `<div class="pn"><button class="nbtn" id="kprev" aria-label="Previous site" ${n > 1 ? '' : 'disabled'}>${arrL}</button><div class="dd"><button id="ddb" class="ddb" aria-haspopup="listbox" aria-expanded="false" ${n > 1 ? '' : 'disabled'}>${n > 1 ? `Site ${k + 1} of ${n}` : '1 site at this location'}<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l4 4 4-4"/></svg></button><ul id="ddl" class="ddl" role="listbox" aria-label="Sites at this location" hidden>${opt}</ul></div><button class="nbtn" id="knext" aria-label="Next site" ${n > 1 ? '' : 'disabled'}>${arrR}</button></div>`;
-  h += `<h2>${S.name[selSite] || 'Unnamed site'}</h2><div class="sev"><i class="dot" style="background:${DOTC[c]}"></i>${CLS[c]}</div><div class="sub">${monthLabel(state.ym)}</div>`;
+  h += `<h2>${S.name[selSite] || 'Unnamed site'} <small>(${sampleIds(selSite, month)})</small></h2><div class="sev"><i class="dot" style="background:${DOTC[c]}"></i>${CLS[c]}</div><div class="sub">${monthLabel(state.ym)}</div>`;
   h += `<div class="sec"><h3>Sea temperature vs normal</h3><div id="chart30">${loadingChart()}</div><div class="cap2">Normal is NOAA's long-term average temperature for each calendar month at this spot (baseline 1985 to 1990 and 1993), estimated for each day from the monthly averages.</div>`;
   h += `<table class="kt"><tr><td>This survey month vs normal</td><td>${sgc(ssta)}</td></tr><tr><td>Warmest week on record here</td><td>${sgc(avg(sample.map(i => T.smax[i])))}</td></tr><tr><td>Coldest week on record here</td><td>${sgc(avg(sample.map(i => T.smin[i])))}</td></tr><tr><td>Heat stress</td><td>${dhw == null ? 'n/a' : dhw.toFixed(1) + ' °C-weeks'}</td></tr></table>${alert ? `<div class="cap2">${alert}.</div>` : ''}<details class="how"><summary>How are these measured?</summary><div class="cap2">The three temperature rows come from the survey dataset (NOAA CoRTAD). Each one is a weekly sea temperature minus that spot's weekly normal. Records cover 1982 to 2019. The chart above uses NOAA Coral Reef Watch daily data, so its normal is slightly different.</div></details></div>`;
   h += `<div class="dh">Details</div><dl class="dl"><dt>Exposure:</dt><dd>${common(T.expT, T.exp, sample) || 'Not recorded'}</dd><dt>Depth:</dt><dd>${depth == null ? 'Not recorded' : depth.toFixed(depth % 1 ? 1 : 0) + ' m'}</dd><dt class="tip">Turbidity:<span class="info" tabindex="0" aria-label="About turbidity" aria-describedby="turpop">i<span class="pop" id="turpop" role="tooltip">How fast light fades as it goes down into the water. Higher means murkier water. It is measured for blue-green light (Kd490, in m⁻¹). It uses a 100 km buffer around the site.</span></span></dt><dd>${tur == null ? 'Not recorded' : `${tur.toFixed(3)} m⁻¹`}</dd><dt>Bleaching comments:</dt><dd>${comments.length ? comments.join('; ') : 'None recorded'}</dd></dl>`;
