@@ -201,7 +201,7 @@ export function regroup() {
     features: singles.map((g, i) => ({ type: 'Feature', id: i, properties: { c: DOTC[g.cls], k: g.cls, gi: state.groups.indexOf(g) }, geometry: { type: 'Point', coordinates: [g.lon, g.lat] } })),
   });
   multi.forEach(g => {
-    const el = document.createElement('div'), s = Math.min(40, 20 + g.sites.length * 3);
+    const el = document.createElement('div'), s = clusterSize(g.sites.length);
     el.className = 'cl';
     el.style.cssText = `width:${s}px;height:${s}px;background:${DOTC[g.cls]};color:${g.cls >= 2 ? '#fff' : '#0A0A0A'}`;
     el.textContent = g.sites.length;
@@ -209,6 +209,25 @@ export function regroup() {
     const m = new maplibregl.Marker({ element: el }).setLngLat([g.lon, g.lat]).addTo(state.map);
     state.markers.push({ m, el, cl: true, z0: -1, z1: 99 });
   });
+  markSelected();
+}
+
+/* ---------- ring around the dot whose details are in the panel */
+const clusterSize = n => Math.min(40, 20 + n * 3);
+// Outer size of a single site dot: radius stops match the 'cur' layer, plus its 1.6px stroke.
+const dotSize = z => 2 * (z <= 3 ? 4.5 : z <= 8 ? 4.5 + (z - 3) * .6 : z <= 12 ? 7.5 + (z - 8) * .625 : 10) + 3.2;
+let ring = null;
+export function markSelected() {
+  if (ring) { ring.remove(); ring = null; }
+  // The panel keeps its month when the timeline moves, so only mark that month.
+  if (!state.ready || state.selSite == null || state.selYM !== state.ym) return;
+  const g = state.groups.find(g => g.sites.includes(state.selSite));
+  if (!g) return;
+  const el = document.createElement('div');
+  el.className = 'selring';
+  const s = (g.sites.length > 1 ? clusterSize(g.sites.length) : dotSize(state.map.getZoom())) + 12;
+  el.style.width = el.style.height = `${s}px`;
+  ring = new maplibregl.Marker({ element: el }).setLngLat([g.lon, g.lat]).addTo(state.map);
 }
 
 function onMove(e) {

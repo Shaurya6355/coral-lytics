@@ -30,6 +30,7 @@ export const state = {
 
   // event panel
   selSite: null,
+  selYM: null,  // month the panel is showing
   curList: [],
 
   // global (landing) view
