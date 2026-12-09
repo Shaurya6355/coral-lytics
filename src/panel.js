@@ -4,6 +4,7 @@
 import { state } from './state.js';
 import { DOTC, CLS, MON, monthSamples, cls0, avg, monthLabel, dominantClass } from './data.js';
 import { dailyAnomaly, NOAA_START } from './noaa.js';
+import { markSelected } from './map.js';
 
 const $ = s => document.querySelector(s);
 let onChangeCb = null;
@@ -11,6 +12,7 @@ export function setOnChange(fn) { onChangeCb = fn; }
 
 export function closeDrawer() {
   state.selSite = null; state.curList = [];
+  markSelected();
   drawEmpty();
   onChangeCb && onChangeCb(null);
 }
@@ -168,6 +170,8 @@ function drawDrawer(list) {
   $('#knext').onclick = () => { state.selSite = list[(k + 1) % n]; drawDrawer(list); };
   $('#copyc').onclick = e => copyCitation(e.currentTarget, sc);
 
+  state.selYM = state.ym;
+  markSelected();
   loadChart(selSite, v.date[sample[0]]);
   onChangeCb && onChangeCb(selSite);
 }

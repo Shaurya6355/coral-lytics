@@ -347,6 +347,10 @@ These replace parts of the v5 spec.
 
 - **Timeline:** connector line removed (see M4).
 
+- **Selected dot:** the dot or group whose details are in the panel gets a black
+  and white ring. It goes away when the panel closes or the timeline moves to
+  another month, and returns if you move back.
+
 ## v5 open questions for the team
 
 1. H3: keep the softer bubble scale, or accept pure area?
