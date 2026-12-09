@@ -1,17 +1,18 @@
 /* Learn More story. Page colours are black, white and two greys only.
-   The map's bleaching greys and red/blue appear only in scenes 3 and 7,
-   which explain them. */
+   The map's bleaching greys appear only in "How to read the map", which
+   explains them. */
 .learn{
   --lm-k:#000; --lm-w:#fff;
   --lm-sub-k:#8C8C8C;   /* secondary text on black */
   --lm-sub-w:#6B6B6B;   /* secondary text on white */
   --pad:clamp(24px,4.2vw,80px);
+  --vpad:clamp(72px,11vh,140px);
   --hl:clamp(52px,8.2vw,158px);
   font-family:'Inter Tight','Helvetica Neue',Arial,sans-serif;
 }
-.sc{position:relative;min-height:100vh;min-height:100svh;padding:clamp(72px,11vh,140px) var(--pad);display:flex;flex-direction:column;justify-content:center;gap:clamp(32px,6vh,72px);overflow:hidden}
-.sc-b{background:var(--lm-k);color:var(--lm-w)}
-.sc-w{background:var(--lm-w);color:var(--lm-k)}
+.sc{position:relative;min-height:100vh;min-height:100svh;padding:var(--vpad) var(--pad);display:flex;flex-direction:column;justify-content:center;gap:clamp(32px,6vh,72px);overflow:hidden}
+.sc-b{background:var(--lm-k);color:var(--lm-w);--bg:var(--lm-k);--sub:var(--lm-sub-k)}
+.sc-w{background:var(--lm-w);color:var(--lm-k);--bg:var(--lm-w);--sub:var(--lm-sub-w)}
 .sc :focus-visible{outline-color:currentColor;outline-offset:4px}
 
 .hl{margin:0;font-size:var(--hl);font-weight:700;line-height:.92;letter-spacing:-.045em;max-width:12ch;text-wrap:balance}
@@ -23,61 +24,16 @@
 .anim .hl .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
 .anim .hl .wi{display:inline-block;will-change:transform}
 
-/* photos: Ocean Image Bank, credit on the image */
+/* photos, credit on the image */
 .ph{margin:0;position:relative;overflow:hidden;background:#1A1A1A}
 .ph-in{position:absolute;inset:0;overflow:hidden}
 .ph-in img{width:100%;height:100%;object-fit:cover;display:block}
 .credit{position:absolute;left:0;bottom:0;padding:8px 12px;font-size:12px;line-height:1.2;font-weight:500;color:#fff;background:rgba(0,0,0,.55)}
 
-/* 1. hook: headline with a reef-shaped hole in it, photo bleeding off the right */
-.sc1{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:1fr auto;column-gap:clamp(32px,5vw,96px);align-items:end}
-.sc1 .hook{grid-column:1;grid-row:1;align-self:center;font-size:clamp(64px,11.5vw,220px);max-width:none;line-height:.88}
-.hook .ln{display:block;white-space:nowrap}
-.hook .ln:nth-child(2){padding-left:.9em}
-.hook-dot{display:inline-block;width:.78em;height:.78em;border-radius:50%;margin-right:.22em;vertical-align:-.04em;overflow:hidden;position:relative}
-.hook-dot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 40%}
-.anim .hook-dot{will-change:transform}
-.sc1-body{grid-column:1;grid-row:2}
-.sc1-ph{grid-column:2;grid-row:1/3;align-self:stretch;margin:calc(-1 * clamp(72px,11vh,140px)) calc(-1 * var(--pad)) calc(-1 * clamp(72px,11vh,140px)) 0;min-height:100svh}
-
-/* 2. bleaching: one photo, as large as the screen allows */
-.sc2-ph{aspect-ratio:3/2;width:min(100%,calc(56svh * 3 / 2));justify-self:end}
-
-/* 3. heat: the only scene with red and blue */
-.heat{margin:0}
-.heat svg{width:100%;height:auto;display:block;overflow:visible}
-.heat .h-l{font-size:17px;font-weight:650}
-.heat .h-t{font-size:14px;fill:var(--lm-sub-w)}
-.heat .h-n{font-size:16px;font-weight:700}
-.heat figcaption{margin-top:18px;font-size:13px;color:var(--lm-sub-w)}
-
-/* 4. why it matters: full-bleed photo */
-.sc4{justify-content:flex-start}
-.sc4-ph{margin:calc(-1 * clamp(72px,11vh,140px)) calc(-1 * var(--pad)) 0;height:52vh;min-height:320px}
-.sc4 .hl{max-width:14ch}
-
-/* 5. project: eco-regions year by year */
-.dots{margin:0;position:relative}
-.dots svg{width:100%;height:auto;display:block;overflow:visible}
-.dots circle{fill:none;stroke:#000;stroke-opacity:0;stroke-width:1.5;transition:stroke-opacity .5s ease,fill .5s ease}
-.dots circle.on{fill:#000;stroke:#fff;stroke-opacity:1}
-.dots-yr{position:absolute;right:0;top:-.2em;font-size:clamp(40px,4vw,72px);font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
-
-/* 6. data sources: one bar, black and white only */
-.src{margin:0;position:relative;padding:92px 0 92px}
-.src-bar{position:relative;height:56px}
-.src-seg{position:absolute;top:0;bottom:0;background:#fff;border-right:3px solid #000}
-.src-lab{position:absolute;display:flex;flex-direction:column;gap:2px;padding-left:10px;border-left:1px solid #fff;font-size:14px;line-height:1.25;white-space:nowrap}
-.src-lab b{font-size:clamp(20px,1.6vw,28px);letter-spacing:-.02em}
-.src-lab span{color:var(--lm-sub-k)}
-.src-lab.up{bottom:calc(100% + 10px)}
-.src-lab.dn{top:calc(100% + 10px)}
-.src-lab:last-child{transform:translateX(calc(-100% + 1px));border-left:0;border-right:1px solid #fff;padding:0 10px 0 0;align-items:flex-end}
-
-/* 7. how to read the map: pinned diagram */
-.sc7{padding:0;display:block;overflow:visible}
+/* how to read the map: pinned diagram, first scene under the map */
+.sc-read{padding:0;display:block;overflow:visible}
 .s7-stage{min-height:100vh;min-height:100svh;padding:clamp(56px,9vh,110px) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,100px);align-items:center;background:var(--lm-w)}
-.sc7 .hl{font-size:clamp(48px,6.2vw,118px);max-width:9ch}
+.sc-read .hl{font-size:clamp(48px,6.2vw,118px);max-width:9ch}
 .s7-eg{margin:24px 0 0;font-size:17px;color:var(--lm-sub-w)}
 .s7-steps{list-style:none;margin:clamp(24px,4vh,44px) 0 0;padding:0;counter-reset:s;display:grid;gap:clamp(10px,1.8vh,18px);max-width:34em}
 .s7-steps li{counter-increment:s;position:relative;padding-left:44px;font-size:clamp(16px,1.12vw,19px);line-height:1.42;transition:opacity .5s ease,color .5s ease,transform .6s cubic-bezier(.22,1,.36,1)}
@@ -90,49 +46,84 @@
 .s7-svg .g{opacity:0;transition:opacity .6s ease,transform .8s cubic-bezier(.22,1,.36,1)}
 .s7-svg .g1{transform-origin:var(--o);transform:scale(.6)}
 /* step states: data-step is how many labels are showing */
-.sc7[data-step="1"] .g1,.sc7[data-step="2"] .g1,.sc7[data-step="3"] .g1,.sc7[data-step="4"] .g1,.sc7[data-step="5"] .g1{opacity:1;transform:none}
-.sc7[data-step="1"] .bub{fill:#F2F2F2}
-.sc7[data-step="2"] .bub{fill:#F2F2F2}
-.sc7[data-step="2"] .num{opacity:1;fill:#0A0A0A}
-.sc7[data-step="3"] .num,.sc7[data-step="4"] .num,.sc7[data-step="5"] .num{opacity:1}
-.sc7[data-step="3"] .bub,.sc7[data-step="4"] .bub,.sc7[data-step="5"] .bub{fill:#0A0A0A}
-.sc7[data-step="3"] .g3,.sc7[data-step="4"] .g3,.sc7[data-step="5"] .g3{opacity:1}
-.sc7[data-step="4"] .g4,.sc7[data-step="5"] .g4{opacity:1}
-.sc7[data-step="5"] .g5{opacity:1}
+.sc-read[data-step="1"] .g1,.sc-read[data-step="2"] .g1,.sc-read[data-step="3"] .g1,.sc-read[data-step="4"] .g1,.sc-read[data-step="5"] .g1{opacity:1;transform:none}
+.sc-read[data-step="1"] .bub{fill:#F2F2F2}
+.sc-read[data-step="2"] .bub{fill:#F2F2F2}
+.sc-read[data-step="2"] .num{opacity:1;fill:#0A0A0A}
+.sc-read[data-step="3"] .num,.sc-read[data-step="4"] .num,.sc-read[data-step="5"] .num{opacity:1}
+.sc-read[data-step="3"] .bub,.sc-read[data-step="4"] .bub,.sc-read[data-step="5"] .bub{fill:#0A0A0A}
+.sc-read[data-step="3"] .g3,.sc-read[data-step="4"] .g3,.sc-read[data-step="5"] .g3{opacity:1}
+.sc-read[data-step="4"] .g4,.sc-read[data-step="5"] .g4{opacity:1}
+.sc-read[data-step="5"] .g5{opacity:1}
 /* labels: hidden until reached, the newest at full strength */
-.sc7[data-step] .s7-steps li{opacity:0;transform:translateY(14px)}
-.sc7[data-step] .s7-steps li.on{opacity:1;transform:none;color:#9A9A9A}
-.sc7[data-step] .s7-steps li.cur{color:var(--lm-k)}
-.sc7[data-step="5"] .s7-steps li:not(.on){opacity:1;transform:none}
-/* section 7 pins with GSAP. The spacer GSAP adds must stay white. */
+.sc-read[data-step] .s7-steps li{opacity:0;transform:translateY(14px)}
+.sc-read[data-step] .s7-steps li.on{opacity:1;transform:none;color:#9A9A9A}
+.sc-read[data-step] .s7-steps li.cur{color:var(--lm-k)}
+.sc-read[data-step="5"] .s7-steps li:not(.on){opacity:1;transform:none}
+/* GSAP's pin spacer must stay white */
 .pin-spacer:has(> .s7-stage){background:var(--lm-w)}
 
-/* 8. limits: survey counts, white on black */
-.eff{margin:0}
-.eff svg{width:100%;height:auto;display:block;overflow:visible;color:#fff}
-.eff rect{fill:#4D4D4D}
-.eff rect.em{fill:#fff}
-.eff .e-y{font-size:14px;fill:var(--lm-sub-k)}
-.eff .e-y.em{fill:#fff;font-weight:700}
-.eff .e-n{font-size:22px;font-weight:700;fill:#fff;letter-spacing:-.02em}
+/* corals are animals: headline with a round photo cut into it, photo bleeding off the right */
+.sc-corals{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:1fr auto;column-gap:clamp(32px,5vw,96px);align-items:end}
+.sc-corals .hook{grid-column:1;grid-row:1;align-self:center;font-size:clamp(64px,11.5vw,220px);max-width:none;line-height:.88}
+.hook .ln{display:block;white-space:nowrap}
+.hook .ln:nth-child(2){padding-left:.9em}
+.hook-dot{display:inline-block;width:.78em;height:.78em;border-radius:50%;margin-right:.22em;vertical-align:-.04em;overflow:hidden;position:relative}
+.hook-dot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 40%}
+.anim .hook-dot{will-change:transform}
+.corals-body{grid-column:1;grid-row:2}
+.corals-ph{grid-column:2;grid-row:1/3;align-self:stretch;margin:calc(-1 * var(--vpad)) calc(-1 * var(--pad)) calc(-1 * var(--vpad)) 0;min-height:100svh}
+.corals-ph img{object-position:28% 50%}
 
-/* 9. call to action */
-.sc9{align-items:flex-start;gap:clamp(24px,4vh,40px)}
-.sc9 .hl{max-width:11ch}
-.go{appearance:none;border:0;border-radius:999px;background:var(--lm-k);color:var(--lm-w);font-size:clamp(18px,1.3vw,22px);font-weight:650;letter-spacing:-.01em;padding:22px 40px;cursor:pointer;transition:transform .3s cubic-bezier(.22,1,.36,1),background-color .2s}
-.go:hover{transform:translateY(-2px);background:#333}
-.go:focus-visible{outline:3px solid var(--lm-k);outline-offset:4px}
-.lm-src{margin:0;font-size:14px;color:var(--lm-sub-w)}
+/* when corals turn white: drag to compare the same photo, healthy and bleached */
+.cmp-fig{margin:0;justify-self:end;width:min(100%,calc(46svh * 4 / 3))}
+.cmp{position:relative;aspect-ratio:4/3;overflow:hidden;touch-action:pan-y;background:#ddd}
+.cmp-a,.cmp-b{position:absolute;inset:0}
+.cmp img{width:100%;height:100%;object-fit:cover;display:block}
+.cmp-b{clip-path:inset(0 0 0 var(--p))}
+.cmp-tag{position:absolute;top:14px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:650;background:rgba(0,0,0,.6);color:#fff;pointer-events:none}
+.cmp-tag.l{left:14px}.cmp-tag.r{right:14px}
+.cmp-h{position:absolute;top:0;bottom:0;left:var(--p);width:0;pointer-events:none}
+.cmp-h::before{content:'';position:absolute;top:0;bottom:0;left:-1px;width:2px;background:#fff}
+.cmp-h i{position:absolute;top:50%;left:0;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 19l-7 7 7 7M31 19l7 7-7 7'/%3E%3C/svg%3E")}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.cmp:has(input:focus-visible) .cmp-h i{outline:3px solid #000;outline-offset:3px}
+.cmp-fig figcaption{margin-top:14px;font-size:14px;line-height:1.4;color:var(--sub);max-width:46em}
+
+/* tiny in area, vast in life: full-bleed photo */
+.sc-life{justify-content:flex-start}
+.life-ph{margin:calc(-1 * var(--vpad)) calc(-1 * var(--pad)) 0;height:52vh;min-height:320px}
+.sc-life .hl{max-width:14ch}
+
+/* data sources: one bar, no greys so it can't read as bleaching levels */
+.src{margin:0;position:relative;padding:92px 0 92px}
+.src-bar{position:relative;height:56px}
+.src-seg{position:absolute;top:0;bottom:0;background:currentColor;border-right:3px solid var(--bg)}
+.src-lab{position:absolute;display:flex;flex-direction:column;gap:2px;padding-left:10px;border-left:1px solid currentColor;font-size:14px;line-height:1.25;white-space:nowrap}
+.src-lab b{font-size:clamp(20px,1.6vw,28px);letter-spacing:-.02em}
+.src-lab span{color:var(--sub)}
+.src-lab.up{bottom:calc(100% + 10px)}
+.src-lab.dn{top:calc(100% + 10px)}
+.src-lab:last-child{transform:translateX(calc(-100% + 1px));border-left:0;border-right:1px solid currentColor;padding:0 10px 0 0;align-items:flex-end}
+
+/* call to action */
+.sc-go{align-items:flex-start;gap:clamp(24px,4vh,40px)}
+.sc-go .hl{max-width:11ch}
+.go{appearance:none;border:0;border-radius:999px;background:var(--lm-w);color:var(--lm-k);font-size:clamp(18px,1.3vw,22px);font-weight:650;letter-spacing:-.01em;padding:22px 40px;cursor:pointer;transition:transform .3s cubic-bezier(.22,1,.36,1),background-color .2s}
+.go:hover{transform:translateY(-2px);background:#DADADA}
+.go:focus-visible{outline:3px solid var(--lm-w);outline-offset:4px}
+.lm-src{margin:0;font-size:14px;color:var(--sub)}
 .lm-src a{color:inherit}
 
 /* narrow screens: stack, no pin */
 @media (max-width:899px), (max-height:599px){
-  .row,.sc1,.s7-stage{grid-template-columns:1fr}
-  .sc1{grid-template-rows:auto}
-  .sc1 .hook,.sc1-body,.sc1-ph{grid-column:1;grid-row:auto}
-  .sc1-ph{margin:0 calc(-1 * var(--pad));min-height:60svh}
+  .row,.sc-corals,.s7-stage{grid-template-columns:1fr}
+  .sc-corals{grid-template-rows:auto}
+  .sc-corals .hook,.corals-body,.corals-ph{grid-column:1;grid-row:auto}
+  .corals-ph{margin:0 calc(-1 * var(--pad));min-height:60svh}
+  .cmp-fig{width:100%}
   .src{padding:0}
-  .src-bar{height:40px}
   .src-lab{position:static;transform:none!important;border:0!important;padding:0!important;align-items:flex-start!important;flex-direction:row;gap:8px;margin-top:8px}
   .src-lab b{font-size:17px}
   .src-bar{display:flex;flex-direction:column;height:auto}
@@ -141,4 +132,13 @@
 
 @media (prefers-reduced-motion:reduce){
   .learn *{transition:none!important}
+}
+
+/* when corals turn white, wide screens: headline and text left, slider right */
+@media (min-width:900px) and (min-height:600px){
+  .sc-white{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"hl fig" "tx fig";column-gap:clamp(32px,5vw,100px);row-gap:clamp(24px,4vh,48px);align-content:center}
+  .sc-white .row{display:contents}
+  .sc-white .hl{grid-area:hl;align-self:end;font-size:clamp(48px,6.2vw,118px)}
+  .sc-white .tx{grid-area:tx;align-self:start}
+  .sc-white .cmp-fig{grid-area:fig;align-self:center;width:min(100%,calc(64svh * 4 / 3))}
 }

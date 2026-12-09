@@ -11,12 +11,25 @@ const MAP_LABEL = {
   region: 'Map. Scroll or pinch to zoom, drag to pan.',
 };
 
+// Land colours. The homepage map is neutral grey so it matches the black and
+// white Learn More section below it. The region page keeps its warm land, which
+// sits better under the red and blue temperature layer. MapLibre fades between them.
+const LAND = {
+  global: { land: '#ECECEC', coast: '#D0D0D0' },
+  region: { land: '#E9E2CF', coast: '#C9BFA6' },
+};
+
 // Map settings that depend on the mode. Also called once the map first exists.
 // On the homepage a plain scroll moves the page (cooperative gestures).
 export function applyModeToMap() {
   $('#map').setAttribute('aria-label', MAP_LABEL[state.mode]);
   if (!state.map) return;
   state.map.cooperativeGestures[state.mode === 'global' ? 'enable' : 'disable']();
+  const c = LAND[state.mode];
+  if (state.map.getLayer('land')) {
+    state.map.setPaintProperty('land', 'fill-color', c.land);
+    state.map.setPaintProperty('coast', 'line-color', c.coast);
+  }
 }
 
 export function setMode(m) {

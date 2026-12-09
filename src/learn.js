@@ -1,7 +1,8 @@
 // Learn More: the scrolling story below the homepage map.
-// Copy is the approved text in ../LEARN_MORE_DRAFT.md. Do not edit it here
-// without updating that draft. Scroll effects use GSAP ScrollTrigger. With
-// reduced motion, nothing animates and every scene shows in its final state.
+// Copy is the approved text in ../LEARN_MORE_DRAFT.md. On 8 Dec 2026 the
+// heat, project and limits scenes were cut and "How to read the map" moved
+// first, to keep the homepage short. Scroll effects use GSAP ScrollTrigger.
+// With reduced motion, nothing animates and every scene shows in its final state.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { state } from './state.js';
@@ -14,69 +15,18 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const BASE = `${import.meta.env.BASE_URL}img/`;
+// A responsive <img>. `name` is a path under public/img/ without the size suffix.
+const img = (name, small, large, alt, eager = false) =>
+  `<img src="${BASE}${name}-${small}.jpg" srcset="${BASE}${name}-${small}.jpg ${small}w, ${BASE}${name}-${large}.jpg ${large}w" sizes="(max-width: 899px) 100vw, 60vw" alt="${alt}" ${eager ? '' : 'loading="lazy" '}decoding="async">`;
 // Ocean Image Bank photo, credited on the image. Non-commercial use with credit.
-// Each photo has a 1200 and a 2400 px wide version in public/img/oib/.
-const IMG = `${import.meta.env.BASE_URL}img/oib/`;
 const photo = (name, alt, credit, cls = '') =>
-  `<figure class="ph ${cls}"><div class="ph-in"><img src="${IMG}${name}-1200.jpg" srcset="${IMG}${name}-1200.jpg 1200w, ${IMG}${name}-2400.jpg 2400w" sizes="(max-width: 899px) 100vw, 60vw" alt="${alt}" loading="lazy" decoding="async"></div><figcaption class="credit">${credit} / Ocean Image Bank</figcaption></figure>`;
-
-// Scene 3 illustration: a warm spell, 16 weeks. Not real data.
-const WEEKS = [-0.4, -0.2, 0.1, 0.3, 0.6, 1.0, 1.3, 1.6, 1.9, 1.8, 2.0, 1.7, 1.4, 0.9, 0.4, -0.1];
+  `<figure class="ph ${cls}"><div class="ph-in">${img(`oib/${name}`, 1200, 2400, alt)}</div><figcaption class="credit">${credit} / Ocean Image Bank</figcaption></figure>`;
 
 export const LEARN_HTML = `
 <section class="learn" id="learn" aria-label="Learn more about coral bleaching">
 
- <article class="sc sc-w sc1">
-  <h2 class="hl hook"><span class="ln">Corals</span><span class="ln"><span class="hook-dot" aria-hidden="true"><img src="${IMG}polyps-1200.jpg" alt=""></span>are</span><span class="ln">animals</span></h2>
-  <div class="sc1-body">
-   <p class="tx">A reef looks like rock, but it is built by animals. Most reef-building corals have tiny algae living inside them. The algae make food for the coral. They also give many corals their colour.</p>
-  </div>
-  ${photo('polyps', 'Close-up of coral polyps, each one a small round animal.', 'Katerina Katopis', 'wipe sc1-ph')}
- </article>
-
- <article class="sc sc-b sc2">
-  <h2 class="hl">When corals turn white</h2>
-  <div class="row">
-   <p class="tx">When the water gets too warm, corals push out their algae and turn white. A bleached coral is not dead. But it has lost its main source of food. If the heat goes on too long, it can die.</p>
-   ${photo('bleached-maldives', 'A table coral turned bright white by bleaching in the Maldives, 2016.', 'The Ocean Agency', 'wipe sc2-ph')}
-  </div>
- </article>
-
- <article class="sc sc-w sc3">
-  <h2 class="hl">The trigger is heat</h2>
-  <div class="row">
-   <p class="tx">Warmer water is the leading cause of bleaching. “Temperature vs normal” is how much warmer the sea is than usual for that place and that time of year. “Heat stress” adds up that extra heat over the last 12 weeks, in °C-weeks. NOAA says bleaching becomes a risk at 4&nbsp;°C-weeks, and reef-wide bleaching is likely by 8.</p>
-   <figure class="heat" id="heat" aria-label="Illustration of a warm spell. The temperature line rises above normal for several weeks, and heat stress builds up past 4 and then 8 °C-weeks.">
-    <svg viewBox="0 0 640 400" aria-hidden="true"></svg>
-    <figcaption>Illustration, not real data</figcaption>
-   </figure>
-  </div>
- </article>
-
- <article class="sc sc-b sc4">
-  ${photo('reef', 'A healthy shallow coral reef with schools of orange fish in the Ras Mohammed Marine Park, Egypt.', 'Alex Mustard', 'wipe sc4-ph')}
-  <h2 class="hl">Tiny in area, vast in life</h2>
-  <p class="tx">Reefs cover only a tiny part of the ocean. Yet they are home to at least a quarter of all ocean life. They protect coasts from waves, storms and floods. Visitors to reefs bring billions of dollars to local economies.</p>
- </article>
-
- <article class="sc sc-w sc5">
-  <h2 class="hl">Two decades of bleaching, on one map</h2>
-  <div class="row">
-   <p class="tx">Coral-lytics puts 22 years of coral bleaching surveys on one map. You can see where and when reefs bleached. You can also see how warm the water was at the time.</p>
-   <figure class="dots" id="dots" aria-label="Every eco-region in the database appears as a dot at its place on the globe, year by year, from 1998 to 2019.">
-    <svg viewBox="0 0 720 300" aria-hidden="true"></svg>
-    <div class="dots-yr" aria-hidden="true">1998</div>
-   </figure>
-  </div>
- </article>
-
- <article class="sc sc-b sc6">
-  <h2 class="hl">Thousands of dives, one database</h2>
-  <p class="tx">The surveys come from the Global Coral-Bleaching Database. It joins records from research teams and Reef Check volunteers. We show 23,091 surveys at 10,952 sites in 112 eco-regions, from 1998 to 2019. Water temperatures come from NOAA Coral Reef Watch and NOAA’s CoRTAD.</p>
-  <figure class="src" id="src" aria-label="Surveys by source"></figure>
- </article>
-
- <article class="sc sc-w sc7" id="read">
+ <article class="sc sc-w sc-read" id="read">
   <div class="s7-stage">
    <div class="s7-text">
     <h2 class="hl">How to read the map</h2>
@@ -95,17 +45,44 @@ export const LEARN_HTML = `
   </div>
  </article>
 
- <article class="sc sc-b sc8">
-  <h2 class="hl">What the map can’t tell you</h2>
+ <article class="sc sc-b sc-corals">
+  <h2 class="hl hook"><span class="ln">Corals</span><span class="ln"><span class="hook-dot" aria-hidden="true"><img src="${BASE}oib/polyps-1200.jpg" alt=""></span>are</span><span class="ln">animals</span></h2>
+  <div class="corals-body">
+   <p class="tx">A reef looks like rock, but it is built by animals. Most reef-building corals have tiny algae living inside them. The algae make food for the coral. They also give many corals their colour.</p>
+  </div>
+  ${photo('reef', 'A healthy shallow coral reef with schools of orange fish in the Ras Mohammed Marine Park, Egypt.', 'Alex Mustard', 'wipe corals-ph')}
+ </article>
+
+ <article class="sc sc-w sc-white">
+  <h2 class="hl">When corals turn white</h2>
   <div class="row">
-   <p class="tx">Some years have far more surveys than others. 2005 has 3,297, while 2019 has 595. Fewer surveys does not mean healthier reefs. Groups measured bleaching in different ways, so we show four levels and never an exact amount.</p>
-   <figure class="eff" id="eff" aria-label="Surveys per year, 1998 to 2019. 2005 has the most, 3,297. 2019 has the fewest, 595.">
-    <svg viewBox="0 0 640 320" aria-hidden="true"></svg>
+   <p class="tx">When the water gets too warm, corals push out their algae and turn white. A bleached coral is not dead. But it has lost its main source of food. If the heat goes on too long, it can die.</p>
+   <figure class="cmp-fig">
+    <div class="cmp wipe" id="cmp" style="--p:50%">
+     <div class="cmp-a">${img('unsplash/corals-healthy', 1200, 1600, 'Colourful healthy corals on a shallow reef.')}</div>
+     <div class="cmp-b">${img('unsplash/corals-bleached', 1200, 1600, 'The same corals, edited to look bleached white.')}</div>
+     <span class="cmp-tag l" aria-hidden="true">Healthy</span><span class="cmp-tag r" aria-hidden="true">Bleached</span>
+     <div class="cmp-h" aria-hidden="true"><i></i></div>
+     <input type="range" min="0" max="100" value="50" aria-label="Drag to compare healthy and bleached coral" aria-valuetext="Half healthy, half bleached">
+    </div>
+    <figcaption>Drag to compare. The bleached side is the same photo, edited by us to show what bleaching looks like. Photo: F. Ungaro / Unsplash.</figcaption>
    </figure>
   </div>
  </article>
 
- <article class="sc sc-w sc9">
+ <article class="sc sc-b sc-life">
+  ${photo('polyps', 'Close-up of coral polyps, each one a small round animal.', 'Katerina Katopis', 'wipe life-ph')}
+  <h2 class="hl">Tiny in area, vast in life</h2>
+  <p class="tx">Reefs cover only a tiny part of the ocean. Yet they are home to at least a quarter of all ocean life. They protect coasts from waves, storms and floods. Visitors to reefs bring billions of dollars to local economies.</p>
+ </article>
+
+ <article class="sc sc-w sc-data">
+  <h2 class="hl">Thousands of dives, one database</h2>
+  <p class="tx">The surveys come from the Global Coral-Bleaching Database. It joins records from research teams and Reef Check volunteers. We show 23,091 surveys at 10,952 sites in 112 eco-regions, from 1998 to 2019. Water temperatures come from NOAA Coral Reef Watch and NOAA’s CoRTAD.</p>
+  <figure class="src" id="src" aria-label="Surveys by source"></figure>
+ </article>
+
+ <article class="sc sc-b sc-go">
   <h2 class="hl">Pick a region and see what happened</h2>
   <p class="tx">Search for a place, or click any bubble.</p>
   <button class="go" id="lm-go" type="button">Explore the map</button>
@@ -115,61 +92,6 @@ export const LEARN_HTML = `
 </section>`;
 
 /* ---------- graphics */
-
-function drawHeat() {
-  const svg = $('#heat svg');
-  const L = 56, R = 600, T = 24, mid = 150, k = 55; // line chart: y = mid - anomaly * k
-  const x = i => L + i * (R - L) / (WEEKS.length - 1);
-  const pts = WEEKS.map((v, i) => [x(i), mid - v * k]);
-  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('');
-  // Fill between the line and "normal": red above, blue below (map colours).
-  const area = `${line}L${R},${mid}L${L},${mid}Z`;
-  // Heat stress bar: 0 to 12 °C-weeks across the full width.
-  const BY = 300, BH = 28, bx = v => L + v / 12 * (R - L);
-  svg.innerHTML = `
-   <defs>
-    <clipPath id="hc-up"><rect x="0" y="0" width="640" height="${mid}"/></clipPath>
-    <clipPath id="hc-dn"><rect x="0" y="${mid}" width="640" height="200"/></clipPath>
-    <clipPath id="hc-draw"><rect class="h-reveal" x="0" y="0" width="640" height="260"/></clipPath>
-   </defs>
-   <g clip-path="url(#hc-draw)">
-    <path d="${area}" fill="var(--warm-fill)" opacity=".85" clip-path="url(#hc-up)"/>
-    <path d="${area}" fill="var(--cool-fill)" opacity=".85" clip-path="url(#hc-dn)"/>
-    <path d="${line}" fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round"/>
-   </g>
-   <line x1="${L}" x2="${R}" y1="${mid}" y2="${mid}" stroke="#000" stroke-width="1.5"/>
-   <text x="${L - 10}" y="${mid + 5}" text-anchor="end" class="h-t">normal</text>
-   <text x="${L - 10}" y="${mid - 70}" text-anchor="end" class="h-t" fill="var(--warm)">warmer</text>
-   <text x="${L - 10}" y="${mid + 50}" text-anchor="end" class="h-t" fill="var(--cool)">cooler</text>
-   <text x="${L}" y="14" class="h-l">Temperature vs normal</text>
-   <text x="${L}" y="${BY - 14}" class="h-l">Heat stress</text>
-   <rect x="${L}" y="${BY}" width="${R - L}" height="${BH}" fill="none" stroke="#000" stroke-width="1.5"/>
-   <rect class="h-fill" x="${L}" y="${BY}" width="${(R - L) * 9.5 / 12}" height="${BH}" fill="#000"/>
-   ${[4, 8].map(v => `<line x1="${bx(v)}" x2="${bx(v)}" y1="${BY - 6}" y2="${BY + BH + 6}" stroke="#000" stroke-width="2"/>
-   <text x="${bx(v)}" y="${BY + BH + 30}" text-anchor="middle" class="h-n">${v}</text>`).join('')}
-   <text x="${R}" y="${BY + BH + 30}" text-anchor="end" class="h-t">°C-weeks</text>
-   <text x="${bx(4) + 8}" y="${BY + BH + 54}" class="h-t">bleaching risk</text>
-   <text x="${bx(8) + 8}" y="${BY + BH + 54}" class="h-t">reef-wide bleaching likely</text>`;
-}
-
-// Eco-regions on a plain world projection centred on the Pacific.
-function drawDots() {
-  const svg = $('#dots svg');
-  const X = lon => (((lon + 20) % 360 + 360) % 360) / 360 * 720;
-  const Y = lat => 150 - lat / 40 * 140; // reefs sit inside about 40°N to 40°S
-  const max = Math.max(...state.R.map(r => r.surveys));
-  svg.innerHTML =
-    `<line x1="0" x2="720" y1="150" y2="150" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="2 6"/>` +
-    state.R.map(r => {
-      const first = Math.max(1998, Math.min(...r.yearly.map(a => a[0])));
-      const rad = 4 + 13 * Math.sqrt(r.surveys / max);
-      return `<circle data-y="${first}" cx="${X(r.center[0]).toFixed(1)}" cy="${Y(r.center[1]).toFixed(1)}" r="${rad.toFixed(1)}"/>`;
-    }).join('');
-}
-function setDotsYear(y) {
-  $$('#dots circle').forEach(c => c.classList.toggle('on', +c.dataset.y <= y));
-  $('#dots .dots-yr').textContent = y;
-}
 
 // Surveys by source, 1998 to 2019. Counted from public/data (see LEARN_MORE_DRAFT.md [D]).
 const SOURCES = [
@@ -195,19 +117,9 @@ const years = () => {
   return out;
 };
 
-function drawEffort() {
-  const ys = years(), mx = Math.max(...ys.map(a => a[1]));
-  const L = 0, W = 640, B = 260, H = 220, bw = W / ys.length;
-  $('#eff svg').innerHTML = ys.map(([y, n], i) => {
-    const h = n / mx * H, x = L + i * bw, lab = y === 2005 || y === 2019;
-    return `<rect class="${lab ? 'em' : ''}" x="${(x + 2).toFixed(1)}" y="${(B - h).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}"/>` +
-      (lab ? `<text x="${(x + bw / 2).toFixed(1)}" y="${(B - h - 34).toFixed(1)}" text-anchor="middle" class="e-n">${fmt(n)}</text>` : '') +
-      (lab || y % 5 === 0 ? `<text x="${(x + bw / 2).toFixed(1)}" y="${B + 28}" text-anchor="middle" class="e-y${lab ? ' em' : ''}">${y}</text>` : '');
-  }).join('') + `<line x1="0" x2="${W}" y1="${B}" y2="${B}" stroke="currentColor" stroke-opacity=".5"/>`;
-}
-
-// Scene 7 diagram. Sizes follow the map's own rule, 20 + 26 * sqrt(n / max),
-// scaled up five times. 2016: this region 70 surveys, the busiest region 199.
+// "How to read the map" diagram. Sizes follow the map's own rule,
+// 20 + 26 * sqrt(n / max), scaled up five times. 2016: this region 70 surveys,
+// the busiest region 199.
 function drawReadDiagram() {
   const S = 5, size = n => (20 + 26 * Math.sqrt(n / 199)) * S / 2;
   const base = 360, r = size(70), rs = size(5), rb = size(199);
@@ -246,6 +158,16 @@ function drawReadDiagram() {
 
 /* ---------- interaction */
 
+// Healthy / bleached slider. The value is the slider position, not a bleaching amount.
+function bindCompare() {
+  const cmp = $('#cmp'), input = $('input', cmp);
+  input.addEventListener('input', () => {
+    const v = +input.value;
+    cmp.style.setProperty('--p', `${v}%`);
+    input.setAttribute('aria-valuetext', v < 15 ? 'Mostly bleached' : v > 85 ? 'Mostly healthy' : 'Half healthy, half bleached');
+  });
+}
+
 function bindCta() {
   $('#lm-go').addEventListener('click', () => {
     const q = $('#q');
@@ -254,7 +176,7 @@ function bindCta() {
     closeResults();
     scrollTo({ top: 0, behavior: 'smooth' });
     // Open the search list once the page has arrived at the map.
-    let t = setTimeout(focus, 1800);
+    const t = setTimeout(focus, 1800);
     const done = () => { if (scrollY < 4) { clearTimeout(t); removeEventListener('scroll', done); focus(); } };
     addEventListener('scroll', done, { passive: true });
     setTimeout(() => removeEventListener('scroll', done), 1900);
@@ -295,7 +217,7 @@ function motion() {
       scrollTrigger: { trigger: h, start: 'top 85%', once: true },
     });
   });
-  $$('.tx, .s7-eg, .go, .lm-src', root).forEach(p => gsap.from(p, {
+  $$('.tx, .s7-eg, .go, .lm-src, .cmp-fig figcaption', root).forEach(p => gsap.from(p, {
     y: 32, autoAlpha: 0, duration: 1, ease: 'power3.out', delay: 0.15,
     scrollTrigger: { trigger: p, start: 'top 94%', once: true },
   }));
@@ -304,33 +226,15 @@ function motion() {
   $$('.wipe', root).forEach(el => {
     const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 80%', once: true } });
     tl.fromTo(el, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.4, ease: 'expo.inOut' });
-    const inner = $$('.ph-in img', el);
+    const inner = $$('img', el);
     if (inner.length) tl.from(inner, { scale: 1.18, duration: 1.8, ease: 'expo.out' }, 0.1);
   });
 
-  // Scene 3: the warm spell draws as the scene scrolls through, and heat stress fills with it.
-  gsap.timeline({ scrollTrigger: { trigger: '#heat', start: 'top 95%', end: 'bottom 70%', scrub: 0.6 } })
-    .fromTo('#heat .h-reveal', { attr: { width: 56 } }, { attr: { width: 640 }, ease: 'none' }, 0)
-    .fromTo('#heat .h-fill', { attr: { width: 0 } }, { attr: { width: 544 * 9.5 / 12 }, ease: 'none' }, 0);
-
-  // Scene 5: eco-regions appear year by year as the scene scrolls through.
-  ScrollTrigger.create({
-    trigger: '#dots', start: 'top 95%', end: 'bottom 65%',
-    onUpdate: s => setDotsYear(1998 + Math.round(s.progress * 21)),
-  });
-  setDotsYear(1998);
-
-  // Scene 8: bars grow once.
-  gsap.from('#eff rect', {
-    scaleY: 0, transformOrigin: '50% 100%', duration: 1, ease: 'expo.out', stagger: 0.025,
-    scrollTrigger: { trigger: '#eff', start: 'top 80%', once: true },
-  });
-
-  // Scene 7: the diagram stays pinned while the five labels appear in turn.
-  // Pinned only on wide screens. On narrow screens everything is shown at once.
+  // How to read the map: the diagram stays pinned while the five labels appear
+  // in turn. Pinned only on wide screens. On narrow screens everything shows at once.
   const mm = gsap.matchMedia();
   mm.add('(min-width: 900px) and (min-height: 600px)', () => {
-    const sc = $('.sc7'), steps = $$('.s7-steps li', sc);
+    const sc = $('.sc-read'), steps = $$('.s7-steps li', sc);
     const set = k => {
       sc.dataset.step = k;
       steps.forEach((li, i) => { li.classList.toggle('on', i < k); li.classList.toggle('cur', i === k - 1); });
@@ -349,13 +253,11 @@ function motion() {
 }
 
 export function initLearn() {
-  drawHeat();
-  drawDots();
   drawSources();
-  drawEffort();
   drawReadDiagram();
+  bindCompare();
   bindCta();
-  $('.sc7').dataset.step = 5;
-  if (still()) { setDotsYear(2019); return; }
+  $('.sc-read').dataset.step = 5;
+  if (still()) return;
   motion();
 }

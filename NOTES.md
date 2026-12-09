@@ -377,15 +377,25 @@ Sources, resolved 8 Dec 2026 from the database paper's full text (Europe PMC, PM
   ("a stretch of ocean with similar reefs") is kept. A tighter option, if wanted:
   "a part of the ocean whose reefs share a similar mix of coral species".
 
-Photos (Ocean Image Bank, credited on each image and in Citations):
-- Scene 1: coral polyps, Katerina Katopis (also in the round cut-out in the headline).
-- Scene 2: bleached table coral, Maldives 2016, The Ocean Agency. The planned
-  healthy-to-bleached slider needs a matched pair of photos, which we don't have.
-  It is a single photo until a pair is found.
-- Scene 4: healthy reef, Ras Mohammed, Egypt, Alex Mustard.
+Changes on 8 Dec 2026 (user request, to shorten the homepage):
+- Cut: "The trigger is heat", "Two decades of bleaching, on one map" and
+  "What the map can't tell you". Six scenes remain: How to read the map,
+  Corals are animals, When corals turn white, Tiny in area vast in life,
+  Thousands of dives one database, Pick a region.
+- "How to read the map" moved first, directly under the map.
+- Homepage map land is now neutral grey (#ECECEC, coast #D0D0D0) to match
+  Learn More. The region page keeps its warm land (#E9E2CF). MapLibre fades
+  between them when you switch (`src/mode.js`).
+
+Photos (credited on each image and in Citations):
+- Corals are animals: healthy reef, Ras Mohammed, Egypt, Alex Mustard / Ocean
+  Image Bank. The round cut-out in the headline is Katerina Katopis's polyps.
+- When corals turn white: drag-to-compare slider. Healthy corals by F. Ungaro /
+  Unsplash (Unsplash licence allows edits). The bleached side is our edit of the
+  same photo, made with `scripts/bleach_photo.py`, and the caption says so.
+- Tiny in area, vast in life: coral polyps, Katerina Katopis / Ocean Image Bank.
 
 Open:
-1. Scene 2 slider: find a licensed matched pair (healthy and bleached, same coral).
-2. Not ported from `learn-more-photos`: the smoother world-to-region flight
+1. Not ported from `learn-more-photos`: the smoother world-to-region flight
    (`src/region.js`, `src/global.js`, `src/map.js`). It is outside this brief.
    Port it separately if wanted.
