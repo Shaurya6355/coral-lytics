@@ -30,6 +30,7 @@ export const state = {
 
   // event panel
   selSite: null,
+  selSid: null,  // Sample ID of the survey in the panel
   selYM: null,  // month the panel is showing
   curList: [],
 

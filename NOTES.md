@@ -351,17 +351,22 @@ These replace parts of the v5 spec.
   and white ring. It goes away when the panel closes or the timeline moves to
   another month, and returns if you move back.
 
-- **Sample IDs:** the panel title and the site list show each site's `Sample_ID`
-  values for the shown month, in brackets. `prep_v5.py` now writes them as `sid`.
-  Many site-months have several surveys, so several IDs are listed. Eight IDs
-  repeat across rows in the cleaned CSV (same site and date); 10290453 and
-  10323635 have two different severity classes under one ID.
-
-- **Unnamed sites:** a site with no `Site_Name` is shown as its `Data_Source`
-  and its first `Sample_ID` for the month, for example `Reef Check #10323886`
-  (underscores in the source code are shown as spaces).
-  If it has more than one survey that month, all its IDs follow in brackets.
-  8,600 of the 10,959 sites have no name.
+- **One entry per survey:** the panel's list has one entry per survey
+  (`Sample_ID`) at the clicked dot that month, not one per site. Each entry
+  shows its own class and depth, and the panel's values come from that survey
+  only. Before, a site's surveys were combined, so depth was an average (Wells
+  Bay showed 4 m for surveys at 3 m and 5 m). Entries are sorted most severe
+  first, then by Sample ID. `prep_v5.py` writes the IDs as `sid`.
+- **Survey names:** named sites read `Wells Bay (10323887)`. A site with no
+  `Site_Name` reads as its `Data_Source` and the survey's Sample ID, for example
+  `Reef Check #10323886` (underscores shown as spaces). 8,600 of the 10,959
+  sites have no name.
+- **Repeated Sample IDs:** eight IDs repeat across rows in the cleaned CSV (same
+  site and date). Each stays one survey. 10290453 and 10323635 have two
+  different classes under one ID; the shown class follows the usual rule (most
+  common, ties go to the more severe).
+- **Page address:** it still names the site, not the survey. Opening a shared
+  link shows that site's first survey.
 
 ## v5 open questions for the team
 
