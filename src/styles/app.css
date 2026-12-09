@@ -233,3 +233,6 @@ body.glass .eyebrow,body.glass .legend h4,body.glass .rampl,body.glass .gnote{co
 .ddl li{height:auto;min-height:36px;padding:8px 10px;white-space:normal;line-height:1.45}
 .ddl li .dot{flex:none}
 .ddl li .lmeta{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+
+/* E1: the loading coral keeps its space but stays hidden for the first 150 ms. */
+.loadc.wait{visibility:hidden}
