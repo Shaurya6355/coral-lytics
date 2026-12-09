@@ -141,13 +141,14 @@ const sampleRows = (si, month) => {
   return month.filter(i => v.site[i] === si).sort((a, b) => v.sid[a] - v.sid[b]).filter(i => !seen.has(v.sid[i]) && seen.add(v.sid[i]));
 };
 // A site's name and its Sample IDs. A site with no name in the data is named
-// by its data source and its first Sample ID this month, e.g. "Reef_Check #10323886".
+// by its data source and its first Sample ID this month, e.g. "Reef Check #10323886".
+// The source code is shown as plain words: underscores become spaces.
 // The bracketed list then only appears when the site has more than one survey.
 function siteLabel(si, month) {
   const v = state.D.samples, rows = sampleRows(si, month), ids = rows.map(i => v.sid[i]).join(', ');
   const name = state.D.sites.name[si];
   if (name) return { name, ids };
-  return { name: `${state.D.sources[v.src[rows[0]]]} #${v.sid[rows[0]]}`, ids: rows.length > 1 ? ids : '' };
+  return { name: `${state.D.sources[v.src[rows[0]]].replace(/_/g, ' ')} #${v.sid[rows[0]]}`, ids: rows.length > 1 ? ids : '' };
 }
 const labelText = l => l.ids ? `${l.name} (${l.ids})` : l.name;
 
