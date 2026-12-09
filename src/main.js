@@ -1,5 +1,6 @@
 import './styles/tokens.css';
 import './styles/app.css';
+import './styles/learn.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { state } from './state.js';
 import { loadAll } from './data.js';
@@ -10,6 +11,7 @@ import { selectRegion, setMonth, jump, bindRegionControls, setOnChange as setReg
 import { bindGlobalControls, buildYears, renderGlobal, setOnGoGlobal, goGlobal, setYear, closeResults } from './global.js';
 import { openGroup, openSiteById, closeDrawer, setOnChange as setPanelOnChange, prefetchDaily } from './panel.js';
 import { initCitations } from './citations.js';
+import { initLearn } from './learn.js';
 import { applyModeToMap } from './mode.js';
 import { initRouter, updateHash } from './router.js';
 
@@ -64,6 +66,7 @@ async function boot() {
   bindRegionControls();
   bindHomeLinks();
   initCitations();
+  initLearn();
   setOnGoGlobal(updateHash);
   setRegionOnChange(updateHash);
   setPanelOnChange(updateHash);

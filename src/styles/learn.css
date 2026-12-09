@@ -1,0 +1,152 @@
+/* Learn More story. Page colours are black, white and two greys only.
+   The map's bleaching greys and red/blue appear only in scenes 3 and 7,
+   which explain them. */
+.learn{
+  --lm-k:#000; --lm-w:#fff;
+  --lm-sub-k:#8C8C8C;   /* secondary text on black */
+  --lm-sub-w:#6B6B6B;   /* secondary text on white */
+  --pad:clamp(24px,4.2vw,80px);
+  --hl:clamp(52px,8.2vw,158px);
+  font-family:'Inter Tight','Helvetica Neue',Arial,sans-serif;
+}
+.sc{position:relative;min-height:100vh;min-height:100svh;padding:clamp(72px,11vh,140px) var(--pad);display:flex;flex-direction:column;justify-content:center;gap:clamp(32px,6vh,72px);overflow:hidden}
+.sc-b{background:var(--lm-k);color:var(--lm-w)}
+.sc-w{background:var(--lm-w);color:var(--lm-k)}
+.sc :focus-visible{outline-color:currentColor;outline-offset:4px}
+
+.hl{margin:0;font-size:var(--hl);font-weight:700;line-height:.92;letter-spacing:-.045em;max-width:12ch;text-wrap:balance}
+.tx{margin:0;font-size:clamp(19px,1.45vw,25px);line-height:1.42;font-weight:450;letter-spacing:-.005em;max-width:31em}
+.sc-b .tx{color:#E6E6E6}
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,120px);align-items:start}
+
+/* word masks for the headline rise */
+.anim .hl .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.anim .hl .wi{display:inline-block;will-change:transform}
+
+/* placeholder photo: size and subject written on it */
+.ph{margin:0;position:relative;overflow:hidden;background:#E9E9E9;color:#4A4A4A}
+.sc-b .ph{background:#232323;color:#B5B5B5}
+.ph-in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:20px 22px;font-size:14px;line-height:1.35;
+  background-image:repeating-linear-gradient(135deg,transparent 0 22px,rgba(128,128,128,.12) 22px 23px)}
+.ph-in span:first-child{font-weight:650}
+
+/* 1. hook: headline with a reef-shaped hole in it, photo bleeding off the right */
+.sc1{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:1fr auto;column-gap:clamp(32px,5vw,96px);align-items:end}
+.sc1 .hook{grid-column:1;grid-row:1;align-self:center;font-size:clamp(64px,11.5vw,220px);max-width:none;line-height:.88}
+.hook .ln{display:block;white-space:nowrap}
+.hook .ln:nth-child(2){padding-left:.9em}
+.hook-dot{display:inline-block;width:.78em;height:.78em;border-radius:50%;margin-right:.22em;vertical-align:-.04em;background:#E9E9E9 repeating-linear-gradient(135deg,transparent 0 10px,rgba(128,128,128,.18) 10px 11px)}
+.anim .hook-dot{will-change:transform}
+.sc1-body{grid-column:1;grid-row:2}
+.sc1-ph{grid-column:2;grid-row:1/3;align-self:stretch;margin:calc(-1 * clamp(72px,11vh,140px)) calc(-1 * var(--pad)) calc(-1 * clamp(72px,11vh,140px)) 0;min-height:100svh}
+
+/* 2. bleaching: drag to compare */
+.cmp{position:relative;aspect-ratio:16/11;width:min(100%,calc(52svh * 16 / 11));justify-self:end;touch-action:pan-y}
+.cmp .ph{position:absolute;inset:0}
+.cmp .cmp-b{background:#D6D6D6;color:#3A3A3A;clip-path:inset(0 0 0 var(--p))}
+.cmp-h{position:absolute;top:0;bottom:0;left:var(--p);width:0;pointer-events:none}
+.cmp-h::before{content:'';position:absolute;top:0;bottom:0;left:-1px;width:2px;background:#fff}
+.cmp-h i{position:absolute;top:50%;left:0;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 19l-7 7 7 7M31 19l7 7-7 7'/%3E%3C/svg%3E")}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.cmp:has(input:focus-visible) .cmp-h i{outline:3px solid #fff;outline-offset:4px}
+
+/* 3. heat: the only scene with red and blue */
+.heat{margin:0}
+.heat svg{width:100%;height:auto;display:block;overflow:visible}
+.heat .h-l{font-size:17px;font-weight:650}
+.heat .h-t{font-size:14px;fill:var(--lm-sub-w)}
+.heat .h-n{font-size:16px;font-weight:700}
+.heat figcaption{margin-top:18px;font-size:13px;color:var(--lm-sub-w)}
+
+/* 4. why it matters: full-bleed photo */
+.sc4{justify-content:flex-start}
+.sc4-ph{margin:calc(-1 * clamp(72px,11vh,140px)) calc(-1 * var(--pad)) 0;height:52vh;min-height:320px}
+.sc4 .hl{max-width:14ch}
+
+/* 5. project: eco-regions year by year */
+.dots{margin:0;position:relative}
+.dots svg{width:100%;height:auto;display:block;overflow:visible}
+.dots circle{fill:none;stroke:#000;stroke-opacity:0;stroke-width:1.5;transition:stroke-opacity .5s ease,fill .5s ease}
+.dots circle.on{fill:#000;stroke:#fff;stroke-opacity:1}
+.dots-yr{position:absolute;right:0;top:-.2em;font-size:clamp(40px,4vw,72px);font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+
+/* 6. data sources: one bar, black and white only */
+.src{margin:0;position:relative;padding:92px 0 92px}
+.src-bar{position:relative;height:56px}
+.src-seg{position:absolute;top:0;bottom:0;background:#fff;border-right:3px solid #000}
+.src-lab{position:absolute;display:flex;flex-direction:column;gap:2px;padding-left:10px;border-left:1px solid #fff;font-size:14px;line-height:1.25;white-space:nowrap}
+.src-lab b{font-size:clamp(20px,1.6vw,28px);letter-spacing:-.02em}
+.src-lab span{color:var(--lm-sub-k)}
+.src-lab.up{bottom:calc(100% + 10px)}
+.src-lab.dn{top:calc(100% + 10px)}
+.src-lab:last-child{transform:translateX(calc(-100% + 1px));border-left:0;border-right:1px solid #fff;padding:0 10px 0 0;align-items:flex-end}
+
+/* 7. how to read the map: pinned diagram */
+.sc7{padding:0;display:block;overflow:visible}
+.s7-stage{min-height:100vh;min-height:100svh;padding:clamp(56px,9vh,110px) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,100px);align-items:center;background:var(--lm-w)}
+.sc7 .hl{font-size:clamp(48px,6.2vw,118px);max-width:9ch}
+.s7-eg{margin:24px 0 0;font-size:17px;color:var(--lm-sub-w)}
+.s7-steps{list-style:none;margin:clamp(24px,4vh,44px) 0 0;padding:0;counter-reset:s;display:grid;gap:clamp(10px,1.8vh,18px);max-width:34em}
+.s7-steps li{counter-increment:s;position:relative;padding-left:44px;font-size:clamp(16px,1.12vw,19px);line-height:1.42;transition:opacity .5s ease,color .5s ease,transform .6s cubic-bezier(.22,1,.36,1)}
+.s7-steps li::before{content:counter(s);position:absolute;left:0;top:.05em;width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1}
+.s7-fig svg{width:100%;height:auto;max-height:calc(100svh - 120px);display:block;overflow:visible}
+.s7-svg .bub{fill:#fff;transition:fill .7s ease}
+.s7-svg .num{font-size:80px;font-weight:700;letter-spacing:-.03em;fill:#fff;opacity:0;transition:opacity .5s ease}
+.s7-svg .d-t{font-size:16px;fill:#0A0A0A}
+.s7-svg .d-t.b{font-weight:700}
+.s7-svg .g{opacity:0;transition:opacity .6s ease,transform .8s cubic-bezier(.22,1,.36,1)}
+.s7-svg .g1{transform-origin:var(--o);transform:scale(.6)}
+/* step states: data-step is how many labels are showing */
+.sc7[data-step="1"] .g1,.sc7[data-step="2"] .g1,.sc7[data-step="3"] .g1,.sc7[data-step="4"] .g1,.sc7[data-step="5"] .g1{opacity:1;transform:none}
+.sc7[data-step="1"] .bub{fill:#F2F2F2}
+.sc7[data-step="2"] .bub{fill:#F2F2F2}
+.sc7[data-step="2"] .num{opacity:1;fill:#0A0A0A}
+.sc7[data-step="3"] .num,.sc7[data-step="4"] .num,.sc7[data-step="5"] .num{opacity:1}
+.sc7[data-step="3"] .bub,.sc7[data-step="4"] .bub,.sc7[data-step="5"] .bub{fill:#0A0A0A}
+.sc7[data-step="3"] .g3,.sc7[data-step="4"] .g3,.sc7[data-step="5"] .g3{opacity:1}
+.sc7[data-step="4"] .g4,.sc7[data-step="5"] .g4{opacity:1}
+.sc7[data-step="5"] .g5{opacity:1}
+/* labels: hidden until reached, the newest at full strength */
+.sc7[data-step] .s7-steps li{opacity:0;transform:translateY(14px)}
+.sc7[data-step] .s7-steps li.on{opacity:1;transform:none;color:#9A9A9A}
+.sc7[data-step] .s7-steps li.cur{color:var(--lm-k)}
+.sc7[data-step="5"] .s7-steps li:not(.on){opacity:1;transform:none}
+/* section 7 pins with GSAP. The spacer GSAP adds must stay white. */
+.pin-spacer:has(> .s7-stage){background:var(--lm-w)}
+
+/* 8. limits: survey counts, white on black */
+.eff{margin:0}
+.eff svg{width:100%;height:auto;display:block;overflow:visible;color:#fff}
+.eff rect{fill:#4D4D4D}
+.eff rect.em{fill:#fff}
+.eff .e-y{font-size:14px;fill:var(--lm-sub-k)}
+.eff .e-y.em{fill:#fff;font-weight:700}
+.eff .e-n{font-size:22px;font-weight:700;fill:#fff;letter-spacing:-.02em}
+
+/* 9. call to action */
+.sc9{align-items:flex-start;gap:clamp(24px,4vh,40px)}
+.sc9 .hl{max-width:11ch}
+.go{appearance:none;border:0;border-radius:999px;background:var(--lm-k);color:var(--lm-w);font-size:clamp(18px,1.3vw,22px);font-weight:650;letter-spacing:-.01em;padding:22px 40px;cursor:pointer;transition:transform .3s cubic-bezier(.22,1,.36,1),background-color .2s}
+.go:hover{transform:translateY(-2px);background:#333}
+.go:focus-visible{outline:3px solid var(--lm-k);outline-offset:4px}
+.lm-src{margin:0;font-size:14px;color:var(--lm-sub-w)}
+.lm-src a{color:inherit}
+
+/* narrow screens: stack, no pin */
+@media (max-width:899px), (max-height:599px){
+  .row,.sc1,.s7-stage{grid-template-columns:1fr}
+  .sc1{grid-template-rows:auto}
+  .sc1 .hook,.sc1-body,.sc1-ph{grid-column:1;grid-row:auto}
+  .sc1-ph{margin:0 calc(-1 * var(--pad));min-height:60svh}
+  .src{padding:0}
+  .src-bar{height:40px}
+  .src-lab{position:static;transform:none!important;border:0!important;padding:0!important;align-items:flex-start!important;flex-direction:row;gap:8px;margin-top:8px}
+  .src-lab b{font-size:17px}
+  .src-bar{display:flex;flex-direction:column;height:auto}
+  .src-seg{position:relative;left:auto!important;height:40px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .learn *{transition:none!important}
+}

@@ -205,8 +205,6 @@ body.glass .fl .lcard .search{background:rgba(255,255,255,.8)}
 body.glass .fl .btn{background:rgba(255,255,255,.75)}
 body.glass .fl #results{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
 body.glass .eyebrow,body.glass .legend h4,body.glass .rampl,body.glass .gnote{color:#3d4650}
-.learn{background:#fff}.chap{padding:56px 32px;border-top:1px solid var(--hair);max-width:1180px;margin:0 auto;display:grid;grid-template-columns:260px 1fr;gap:48px}
-.chap h2{margin:0;font-size:28px;letter-spacing:-.02em}.chap .k{font-size:12px;font-weight:600;color:var(--mut);margin-bottom:8px}.chap p{margin:0;font-size:17px;line-height:1.55;max-width:640px}
 
 /* Additions for v4 production (not in the single-file prototype) */
 #load-screen{position:fixed;inset:0;background:#fff;display:flex;align-items:center;justify-content:center;z-index:100;font-size:14px;color:var(--mut)}

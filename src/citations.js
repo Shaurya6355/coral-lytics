@@ -14,6 +14,7 @@ const LEARN_SOURCES = [
   ['SST Anomaly Product (Version 3.1)', CRW, 'https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php'],
   ['Degree Heating Week Product (Version 3.1)', CRW, 'https://coralreefwatch.noaa.gov/product/5km/index_5km_dhw.php'],
   ['5km Methodology', CRW, 'https://coralreefwatch.noaa.gov/product/5km/methodology.php'],
+  ['Corals Tutorial: Importance of Coral Reefs', NOS, 'https://oceanservice.noaa.gov/education/tutorial_corals/coral07_importance.html'],
 ];
 
 function buildBody() {

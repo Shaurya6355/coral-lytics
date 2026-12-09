@@ -360,3 +360,22 @@ These replace parts of the v5 spec.
 8. H7: both additions (headline line, sea colour) are removed. Bring either back later?
 9. F3: check the chapter wording and sources, and supply licensed photos.
 10. Should the percentage comment strings be removed from `details.json`?
+
+## Learn More story (branch `learn-more-story`, Dec 2026)
+
+Built from the approved text in `../LEARN_MORE_DRAFT.md` and the brief in
+`../LEARN_MORE_BRIEF.md`. Code: `src/learn.js` (markup, graphics, GSAP
+ScrollTrigger), `src/styles/learn.css`. Nine full-screen scenes, white and black
+in turn. Scenes 3 and 7 are the only ones that use the map's colours.
+
+Open:
+1. Scene 6, "Reef Check volunteers": [SOURCE NEEDED]. Confirm the wording against
+   van Woesik and Kratochwill 2022.
+2. Scene 7, "a stretch of ocean with similar reefs": [SOURCE NEEDED]. Which
+   eco-region scheme does the database use?
+3. Photos: scenes 1, 2 (matched healthy/bleached pair) and 4 show placeholders
+   with the size and subject written on them. Ocean Image Bank photos still
+   need choosing, with credits in `src/citations.js`.
+4. Not ported from `learn-more-photos`: the smoother world-to-region flight
+   (`src/region.js`, `src/global.js`, `src/map.js`). It is outside this brief.
+   Port it separately if wanted.
