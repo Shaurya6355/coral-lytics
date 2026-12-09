@@ -38,7 +38,7 @@ sites=dict(id=[int(x) for x in sid],lat=[round(float(first.loc[x,'Latitude_Degre
  name=[s(first.loc[x,'Site_Name']) for x in sid],place=[s(first.loc[x,'City_Town_Name']) or s(first.loc[x,'State_Island_Province_Name']) for x in sid],
  country=[s(first.loc[x,'Country_Name']) for x in sid],region=[ridx[first.loc[x,'Ecoregion_Name']] for x in sid],cg=[cg[coord.loc[x]] for x in sid])
 def col(c,k=1): return [None if pd.isna(v) else round(float(v),k) for v in S[c]]
-samples=dict(site=[sidx[x] for x in S.Site_ID],date=S.date.tolist(),cls=S.cls.tolist(),src=[srci[x] for x in S.Data_Source],imp=S.imp.astype(int).tolist(),
+samples=dict(sid=[int(x) for x in S.Sample_ID],site=[sidx[x] for x in S.Site_ID],date=S.date.tolist(),cls=S.cls.tolist(),src=[srci[x] for x in S.Data_Source],imp=S.imp.astype(int).tolist(),
  depth=col('Depth_m'),ssta=col('SSTA',2),dhw=col('TSA_DHW',2))
 S['yr']=S.Date_Year.astype(int);S['mo']=S.Date_Month.astype(int)
 # details aligned to samples order

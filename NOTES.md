@@ -351,6 +351,12 @@ These replace parts of the v5 spec.
   and white ring. It goes away when the panel closes or the timeline moves to
   another month, and returns if you move back.
 
+- **Sample IDs:** the panel title and the site list show each site's `Sample_ID`
+  values for the shown month, in brackets. `prep_v5.py` now writes them as `sid`.
+  Many site-months have several surveys, so several IDs are listed. Eight IDs
+  repeat across rows in the cleaned CSV (same site and date); 10290453 and
+  10323635 have two different severity classes under one ID.
+
 ## v5 open questions for the team
 
 1. H3: keep the softer bubble scale, or accept pure area?
