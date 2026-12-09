@@ -358,7 +358,8 @@ These replace parts of the v5 spec.
   10323635 have two different severity classes under one ID.
 
 - **Unnamed sites:** a site with no `Site_Name` is shown as its `Data_Source`
-  and its first `Sample_ID` for the month, for example `Reef_Check #10323886`.
+  and its first `Sample_ID` for the month, for example `Reef Check #10323886`
+  (underscores in the source code are shown as spaces).
   If it has more than one survey that month, all its IDs follow in brackets.
   8,600 of the 10,959 sites have no name.
 
