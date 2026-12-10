@@ -400,7 +400,8 @@ Changes on 9 Dec 2026 (user flow and coherence):
 - The orange polyps photo is gone from the homepage entirely. "Tiny in area,
   vast in life" is now type only. Learn More is five screens.
 - Flow tests: `tests/guide_flows.py` (Playwright, uses installed Chrome via
-  `~/.venvs/playwright`). 16 checks, all passing on 9 Dec.
+  `~/.venvs/playwright`). 26 checks, all passing on 9 Dec, including the
+  guide step-through on desktop and with phone taps.
 
 Photos (credited on each image, full credits and licence links in Citations):
 - Corals are animals: red soft coral (Dendronephthya hemprichi), Gili Lawa Laut,

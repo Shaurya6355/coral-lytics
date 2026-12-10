@@ -21,9 +21,24 @@
 .gd-h2 .nw{white-space:nowrap}
 .gd-eg{margin:20px 0 0;font-size:17px;line-height:1.4;color:#6B6B6B}
 
-.gd-steps{list-style:none;margin:clamp(24px,4vh,40px) 0 0;padding:0;display:grid;gap:clamp(12px,2vh,18px);max-width:34em}
-.gd-steps li{position:relative;padding-left:44px;font-size:clamp(16px,1.12vw,19px);line-height:1.42}
-.gd-steps li::before{content:attr(data-k);position:absolute;left:0;top:.05em;width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1}
+.gd-hint{margin:clamp(20px,3vh,32px) 0 0;font-size:15px;font-weight:600;color:#000;display:flex;align-items:center;gap:8px}
+.gd-hint::before{content:'';width:8px;height:8px;border-radius:50%;background:#000;flex:none}
+
+/* steps: buttons, one always selected */
+.gd-steps{list-style:none;margin:12px 0 0 -14px;padding:0;display:grid;gap:4px;max-width:36em}
+.gd-step{display:grid;grid-template-columns:28px 1fr;gap:16px;align-items:start;width:100%;margin:0;padding:12px 14px;border:0;border-radius:14px;background:transparent;font:inherit;font-size:clamp(16px,1.12vw,19px);line-height:1.42;text-align:left;color:#5E5E5E;cursor:pointer;transition:background-color .2s ease,color .2s ease}
+.gd-step:hover{background:#F5F5F5;color:#000}
+.gd-step[aria-pressed="true"]{background:#EFEFEF;color:#000}
+.gd-step:focus-visible{outline:2px solid #000;outline-offset:2px}
+.gd-n{width:28px;height:28px;margin-top:-1px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1;transition:background-color .2s ease,color .2s ease}
+.gd-step[aria-pressed="true"] .gd-n{background:#000;border-color:#000;color:#fff}
+
+.gd-nav{display:flex;align-items:center;gap:16px;margin-top:18px}
+.gd-nav button{min-height:40px;padding:0 18px;border:1.5px solid #000;border-radius:999px;background:#fff;color:#000;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.gd-nav button:hover:not(:disabled){background:#000;color:#fff}
+.gd-nav button:disabled{opacity:.3;cursor:default}
+.gd-nav button:focus-visible{outline:2px solid #000;outline-offset:3px}
+.gd-count{font-size:15px;color:#6B6B6B;min-width:3.5em;text-align:center;font-variant-numeric:tabular-nums}
 
 .gd-fig svg{width:100%;height:auto;max-height:calc(100vh - 160px);display:block;overflow:visible}
 .gd-svg .d-t{font-size:16px;fill:#0A0A0A}
@@ -32,13 +47,20 @@
 .gd-svg .grp-n{font-size:20px;font-weight:700;fill:#fff}
 .gd-svg .bd circle{fill:#fff;stroke:#0A0A0A;stroke-width:2}
 .gd-svg .bd text{font-size:15px;font-weight:700;fill:#0A0A0A}
-.gd-svg .p,.gd-svg .bd{transition:opacity .25s ease}
-/* hovering a step picks out its part of the diagram */
-.gd-svg[data-hi] .p,.gd-svg[data-hi] .bd{opacity:.14}
+.gd-svg .p,.gd-svg .bd{transition:opacity .3s ease;cursor:pointer}
+.gd-svg .bd circle{transition:fill .3s ease}
+.gd-svg .bd text{transition:fill .3s ease}
+/* the selected step's part stays sharp, the rest fades but stays readable */
+.gd-svg[data-hi] .p,.gd-svg[data-hi] .bd{opacity:.2}
 .gd-svg[data-hi="1"] [data-k="1"],.gd-svg[data-hi="2"] [data-k="2"],.gd-svg[data-hi="3"] [data-k="3"],
 .gd-svg[data-hi="4"] [data-k="4"],.gd-svg[data-hi="5"] [data-k="5"]{opacity:1}
 /* the number sits on the bubble, so keep the bubble when the number is picked */
 .gd-world-svg[data-hi="2"] .p[data-k="1"]{opacity:1}
+/* the selected marker turns black */
+.gd-svg[data-hi="1"] .bd[data-k="1"] circle,.gd-svg[data-hi="2"] .bd[data-k="2"] circle,.gd-svg[data-hi="3"] .bd[data-k="3"] circle,
+.gd-svg[data-hi="4"] .bd[data-k="4"] circle,.gd-svg[data-hi="5"] .bd[data-k="5"] circle{fill:#000}
+.gd-svg[data-hi="1"] .bd[data-k="1"] text,.gd-svg[data-hi="2"] .bd[data-k="2"] text,.gd-svg[data-hi="3"] .bd[data-k="3"] text,
+.gd-svg[data-hi="4"] .bd[data-k="4"] text,.gd-svg[data-hi="5"] .bd[data-k="5"] text{fill:#fff}
 
 .gd-end{padding:0 var(--pad) clamp(56px,10vh,120px)}
 .gd-go{display:inline-flex;align-items:center;border-radius:999px;background:#000;color:#fff;font-size:clamp(17px,1.2vw,20px);font-weight:650;padding:18px 34px;text-decoration:none;transition:background-color .2s}
@@ -47,7 +69,12 @@
 
 @media (max-width:899px){
   .gd-sec{grid-template-columns:1fr}
+  /* phones: the diagram goes first and stays in view while you step through */
+  .gd-fig{order:-1;position:sticky;top:61px;z-index:5;background:#fff;padding:8px 0;border-bottom:1px solid var(--hair)}
+  .gd-fig svg{max-height:32vh;margin:0 auto}
+  .gd-fig .gd-nav{justify-content:center;margin-top:8px}
+  .gd-step{scroll-margin-top:calc(61px + 32vh + 90px);scroll-margin-bottom:24px}
 }
 @media (prefers-reduced-motion:reduce){
-  .gd-svg .p,.gd-svg .bd,.gd-go{transition:none}
+  .gd-svg .p,.gd-svg .bd,.gd-svg .bd circle,.gd-svg .bd text,.gd-step,.gd-n,.gd-go{transition:none}
 }

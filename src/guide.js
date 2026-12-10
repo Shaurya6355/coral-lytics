@@ -18,6 +18,7 @@ export const GUIDE_HTML = `
   <div class="gd-text">
    <h1 class="gd-h" id="guide-h" tabindex="-1">How to read the map</h1>
    <p class="gd-eg">A real example: South Ryukyu Islands, Japan, in 2016.</p>
+   <p class="gd-hint">Point to a step, or tap it, to see it on the diagram.</p>
    <ol class="gd-steps" data-for="world">
     <li data-k="1"><b>The bubble.</b> Each bubble is one eco-region: a stretch of ocean with similar reefs.</li>
     <li data-k="2"><b>The number.</b> How many bleaching surveys were done there in the chosen year. Here, 70.</li>
@@ -25,22 +26,25 @@ export const GUIDE_HTML = `
     <li data-k="4"><b>The size.</b> Bigger bubbles mean more surveys. Sizes only compare regions within the same year.</li>
     <li data-k="5"><b>The year bar.</b> The bar at the bottom moves through the years. Each bar’s height is the number of surveys that year. The dark part is the surveys that found severe bleaching.</li>
    </ol>
+   <div class="gd-nav"><button type="button" class="gd-prev">Previous</button><span class="gd-count" aria-live="polite"></span><button type="button" class="gd-next">Next</button></div>
   </div>
-  <div class="gd-fig" aria-hidden="true"><svg class="gd-svg gd-world-svg" viewBox="0 0 640 660"></svg></div>
+  <div class="gd-fig"><svg class="gd-svg gd-world-svg" viewBox="0 0 640 660" aria-hidden="true"></svg></div>
  </section>
 
  <section class="gd-sec gd-region" aria-labelledby="guide-h2">
   <div class="gd-text">
    <h2 class="gd-h2" id="guide-h2">Inside an <span class="nw">eco-region</span></h2>
    <p class="gd-eg">Click a bubble, or search for a place, to open its eco-region.</p>
+   <p class="gd-hint">Point to a step, or tap it, to see it on the diagram.</p>
    <ol class="gd-steps" data-for="region">
     <li data-k="1"><b>The dots.</b> Each dot is a survey site. Its colour is the bleaching level found there: None, Mild, Moderate or Severe. Click a dot to see its details.</li>
     <li data-k="2"><b>Grouped sites.</b> Nearby sites are grouped into one circle with a number. The colour shows the worst.</li>
     <li data-k="3"><b>Temperature vs normal.</b> How much warmer or cooler the sea surface is than normal for the time of year, as a monthly average from NOAA Coral Reef Watch. White is normal. Blue is cooler. Brown-red is warmer.</li>
     <li data-k="4"><b>The timeline.</b> It shows surveys per month. Drag the frame to choose the years. Click a month to see its surveys.</li>
    </ol>
+   <div class="gd-nav"><button type="button" class="gd-prev">Previous</button><span class="gd-count" aria-live="polite"></span><button type="button" class="gd-next">Next</button></div>
   </div>
-  <div class="gd-fig" aria-hidden="true"><svg class="gd-svg gd-region-svg" viewBox="0 0 640 520"></svg></div>
+  <div class="gd-fig"><svg class="gd-svg gd-region-svg" viewBox="0 0 640 520" aria-hidden="true"></svg></div>
  </section>
 
  <div class="gd-end"><a class="gd-go" href="#/" data-back>Back to map</a></div>
@@ -186,12 +190,56 @@ export function initGuide() {
   $$('[data-back]').forEach(a => a.addEventListener('click', e => {
     if (cameFromApp) { e.preventDefault(); history.back(); }
   }));
-  // Hover a step to pick out its part of the diagram. An extra only: the
-  // numbered markers already link each step to its part.
-  $$('.gd-steps').forEach(ol => {
-    const svg = $('svg', ol.closest('.gd-sec'));
-    const hi = k => { if (k) svg.dataset.hi = k; else delete svg.dataset.hi; };
-    ol.addEventListener('pointerover', e => hi(e.target.closest('li')?.dataset.k));
-    ol.addEventListener('pointerleave', () => hi(null));
+  $$('.gd-sec').forEach(bindSteps);
+}
+
+// Step-through: one step is always selected (step 1 to start). Its part of the
+// diagram stays sharp and the rest fades. Select by hovering, clicking or
+// tapping a step, with the arrow keys, with Previous and Next, or by clicking
+// a numbered marker on the diagram.
+function bindSteps(sec) {
+  const svg = $('svg', sec), ol = $('.gd-steps', sec);
+  const lis = $$('li', ol), n = lis.length;
+  // Each step becomes a button holding its number and text.
+  const btns = lis.map(li => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'gd-step'; b.dataset.k = li.dataset.k;
+    b.innerHTML = `<span class="gd-n" aria-hidden="true">${li.dataset.k}</span><span class="gd-t">${li.innerHTML}</span>`;
+    li.replaceChildren(b);
+    return b;
   });
+  const prev = $('.gd-prev', sec), next = $('.gd-next', sec), count = $('.gd-count', sec);
+  let cur = 1;
+  const select = (k, focus = false, reveal = false) => {
+    cur = Math.max(1, Math.min(n, +k));
+    svg.dataset.hi = cur;
+    btns.forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === cur)));
+    count.textContent = `${cur} of ${n}`;
+    prev.disabled = cur === 1; next.disabled = cur === n;
+    if (focus) btns[cur - 1].focus({ preventScroll: true });
+    // Keep the chosen step in view (on phones, below the pinned diagram).
+    if (focus || reveal) btns[cur - 1].scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  };
+  btns.forEach(b => {
+    b.addEventListener('click', () => select(b.dataset.k));
+    b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') select(b.dataset.k); });
+    b.addEventListener('focus', () => select(b.dataset.k));
+  });
+  ol.addEventListener('keydown', e => {
+    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (d) { e.preventDefault(); select(cur + d, true); }
+    if (e.key === 'Home') { e.preventDefault(); select(1, true); }
+    if (e.key === 'End') { e.preventDefault(); select(n, true); }
+  });
+  prev.addEventListener('click', () => select(cur - 1, false, true));
+  next.addEventListener('click', () => select(cur + 1, false, true));
+  // Phones: Previous and Next live in the pinned panel with the diagram, so
+  // they never scroll out of reach. Wider screens: under the list.
+  const nav = $('.gd-nav', sec), fig = $('.gd-fig', sec), home = nav.parentElement;
+  const narrow = matchMedia('(max-width: 899px)');
+  const place = () => { if (narrow.matches) fig.append(nav); else home.append(nav); };
+  narrow.addEventListener('change', place); place();
+  // Clicking a part or marker on the diagram selects its step too.
+  svg.addEventListener('click', e => { const g = e.target.closest('[data-k]'); if (g) select(g.dataset.k); });
+  select(1);
 }
