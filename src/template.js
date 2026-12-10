@@ -2,11 +2,12 @@
 // the removed "regs" layer hooks and the Explore-workspace side panel, which
 // are not part of v4). Filled in and wired up by main.js.
 import { LEARN_HTML } from './learn.js';
+import { GUIDE_HTML } from './guide.js';
 
 export const APP_HTML = `
 <nav aria-label="Coral-lytics">
   <a class="logo" href="#/" aria-label="Coral-lytics home">Coral-lytics</a>
-  <div class="links"><a id="cite-link" role="button" tabindex="0">Citations</a></div>
+  <div class="links"><a id="guide-link" href="#/guide">How to read the map</a><a id="cite-link" role="button" tabindex="0">Citations</a></div>
 </nav>
 <h1 class="sr">Explore coral bleaching surveys and ocean temperature by eco-region</h1>
 <div class="app global" id="app">
@@ -47,7 +48,7 @@ export const APP_HTML = `
    <div class="it"><i class="dot" style="background:var(--d1)"></i>Mild</div>
    <div class="it"><i class="dot" style="background:var(--d2)"></i>Moderate</div>
    <div class="it"><i class="dot" style="background:var(--d3)"></i>Severe</div>
-   <div class="gnote">Number = surveys in that eco-region this year. Colour = most common bleaching class. Bubble size compares regions within this year.</div></div>
+   <div class="gnote">Number = surveys in that eco-region this year. Colour = most common bleaching class. Bubble size compares regions within this year. <a class="gnote-link" href="#/guide">How to read the map</a></div></div>
   <div class="pbar glob-only" id="pbar"><button class="play" id="play" aria-label="Play years"><svg viewBox="0 0 20 20"><path d="M4 2l14 8-14 8z"/></svg></button>
    <div class="pscr"><svg id="gsv" viewBox="0 0 1000 64" preserveAspectRatio="none" role="slider" aria-label="Year" tabindex="0"></svg><div class="pax" id="pax"></div></div>
    <div class="yr" id="yr">2016</div></div>
@@ -60,6 +61,7 @@ export const APP_HTML = `
  <section class="time reg-only" id="time" aria-label="Timeline"><svg id="tl" role="slider" tabindex="0" aria-label="Month"></svg></section>
 </div>
 ${LEARN_HTML}
+${GUIDE_HTML}
 <div class="modal" id="cite-modal" role="dialog" aria-modal="true" aria-label="Citations">
   <div class="cmodal" style="position:relative">
     <button class="nbtn cclose" id="cite-close" aria-label="Close citations">×</button>

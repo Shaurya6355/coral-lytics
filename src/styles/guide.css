@@ -1,0 +1,53 @@
+/* How to read the map: its own page at #/guide. Same type and spacing as
+   Learn More. The diagrams use the map's own colours because they explain them. */
+.guide{
+  --pad:clamp(24px,4.2vw,80px);
+  background:#fff;color:#000;min-height:calc(100vh - 56px);
+  font-family:'Inter Tight','Helvetica Neue',Arial,sans-serif;
+}
+.guide[hidden]{display:none}
+
+/* The way back stays in view while you read. */
+.gd-top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--hair);padding:10px var(--pad)}
+.gd-back{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-size:15px;font-weight:600;color:var(--ink);text-decoration:none;border-radius:999px;padding:0 14px 0 8px;margin-left:-8px}
+.gd-back:hover{background:var(--band)}
+.gd-back:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.gd-sec{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,100px);align-items:center;padding:clamp(48px,8vh,96px) var(--pad)}
+.gd-region{border-top:1px solid var(--hair)}
+.gd-h{margin:0;font-size:clamp(48px,6.2vw,118px);font-weight:700;line-height:.92;letter-spacing:-.045em;max-width:9ch}
+.gd-h:focus{outline:none}
+.gd-h2{margin:0;font-size:clamp(40px,4.6vw,84px);font-weight:700;line-height:.95;letter-spacing:-.04em;max-width:10ch}
+.gd-h2 .nw{white-space:nowrap}
+.gd-eg{margin:20px 0 0;font-size:17px;line-height:1.4;color:#6B6B6B}
+
+.gd-steps{list-style:none;margin:clamp(24px,4vh,40px) 0 0;padding:0;display:grid;gap:clamp(12px,2vh,18px);max-width:34em}
+.gd-steps li{position:relative;padding-left:44px;font-size:clamp(16px,1.12vw,19px);line-height:1.42}
+.gd-steps li::before{content:attr(data-k);position:absolute;left:0;top:.05em;width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1}
+
+.gd-fig svg{width:100%;height:auto;max-height:calc(100vh - 160px);display:block;overflow:visible}
+.gd-svg .d-t{font-size:16px;fill:#0A0A0A}
+.gd-svg .d-t.b{font-weight:700}
+.gd-svg .num{font-size:80px;font-weight:700;letter-spacing:-.03em;fill:#fff}
+.gd-svg .grp-n{font-size:20px;font-weight:700;fill:#fff}
+.gd-svg .bd circle{fill:#fff;stroke:#0A0A0A;stroke-width:2}
+.gd-svg .bd text{font-size:15px;font-weight:700;fill:#0A0A0A}
+.gd-svg .p,.gd-svg .bd{transition:opacity .25s ease}
+/* hovering a step picks out its part of the diagram */
+.gd-svg[data-hi] .p,.gd-svg[data-hi] .bd{opacity:.14}
+.gd-svg[data-hi="1"] [data-k="1"],.gd-svg[data-hi="2"] [data-k="2"],.gd-svg[data-hi="3"] [data-k="3"],
+.gd-svg[data-hi="4"] [data-k="4"],.gd-svg[data-hi="5"] [data-k="5"]{opacity:1}
+/* the number sits on the bubble, so keep the bubble when the number is picked */
+.gd-world-svg[data-hi="2"] .p[data-k="1"]{opacity:1}
+
+.gd-end{padding:0 var(--pad) clamp(56px,10vh,120px)}
+.gd-go{display:inline-flex;align-items:center;border-radius:999px;background:#000;color:#fff;font-size:clamp(17px,1.2vw,20px);font-weight:650;padding:18px 34px;text-decoration:none;transition:background-color .2s}
+.gd-go:hover{background:#333}
+.gd-go:focus-visible{outline:3px solid #000;outline-offset:4px}
+
+@media (max-width:899px){
+  .gd-sec{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .gd-svg .p,.gd-svg .bd,.gd-go{transition:none}
+}

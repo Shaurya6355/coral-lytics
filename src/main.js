@@ -1,6 +1,7 @@
 import './styles/tokens.css';
 import './styles/app.css';
 import './styles/learn.css';
+import './styles/guide.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { state } from './state.js';
 import { loadAll } from './data.js';
@@ -12,6 +13,7 @@ import { bindGlobalControls, buildYears, renderGlobal, setOnGoGlobal, goGlobal, 
 import { openGroup, openSiteById, closeDrawer, setOnChange as setPanelOnChange, prefetchDaily } from './panel.js';
 import { initCitations } from './citations.js';
 import { initLearn } from './learn.js';
+import { initGuide, hideGuide } from './guide.js';
 import { applyModeToMap } from './mode.js';
 import { initRouter, updateHash } from './router.js';
 
@@ -29,6 +31,7 @@ document.body.appendChild(loadScreen);
 function bindHomeLinks() {
   const goHome = e => {
     e.preventDefault();
+    hideGuide();
     if (state.mode === 'region') goGlobal();
     else worldView(600);
     closeResults();
@@ -67,6 +70,7 @@ async function boot() {
   bindHomeLinks();
   initCitations();
   initLearn();
+  initGuide();
   setOnGoGlobal(updateHash);
   setRegionOnChange(updateHash);
   setPanelOnChange(updateHash);

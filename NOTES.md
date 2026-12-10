@@ -387,13 +387,27 @@ Changes on 8 Dec 2026 (user request, to shorten the homepage):
   Learn More. The region page keeps its warm land (#E9E2CF). MapLibre fades
   between them when you switch (`src/mode.js`).
 
+Changes on 9 Dec 2026 (user flow and coherence):
+- "How to read the map" is its own page at `#/guide` (`src/guide.js`,
+  `src/styles/guide.css`), opened from a new nav tab, a link in the homepage
+  legend and a link on the last Learn More screen. A sticky "Back to map" link
+  (and one at the bottom) returns to the exact view you came from, homepage or
+  region, at the same scroll position. Browser Back/Forward work. Direct visits
+  to `#/guide` go back to `#/`. The logo also closes it.
+- New section on that page, "Inside an eco-region", explains the region page.
+  Its wording is taken from the site's own legend, info text and empty state,
+  but it was not in the approved draft. Check it.
+- The orange polyps photo is gone from the homepage entirely. "Tiny in area,
+  vast in life" is now type only. Learn More is five screens.
+- Flow tests: `tests/guide_flows.py` (Playwright, uses installed Chrome via
+  `~/.venvs/playwright`). 16 checks, all passing on 9 Dec.
+
 Photos (credited on each image and in Citations):
 - Corals are animals: healthy reef, Ras Mohammed, Egypt, Alex Mustard / Ocean
-  Image Bank. The round cut-out in the headline is Katerina Katopis's polyps.
+  Image Bank.
 - When corals turn white: drag-to-compare slider. Healthy corals by F. Ungaro /
   Unsplash (Unsplash licence allows edits). The bleached side is our edit of the
   same photo, made with `scripts/bleach_photo.py`, and the caption says so.
-- Tiny in area, vast in life: coral polyps, Katerina Katopis / Ocean Image Bank.
 
 Open:
 1. Not ported from `learn-more-photos`: the smoother world-to-region flight

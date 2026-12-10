@@ -18,7 +18,6 @@ const LEARN_SOURCES = [
 // Photos in Learn More. Ocean Image Bank credit format: PHOTOGRAPHER / OCEAN IMAGE BANK.
 const PHOTOS = [
   ['Shallow coral reef, Ras Mohammed Marine Park, Egypt', 'Alex Mustard / Ocean Image Bank'],
-  ['Macro coral polyps', 'Katerina Katopis / Ocean Image Bank'],
   ['Healthy corals (the bleached version is our edit of the same photo)', 'F. Ungaro / Unsplash'],
 ];
 

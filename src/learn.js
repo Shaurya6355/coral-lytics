@@ -1,12 +1,11 @@
 // Learn More: the scrolling story below the homepage map.
 // Copy is the approved text in ../LEARN_MORE_DRAFT.md. On 8 Dec 2026 the
-// heat, project and limits scenes were cut and "How to read the map" moved
-// first, to keep the homepage short. Scroll effects use GSAP ScrollTrigger.
+// heat, project and limits scenes were cut. On 9 Dec "How to read the map"
+// moved to its own page (src/guide.js). Scroll effects use GSAP ScrollTrigger.
 // With reduced motion, nothing animates and every scene shows in its final state.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { state } from './state.js';
-import { DOTC, fmt } from './data.js';
+import { fmt } from './data.js';
 import { closeResults } from './global.js';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -26,27 +25,8 @@ const photo = (name, alt, credit, cls = '') =>
 export const LEARN_HTML = `
 <section class="learn" id="learn" aria-label="Learn more about coral bleaching">
 
- <article class="sc sc-w sc-read" id="read">
-  <div class="s7-stage">
-   <div class="s7-text">
-    <h2 class="hl">How to read the map</h2>
-    <p class="s7-eg">A real example: South Ryukyu Islands, Japan, in 2016.</p>
-    <ol class="s7-steps">
-     <li><b>The bubble.</b> Each bubble is one eco-region: a stretch of ocean with similar reefs.</li>
-     <li><b>The number.</b> How many bleaching surveys were done there in the chosen year. Here, 70.</li>
-     <li><b>The colour.</b> The most common bleaching level in those surveys: None, Mild, Moderate or Severe. Here, Severe. If two levels tie, the map shows the worse one.</li>
-     <li><b>The size.</b> Bigger bubbles mean more surveys. Sizes only compare regions within the same year.</li>
-     <li><b>The year bar.</b> The bar at the bottom moves through the years. Each bar’s height is the number of surveys that year. The dark part is the surveys that found severe bleaching.</li>
-    </ol>
-   </div>
-   <div class="s7-fig" aria-hidden="true">
-    <svg class="s7-svg" viewBox="0 0 640 640"></svg>
-   </div>
-  </div>
- </article>
-
  <article class="sc sc-b sc-corals">
-  <h2 class="hl hook"><span class="ln">Corals</span><span class="ln"><span class="hook-dot" aria-hidden="true"><img src="${BASE}oib/polyps-1200.jpg" alt=""></span>are</span><span class="ln">animals</span></h2>
+  <h2 class="hl hook"><span class="ln">Corals</span><span class="ln">are</span><span class="ln">animals</span></h2>
   <div class="corals-body">
    <p class="tx">A reef looks like rock, but it is built by animals. Most reef-building corals have tiny algae living inside them. The algae make food for the coral. They also give many corals their colour.</p>
   </div>
@@ -71,7 +51,6 @@ export const LEARN_HTML = `
  </article>
 
  <article class="sc sc-b sc-life">
-  ${photo('polyps', 'Close-up of coral polyps, each one a small round animal.', 'Katerina Katopis', 'wipe life-ph')}
   <h2 class="hl">Tiny in area, vast in life</h2>
   <p class="tx">Reefs cover only a tiny part of the ocean. Yet they are home to at least a quarter of all ocean life. They protect coasts from waves, storms and floods. Visitors to reefs bring billions of dollars to local economies.</p>
  </article>
@@ -85,7 +64,7 @@ export const LEARN_HTML = `
  <article class="sc sc-b sc-go">
   <h2 class="hl">Pick a region and see what happened</h2>
   <p class="tx">Search for a place, or click any bubble.</p>
-  <button class="go" id="lm-go" type="button">Explore the map</button>
+  <div class="go-row"><button class="go" id="lm-go" type="button">Explore the map</button><a class="go-2" href="#/guide">How to read the map</a></div>
   <p class="lm-src">Sources for this section are listed under <a href="#" id="lm-cite">Citations</a>.</p>
  </article>
 
@@ -108,52 +87,6 @@ function drawSources() {
     return html;
   }).join('');
   $('#src').innerHTML = `<div class="src-bar">${segs}</div>`;
-}
-
-// Year totals as drawn by the map's year bar.
-const years = () => {
-  const out = [];
-  for (let y = 1998; y <= 2019; y++) out.push([y, (state.TOT[y] || { n: 0 }).n, (state.TOT[y] || { sv: 0 }).sv]);
-  return out;
-};
-
-// "How to read the map" diagram. Sizes follow the map's own rule,
-// 20 + 26 * sqrt(n / max), scaled up five times. 2016: this region 70 surveys,
-// the busiest region 199.
-function drawReadDiagram() {
-  const S = 5, size = n => (20 + 26 * Math.sqrt(n / 199)) * S / 2;
-  const base = 360, r = size(70), rs = size(5), rb = size(199);
-  const cs = 20 + rs, cx = cs + rs + 30 + r, cb = cx + r + 30 + rb, cy = base - r;
-  const ys = years(), mx = Math.max(...ys.map(a => a[1])), bw = 560 / ys.length;
-  const bars = ys.map(([y, n, sv], i) => {
-    const h = n / mx * 80, hs = sv / mx * 80, x = 40 + i * bw;
-    return `<rect x="${(x + 1).toFixed(1)}" y="${(600 - h).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${h.toFixed(1)}" fill="#C4CBD2"/>` +
-      `<rect x="${(x + 1).toFixed(1)}" y="${(600 - hs).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${hs.toFixed(1)}" fill="#0A0A0A"/>`;
-  }).join('');
-  const mk = 40 + (2016 - 1998 + .5) * bw;
-  const sw = ['None', 'Mild', 'Moderate', 'Severe'];
-  $('.s7-svg').style.setProperty('--o', `${cx}px ${cy}px`);
-  $('.s7-svg').innerHTML = `
-   <g class="g g5">
-    ${bars}
-    <line x1="${mk}" x2="${mk}" y1="508" y2="604" stroke="#0A0A0A" stroke-width="3"/>
-    <text x="${mk}" y="628" text-anchor="middle" class="d-t b">2016</text>
-    <line x1="40" x2="600" y1="600" y2="600" stroke="#9AA3AC"/>
-   </g>
-   <g class="g g4">
-    <circle cx="${cs}" cy="${base - rs}" r="${rs}" fill="none" stroke="#0A0A0A" stroke-width="2" stroke-dasharray="5 6"/>
-    <circle cx="${cb}" cy="${base - rb}" r="${rb}" fill="none" stroke="#0A0A0A" stroke-width="2" stroke-dasharray="5 6"/>
-    <text x="${cs}" y="${base + 30}" text-anchor="middle" class="d-t">5 surveys</text>
-    <text x="${cb}" y="${base + 30}" text-anchor="middle" class="d-t">199 surveys</text>
-   </g>
-   <g class="g g1">
-    <circle class="bub" cx="${cx}" cy="${cy}" r="${r}" stroke="#fff" stroke-width="${2 * S}"/>
-    <circle cx="${cx}" cy="${cy}" r="${r + S}" fill="none" stroke="rgba(10,10,10,.35)" stroke-width="${S * .8}"/>
-   </g>
-   <text class="g g2 num" x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central">70</text>
-   <g class="g g3" transform="translate(${cx - 214},${base + 76})">
-    ${sw.map((s, i) => `<g transform="translate(${i * 116},0)"><circle cx="9" cy="0" r="9" fill="${DOTC[i]}" stroke="#fff" stroke-width="1.5"/><circle cx="9" cy="0" r="10" fill="none" stroke="${i === 3 ? '#0A0A0A' : '#9AA3AC'}" stroke-width="${i === 3 ? 2.5 : 1}"/><text x="26" y="5" class="d-t${i === 3 ? ' b' : ''}">${s}</text></g>`).join('')}
-   </g>`;
 }
 
 /* ---------- interaction */
@@ -200,7 +133,7 @@ function splitWords(h) {
           o.append(i); frag.append(o);
         });
         n.replaceWith(frag);
-      } else if (n.nodeType === 1 && !n.classList.contains('hook-dot')) walk(n);
+      } else if (n.nodeType === 1) walk(n);
     });
   };
   walk(h);
@@ -212,12 +145,12 @@ function motion() {
 
   $$('.hl', root).forEach(h => {
     splitWords(h);
-    gsap.from($$('.wi, .hook-dot', h), {
+    gsap.from($$('.wi', h), {
       yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.06,
       scrollTrigger: { trigger: h, start: 'top 85%', once: true },
     });
   });
-  $$('.tx, .s7-eg, .go, .lm-src, .cmp-fig figcaption', root).forEach(p => gsap.from(p, {
+  $$('.tx, .go-row, .lm-src, .cmp-fig figcaption', root).forEach(p => gsap.from(p, {
     y: 32, autoAlpha: 0, duration: 1, ease: 'power3.out', delay: 0.15,
     scrollTrigger: { trigger: p, start: 'top 94%', once: true },
   }));
@@ -230,23 +163,6 @@ function motion() {
     if (inner.length) tl.from(inner, { scale: 1.18, duration: 1.8, ease: 'expo.out' }, 0.1);
   });
 
-  // How to read the map: the diagram stays pinned while the five labels appear
-  // in turn. Pinned only on wide screens. On narrow screens everything shows at once.
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 900px) and (min-height: 600px)', () => {
-    const sc = $('.sc-read'), steps = $$('.s7-steps li', sc);
-    const set = k => {
-      sc.dataset.step = k;
-      steps.forEach((li, i) => { li.classList.toggle('on', i < k); li.classList.toggle('cur', i === k - 1); });
-    };
-    set(0);
-    const st = ScrollTrigger.create({
-      trigger: '.s7-stage', start: 'top top', end: () => `+=${innerHeight * 3.2}`, pin: true,
-      onUpdate: s => set(Math.min(5, Math.floor(s.progress * 5.6))),
-    });
-    return () => { st.kill(); sc.dataset.step = 5; steps.forEach(li => li.classList.remove('on', 'cur')); };
-  });
-
   // The section is hidden in region mode, so measure again when it reappears.
   let rt;
   new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => ScrollTrigger.refresh(), 120); }).observe(root);
@@ -254,10 +170,8 @@ function motion() {
 
 export function initLearn() {
   drawSources();
-  drawReadDiagram();
   bindCompare();
   bindCta();
-  $('.sc-read').dataset.step = 5;
   if (still()) return;
   motion();
 }

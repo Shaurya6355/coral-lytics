@@ -1,0 +1,128 @@
+# User-flow tests for the "How to read the map" page. Run against the dev server.
+import sys
+from playwright.sync_api import sync_playwright
+
+URL = "http://localhost:5177/"
+OUT = sys.argv[1] if len(sys.argv) > 1 else "/tmp/lmcdp"
+results, errors = [], []
+
+def check(name, cond, extra=""):
+    results.append(("PASS" if cond else "FAIL", name, extra))
+
+def state(pg):
+    return pg.evaluate("""() => ({
+      hash: location.hash,
+      guide: !document.getElementById('guide').hidden,
+      mapShown: getComputedStyle(document.getElementById('app')).display !== 'none',
+      learnShown: getComputedStyle(document.getElementById('learn')).display !== 'none',
+      current: document.getElementById('guide-link').getAttribute('aria-current'),
+      focus: document.activeElement && document.activeElement.id,
+      y: Math.round(scrollY), mode: document.getElementById('app').className })""")
+
+def fresh(p, hash="#/", w=1440, h=900):
+    pg = p.new_page(viewport={"width": w, "height": h})
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.goto(URL + hash)
+    pg.wait_for_load_state("load")
+    pg.wait_for_selector("#load-screen.hide", state="attached", timeout=20000)
+    pg.wait_for_timeout(1500)
+    return pg
+
+with sync_playwright() as p:
+    b = p.chromium.launch(channel="chrome", headless=True)
+    p = b
+
+    # A. Nav tab -> guide -> "Back to map"
+    pg = fresh(p)
+    pg.click("#guide-link"); pg.wait_for_timeout(400)
+    s = state(pg)
+    check("A nav tab opens guide", s["guide"] and s["hash"] == "#/guide" and not s["mapShown"] and not s["learnShown"], s)
+    check("A tab marked current, heading focused", s["current"] == "page" and s["focus"] == "guide-h", s)
+    pg.screenshot(path=f"{OUT}/flow-guide-top.png")
+    pg.click(".gd-top .gd-back"); pg.wait_for_timeout(600)
+    s = state(pg)
+    check("A Back to map returns to homepage", not s["guide"] and s["mapShown"] and s["hash"] in ("#/", "") and s["current"] is None, s)
+    pg.close()
+
+    # B. Learn More CTA link -> guide -> browser Back restores scroll position
+    pg = fresh(p)
+    pg.evaluate("document.querySelector('.sc-go').scrollIntoView()"); pg.wait_for_timeout(1500)
+    y0 = pg.evaluate("Math.round(scrollY)")
+    bb = pg.locator(".go-2").bounding_box()  # click in place, as a person would (pg.click scrolls first)
+    pg.mouse.click(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2); pg.wait_for_timeout(400)
+    s = state(pg)
+    check("B Learn More link opens guide at top", s["guide"] and s["y"] == 0, s)
+    pg.go_back(); pg.wait_for_timeout(800)
+    s = state(pg)
+    check("B browser Back returns to same scroll spot", not s["guide"] and abs(s["y"] - y0) < 5, f"y0={y0} {s}")
+    pg.go_forward(); pg.wait_for_timeout(500)
+    check("B browser Forward reopens guide", state(pg)["guide"])
+    pg.close()
+
+    # C. Homepage legend link
+    pg = fresh(p)
+    pg.click(".gnote-link"); pg.wait_for_timeout(400)
+    check("C legend link opens guide", state(pg)["guide"])
+    pg.click(".gd-end .gd-go"); pg.wait_for_timeout(600)
+    check("C bottom Back to map returns", not state(pg)["guide"] and state(pg)["mapShown"])
+    pg.close()
+
+    # D. From a region page: guide -> Back keeps the same region view
+    pg = fresh(p)
+    pg.evaluate("window.APP.selectRegion(42, 2005*12+9, 0)"); pg.wait_for_timeout(2500)
+    h0 = state(pg)["hash"]
+    pg.click("#guide-link"); pg.wait_for_timeout(400)
+    back_href = pg.get_attribute(".gd-top .gd-back", "href")
+    pg.click(".gd-top .gd-back"); pg.wait_for_timeout(1200)
+    s = state(pg)
+    check("D region -> guide -> back keeps region", s["hash"] == h0 and "region" in s["mode"] and not s["guide"], f"h0={h0} href={back_href} {s}")
+    pg.screenshot(path=f"{OUT}/flow-region-after-back.png")
+    pg.close()
+
+    # E. Direct visit to #/guide, then Back to map
+    pg = fresh(p, "#/guide")
+    s = state(pg)
+    check("E direct link shows guide", s["guide"] and not s["mapShown"], s)
+    pg.click(".gd-top .gd-back"); pg.wait_for_timeout(800)
+    s = state(pg)
+    check("E Back to map goes to homepage", not s["guide"] and s["mapShown"] and s["hash"] == "#/", s)
+    pg.close()
+
+    # F. Logo from the guide goes home
+    pg = fresh(p, "#/guide")
+    pg.click("nav .logo"); pg.wait_for_timeout(800)
+    s = state(pg)
+    check("F logo closes guide and goes home", not s["guide"] and s["mapShown"], s)
+    pg.close()
+
+    # G. Keyboard: from the focused heading, Shift+Tab reaches Back to map
+    pg = fresh(p, "#/guide")
+    pg.click("#guide-link"); pg.wait_for_timeout(200)
+    pg.focus("#guide-h"); pg.keyboard.press("Shift+Tab")
+    f = pg.evaluate("document.activeElement.textContent.trim()")
+    check("G Shift+Tab from heading lands on Back to map", f == "Back to map", f)
+    pg.close()
+
+    # Screens: guide at three widths, hover state, Learn More scenes
+    for w, h in ((1280, 800), (1440, 900), (1920, 1080)):
+        pg = fresh(p, "#/guide", w, h)
+        pg.screenshot(path=f"{OUT}/{w}-guide.png")
+        pg.evaluate("document.querySelector('.gd-region').scrollIntoView()"); pg.wait_for_timeout(300)
+        pg.screenshot(path=f"{OUT}/{w}-guide-region.png")
+        if w == 1440:
+            pg.evaluate("scrollTo(0,0)"); pg.hover(".gd-world li[data-k='3']"); pg.wait_for_timeout(400)
+            pg.screenshot(path=f"{OUT}/1440-guide-hover.png")
+        pg.goto(URL + "#/"); pg.wait_for_timeout(2500)
+        pg.screenshot(path=f"{OUT}/{w}-home.png")
+        for c in ("corals", "white", "life", "data", "go"):
+            pg.evaluate(f"""(async()=>{{const t=document.querySelector('.sc-{c}');const top=t.getBoundingClientRect().top+scrollY;
+              while(Math.abs(scrollY-top)>2){{scrollBy(0,Math.sign(top-scrollY)*Math.min(Math.abs(top-scrollY),300));await new Promise(r=>setTimeout(r,40))}}}})()""")
+            pg.wait_for_timeout(2200)
+            pg.screenshot(path=f"{OUT}/{w}-{c}.png")
+        pct = pg.evaluate("document.body.innerText.includes('%')")
+        check(f"{w} no % on page", not pct)
+        pg.close()
+    b.close()
+
+for r in results: print(*r[:2], "" if r[0] == "PASS" else r[2])
+print("page errors:", errors or "none")
