@@ -422,7 +422,9 @@ Changes on 9 Dec 2026 (user flow and coherence):
   vast in life" is now type only. Learn More is five screens.
 - Flow tests: `tests/guide_flows.py` (Playwright, uses installed Chrome via
   `~/.venvs/playwright`). 26 checks, all passing on 9 Dec, including the
-  guide step-through on desktop and with phone taps.
+  guide step-through on desktop and with phone taps. `tests/explore_flows.py`:
+  11 checks for the region page (selected-dot ring, Sample IDs, daily
+  temperature from the precomputed files with no live NOAA call).
 
 Photos (credited on each image, full credits and licence links in Citations):
 - Corals are animals: red soft coral (Dendronephthya hemprichi), Gili Lawa Laut,
