@@ -28,6 +28,30 @@ export async function monthAnomaly([w, s, e, n], year, month) {
   return [...sum].map(([k, o]) => { const [lo, la] = k.split(',').map(Number); return [lo, la, o.s / o.n]; });
 }
 
+// Precomputed daily anomaly, one file per region (E1, scripts/fetch_noaa_daily.py).
+const regionFiles = new Map(); // regionId -> Promise<object|null>
+export function loadRegionDaily(regionId) {
+  if (!regionFiles.has(regionId)) {
+    const p = fetch(`./data/noaa/r${regionId}.json`)
+      .then(r => (r.ok ? r.json() : null))
+      .catch(() => null);
+    regionFiles.set(regionId, p);
+  }
+  return regionFiles.get(regionId);
+}
+// Returns: an array of {date, ssta_c} (same shape as dailyAnomaly), [] when NOAA
+// has no data for this pair, or undefined when the pair is not in the file.
+export async function storedDaily(regionId, siteId, surveyISO) {
+  const f = await loadRegionDaily(regionId);
+  if (!f) return undefined;
+  const key = `${siteId}_${surveyISO.replaceAll('-', '')}`;
+  if (!(key in f.d)) return undefined;
+  const v = f.d[key];
+  if (v === null) return [];
+  const t0 = Date.parse(surveyISO + 'T12:00:00Z') - 30 * 86400000;
+  return v.flatMap((x, i) => (x === null ? [] : [{ date: new Date(t0 + i * 86400000).toISOString().slice(0, 10), ssta_c: x / 100 }]));
+}
+
 // Earliest day with satellite coverage.
 export const NOAA_START = '1985-03-25';
 export function beforeNoaaStart(iso) { return iso < NOAA_START; }

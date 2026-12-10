@@ -8,6 +8,7 @@ import { drawTemp, drawAll, regroup, setBBox, fitRegion, setTemp as mapSetTemp, 
 import { drawTimeline } from './timeline.js';
 import { closeDrawer } from './panel.js';
 import { setActiveRegionBubble, stopPlay } from './global.js';
+import { loadRegionDaily } from './noaa.js';
 
 const $ = s => document.querySelector(s);
 let onChangeCb = null;
@@ -18,6 +19,7 @@ export function selectRegion(id, startYM, dur = 0) {
   if (!reg) return;
   stopPlay(); // a running play would clear the other regions' bubbles
   state.reg = reg;
+  loadRegionDaily(reg.id); // precomputed daily temperature downloads while the map shows (E1)
   setMode('region');
   setActiveRegionBubble(reg.id);
   const q = $('#q'); if (q) q.value = '';

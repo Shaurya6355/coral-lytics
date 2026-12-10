@@ -2,15 +2,17 @@
 // openGroup/drawDrawer/chart30, generalised so any site's daily chart loads
 // live from NOAA (SPEC.md section 9) instead of only Cane Bay.
 import { state } from './state.js';
-import { DOTC, CLS, MON, monthSamples, cls0, avg, monthLabel, dominantClass } from './data.js';
-import { dailyAnomaly, NOAA_START } from './noaa.js';
+import { DOTC, CLS, MON, monthSamples, avg, monthLabel, dominantClass } from './data.js';
+import { dailyAnomaly, storedDaily, loadRegionDaily, NOAA_START } from './noaa.js';
+import { markSelected } from './map.js';
 
 const $ = s => document.querySelector(s);
 let onChangeCb = null;
 export function setOnChange(fn) { onChangeCb = fn; }
 
 export function closeDrawer() {
-  state.selSite = null; state.curList = [];
+  state.selSite = null; state.selSid = null; state.curList = [];
+  markSelected();
   drawEmpty();
   onChangeCb && onChangeCb(null);
 }
@@ -19,11 +21,22 @@ function drawEmpty() {
   if (d) d.innerHTML = '<div class="empty">Click a survey dot on the map to see its details.</div>';
 }
 
+// One list entry per survey (Sample ID) at the clicked dot this month, each with
+// its own class and depth. Most severe first, then by Sample ID.
 export function openGroup(g, site) {
-  const list = g.sites.slice().sort((a, b) => cls0(b) - cls0(a));
-  state.selSite = site != null ? site : list[0];
+  const v = state.D.samples, month = monthSamples(state.ym), bySid = new Map();
+  for (const i of month) {
+    if (!g.sites.includes(v.site[i])) continue;
+    // A few Sample IDs repeat across rows in the source: they stay one survey.
+    const e = bySid.get(v.sid[i]);
+    if (e) e.rows.push(i); else bySid.set(v.sid[i], { sid: v.sid[i], site: v.site[i], rows: [i] });
+  }
+  const list = [...bySid.values()];
+  list.forEach(e => { e.cls = dominantClass(e.rows.map(i => v.cls[i])); });
+  list.sort((a, b) => b.cls - a.cls || a.sid - b.sid);
+  const k = site != null ? Math.max(0, list.findIndex(e => e.site === site)) : 0;
   state.curList = list;
-  drawDrawer(list);
+  drawDrawer(list, k);
 }
 
 // Find the group (if any) in the current month's grouping that contains a site id.
@@ -66,8 +79,8 @@ function chartSVG(days, surveyISO) {
 }
 // Loading state, the same shape as the chart so the panel does not jump: a small
 // swaying coral with a friendly face.
-function loadingChart() {
-  return `<div class="loadc"><svg class="coral" viewBox="0 0 60 58" aria-hidden="true">
+function loadingChart(hidden = false) {
+  return `<div class="loadc${hidden ? ' wait' : ''}"><svg class="coral" viewBox="0 0 60 58" aria-hidden="true">
 <path d="M17 57q5-3 5-10v-7q0-8 8-8t8 8v7q0 7 5 10z" fill="#9AA3AC"/>
 <g fill="none" stroke="#9AA3AC" stroke-linecap="round" stroke-linejoin="round">
 <path d="M27 36C18 32 13 25 12 12M17 25Q10 25 5 19M14 19l5-8" stroke-width="5.5"/>
@@ -93,6 +106,20 @@ async function loadChart(selSite, surveyDateInt) {
     if (container()) container().innerHTML = `<div class="cap2">No daily satellite data before 1985.</div>`;
     return;
   }
+  // Precomputed file first (E1). The loading coral shows only if it takes over 150 ms.
+  const loader = setTimeout(() => { if (token === chartToken && container()) container().innerHTML = loadingChart(); }, 150);
+  const stored = await storedDaily(S.region[selSite], S.id[selSite], surveyISO);
+  clearTimeout(loader);
+  if (token !== chartToken) return;
+  if (stored && stored.length) {
+    if (container()) container().innerHTML = chartSVG(stored, surveyISO);
+    return;
+  }
+  if (stored) { // stored as no data: NOAA has nothing for this survey, so no live call
+    if (container()) container().innerHTML = `<div class="cap2">Daily temperature couldn't load. The values below are from the survey data.</div>`;
+    return;
+  }
+  // Not in the file (or no file): the live call, as before.
   if (container()) container().innerHTML = loadingChart();
   const startISO = isoOf(addDays(surveyDate, -30)), endISO = isoOf(addDays(surveyDate, 30));
   try {
@@ -117,7 +144,11 @@ export function prefetchDaily(g) {
   const d = dateFromInt(state.D.samples.date[ix[0]]), iso = isoOf(d);
   if (iso < NOAA_START) return;
   if (S.id[si] === state.EV.site_id && iso === state.EV.survey_date) return;
-  dailyAnomaly(S.lat[si], S.lon[si], isoOf(addDays(d, -30)), isoOf(addDays(d, 30))).catch(() => {});
+  // Skip the live prefetch when the region's precomputed file has this survey (E1).
+  loadRegionDaily(S.region[si]).then(f => {
+    if (f && `${S.id[si]}_${iso.replaceAll('-', '')}` in f.d) return;
+    dailyAnomaly(S.lat[si], S.lon[si], isoOf(addDays(d, -30)), isoOf(addDays(d, 30))).catch(() => {});
+  });
 }
 
 // Copies the source's citation with its DOI (or its URL when it has no DOI),
@@ -132,12 +163,22 @@ async function copyCitation(btn, sc) {
   copyTimer = setTimeout(() => { btn.textContent = 'Copy citation'; }, 2000);
 }
 
-function drawDrawer(list) {
-  const S = state.D.sites, v = state.D.samples, T = state.DT, selSite = state.selSite;
-  const sample = monthSamples(state.ym).filter(i => v.site[i] === selSite);
-  const c = dominantClass(sample.map(i => v.cls[i]));
+// A survey's name. A site with no name in the data is named by its data source
+// (underscores shown as spaces) and the survey's Sample ID, e.g. "Reef Check #10323886".
+// Named sites get the Sample ID in brackets after the name.
+function surveyLabel(e) {
+  const v = state.D.samples, name = state.D.sites.name[e.site];
+  if (name) return { name, sid: String(e.sid) };
+  return { name: `${state.D.sources[v.src[e.rows[0]]].replace(/_/g, ' ')} #${e.sid}`, sid: '' };
+}
+const labelText = l => l.sid ? `${l.name} (${l.sid})` : l.name;
+const fmtDepth = d => d == null ? null : d.toFixed(d % 1 ? 1 : 0) + ' m';
+
+function drawDrawer(list, k) {
+  const v = state.D.samples, T = state.DT, cur = list[k], selSite = cur.site, sample = cur.rows, c = cur.cls;
+  state.selSite = selSite; state.selSid = cur.sid;
   const srcCode = state.D.sources[v.src[sample[0]]], sc = state.SRC.survey_sources.find(x => x.code === srcCode) || { label: srcCode };
-  const k = list.indexOf(selSite), n = list.length, depth = avg(sample.map(i => v.depth[i]));
+  const n = list.length, depth = avg(sample.map(i => v.depth[i]));
   // Hard rule: never show a bleaching percentage anywhere. A handful of the source
   // dataset's free-text bleaching comments are themselves a restatement of the
   // percent code (e.g. "Bleaching percent averaged from code: 25-50% Reef Area
@@ -148,13 +189,14 @@ function drawDrawer(list) {
   const tur = avg(sample.map(i => T.tur[i]));
   const ssta = avg(sample.map(i => v.ssta[i])), dhw = avg(sample.map(i => v.dhw[i]));
   const alert = dhw == null ? '' : dhw >= 8 ? 'Severe bleaching likely (NOAA)' : dhw >= 4 ? 'Bleaching likely (NOAA)' : 'Below NOAA bleaching alert levels';
-  const opt = list.map((si, q) => `<li role="option" aria-selected="${q === k}" data-q="${q}" class="${q === k ? 'cur' : ''}"><i class="dot" style="background:${DOTC[cls0(si)]}"></i>${S.name[si] || 'Unnamed site'}</li>`).join('');
+  const opt = list.map((e, q) => { const dp = fmtDepth(avg(e.rows.map(i => v.depth[i]))); return `<li role="option" aria-selected="${q === k}" data-q="${q}" class="${q === k ? 'cur' : ''}"><i class="dot" style="background:${DOTC[e.cls]}"></i><span>${labelText(surveyLabel(e))}<span class="lmeta">${CLS[e.cls]}${dp ? `, ${dp}` : ''}</span></span></li>`; }).join('');
 
-  let h = `<div class="pn"><button class="nbtn" id="kprev" aria-label="Previous site" ${n > 1 ? '' : 'disabled'}>${arrL}</button><div class="dd"><button id="ddb" class="ddb" aria-haspopup="listbox" aria-expanded="false" ${n > 1 ? '' : 'disabled'}>${n > 1 ? `Site ${k + 1} of ${n}` : '1 site at this location'}<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l4 4 4-4"/></svg></button><ul id="ddl" class="ddl" role="listbox" aria-label="Sites at this location" hidden>${opt}</ul></div><button class="nbtn" id="knext" aria-label="Next site" ${n > 1 ? '' : 'disabled'}>${arrR}</button></div>`;
-  h += `<h2>${S.name[selSite] || 'Unnamed site'}</h2><div class="sev"><i class="dot" style="background:${DOTC[c]}"></i>${CLS[c]}</div><div class="sub">${monthLabel(state.ym)}</div>`;
-  h += `<div class="sec"><h3>Sea temperature vs normal</h3><div id="chart30">${loadingChart()}</div><div class="cap2">Normal is NOAA's long-term average temperature for each calendar month at this spot (baseline 1985 to 1990 and 1993), estimated for each day from the monthly averages.</div>`;
+  let h = `<div class="pn"><button class="nbtn" id="kprev" aria-label="Previous survey" ${n > 1 ? '' : 'disabled'}>${arrL}</button><div class="dd"><button id="ddb" class="ddb" aria-haspopup="listbox" aria-expanded="false" ${n > 1 ? '' : 'disabled'}>${n > 1 ? `Survey ${k + 1} of ${n}` : '1 survey at this location'}<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l4 4 4-4"/></svg></button><ul id="ddl" class="ddl" role="listbox" aria-label="Surveys at this location" hidden>${opt}</ul></div><button class="nbtn" id="knext" aria-label="Next survey" ${n > 1 ? '' : 'disabled'}>${arrR}</button></div>`;
+  const lab = surveyLabel(cur);
+  h += `<h2>${lab.name}${lab.sid ? ` <small>(${lab.sid})</small>` : ''}</h2><div class="sev"><i class="dot" style="background:${DOTC[c]}"></i>${CLS[c]}</div><div class="sub">${monthLabel(state.ym)}</div>`;
+  h += `<div class="sec"><h3>Sea temperature vs normal</h3><div id="chart30">${loadingChart(true)}</div><div class="cap2">Normal is NOAA's long-term average temperature for each calendar month at this spot (baseline 1985 to 1990 and 1993), estimated for each day from the monthly averages.</div>`;
   h += `<table class="kt"><tr><td>This survey month vs normal</td><td>${sgc(ssta)}</td></tr><tr><td>Warmest week on record here</td><td>${sgc(avg(sample.map(i => T.smax[i])))}</td></tr><tr><td>Coldest week on record here</td><td>${sgc(avg(sample.map(i => T.smin[i])))}</td></tr><tr><td>Heat stress</td><td>${dhw == null ? 'n/a' : dhw.toFixed(1) + ' °C-weeks'}</td></tr></table>${alert ? `<div class="cap2">${alert}.</div>` : ''}<details class="how"><summary>How are these measured?</summary><div class="cap2">The three temperature rows come from the survey dataset (NOAA CoRTAD). Each one is a weekly sea temperature minus that spot's weekly normal. Records cover 1982 to 2019. The chart above uses NOAA Coral Reef Watch daily data, so its normal is slightly different.</div></details></div>`;
-  h += `<div class="dh">Details</div><dl class="dl"><dt>Exposure:</dt><dd>${common(T.expT, T.exp, sample) || 'Not recorded'}</dd><dt>Depth:</dt><dd>${depth == null ? 'Not recorded' : depth.toFixed(depth % 1 ? 1 : 0) + ' m'}</dd><dt class="tip">Turbidity:<span class="info" tabindex="0" aria-label="About turbidity" aria-describedby="turpop">i<span class="pop" id="turpop" role="tooltip">How fast light fades as it goes down into the water. Higher means murkier water. It is measured for blue-green light (Kd490, in m⁻¹). It uses a 100 km buffer around the site.</span></span></dt><dd>${tur == null ? 'Not recorded' : `${tur.toFixed(3)} m⁻¹`}</dd><dt>Bleaching comments:</dt><dd>${comments.length ? comments.join('; ') : 'None recorded'}</dd></dl>`;
+  h += `<div class="dh">Details</div><dl class="dl"><dt>Exposure:</dt><dd>${common(T.expT, T.exp, sample) || 'Not recorded'}</dd><dt>Depth:</dt><dd>${fmtDepth(depth) || 'Not recorded'}</dd><dt class="tip">Turbidity:<span class="info" tabindex="0" aria-label="About turbidity" aria-describedby="turpop">i<span class="pop" id="turpop" role="tooltip">How fast light fades as it goes down into the water. Higher means murkier water. It is measured for blue-green light (Kd490, in m⁻¹). It uses a 100 km buffer around the site.</span></span></dt><dd>${tur == null ? 'Not recorded' : `${tur.toFixed(3)} m⁻¹`}</dd><dt>Bleaching comments:</dt><dd>${comments.length ? comments.join('; ') : 'None recorded'}</dd></dl>`;
   h += `<div class="sec"><div class="sub">Survey source: ${sc.label}</div><div class="srcrow"><span class="chip">reported values</span><button class="btn" id="copyc" aria-live="polite">Copy citation</button></div></div>`;
   $('#dbody').innerHTML = h;
 
@@ -162,12 +204,14 @@ function drawDrawer(list) {
     const dd = $('#ddb'), dl = $('#ddl');
     document.onclick = () => { dl.hidden = true; dd.setAttribute('aria-expanded', false); };
     dd.onclick = e => { e.stopPropagation(); const o = dl.hidden; dl.hidden = !o; dd.setAttribute('aria-expanded', o); };
-    dl.querySelectorAll('li').forEach(li => li.onclick = () => { state.selSite = list[+li.dataset.q]; drawDrawer(list); });
+    dl.querySelectorAll('li').forEach(li => li.onclick = () => drawDrawer(list, +li.dataset.q));
   }
-  $('#kprev').onclick = () => { state.selSite = list[(k - 1 + n) % n]; drawDrawer(list); };
-  $('#knext').onclick = () => { state.selSite = list[(k + 1) % n]; drawDrawer(list); };
+  $('#kprev').onclick = () => drawDrawer(list, (k - 1 + n) % n);
+  $('#knext').onclick = () => drawDrawer(list, (k + 1) % n);
   $('#copyc').onclick = e => copyCitation(e.currentTarget, sc);
 
+  state.selYM = state.ym;
+  markSelected();
   loadChart(selSite, v.date[sample[0]]);
   onChangeCb && onChangeCb(selSite);
 }

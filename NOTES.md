@@ -347,6 +347,27 @@ These replace parts of the v5 spec.
 
 - **Timeline:** connector line removed (see M4).
 
+- **Selected dot:** the dot or group whose details are in the panel gets a black
+  and white ring. It goes away when the panel closes or the timeline moves to
+  another month, and returns if you move back.
+
+- **One entry per survey:** the panel's list has one entry per survey
+  (`Sample_ID`) at the clicked dot that month, not one per site. Each entry
+  shows its own class and depth, and the panel's values come from that survey
+  only. Before, a site's surveys were combined, so depth was an average (Wells
+  Bay showed 4 m for surveys at 3 m and 5 m). Entries are sorted most severe
+  first, then by Sample ID. `prep_v5.py` writes the IDs as `sid`.
+- **Survey names:** named sites read `Wells Bay (10323887)`. A site with no
+  `Site_Name` reads as its `Data_Source` and the survey's Sample ID, for example
+  `Reef Check #10323886` (underscores shown as spaces). 8,600 of the 10,959
+  sites have no name.
+- **Repeated Sample IDs:** eight IDs repeat across rows in the cleaned CSV (same
+  site and date). Each stays one survey. 10290453 and 10323635 have two
+  different classes under one ID; the shown class follows the usual rule (most
+  common, ties go to the more severe).
+- **Page address:** it still names the site, not the survey. Opening a shared
+  link shows that site's first survey.
+
 ## v5 open questions for the team
 
 1. H3: keep the softer bubble scale, or accept pure area?
@@ -401,7 +422,9 @@ Changes on 9 Dec 2026 (user flow and coherence):
   vast in life" is now type only. Learn More is five screens.
 - Flow tests: `tests/guide_flows.py` (Playwright, uses installed Chrome via
   `~/.venvs/playwright`). 26 checks, all passing on 9 Dec, including the
-  guide step-through on desktop and with phone taps.
+  guide step-through on desktop and with phone taps. `tests/explore_flows.py`:
+  11 checks for the region page (selected-dot ring, Sample IDs, daily
+  temperature from the precomputed files with no live NOAA call).
 
 Photos (credited on each image, full credits and licence links in Citations):
 - Corals are animals: red soft coral (Dendronephthya hemprichi), Gili Lawa Laut,
@@ -421,3 +444,66 @@ Open:
 1. Not ported from `learn-more-photos`: the smoother world-to-region flight
    (`src/region.js`, `src/global.js`, `src/map.js`). It is outside this brief.
    Port it separately if wanted.
+
+## E1: precomputed daily temperature (9 Dec 2026)
+
+**What:** the "Sea temperature vs normal" chart now reads the 61 days around
+each survey from a file, not from NOAA live. The monthly temperature layer on
+the region map is unchanged and still calls NOAA live.
+
+**Method:** `scripts/fetch_noaa_daily.py` (Python stdlib only).
+- Reads `public/data/samples.json`. Each unique (site, survey date) pair gets the
+  window survey date ±30 days.
+- Snaps each site to the 0.05° grid exactly as `src/noaa.js` does (round half up,
+  not Python's banker's rounding). Pairs in the same cell share requests;
+  windows that overlap or touch are merged.
+- Fetches `CRW_SSTANOMALY` (NOAA Coral Reef Watch v3.1) from PacIOOS ERDDAP
+  `dhw_5km`, the same source the live chart used. At most 4 requests at a time,
+  retries after 5, 15, 45 and 120 s.
+- Every answer is cached in `data-raw/noaa_cache/` (git-ignored), so a stopped
+  run resumes where it left off. NOAA's "no matching results" is cached as empty.
+
+**File format:** `public/data/noaa/r<regionId>.json`, one per region:
+`{v:1, src, made, d:{"<siteId>_<YYYYMMDD>": [61 values] | null}}`. Values are
+the anomaly in hundredths of a °C (integers), day 0 is 30 days before the
+survey, `null` for a missing day. A pair stored as `null` means NOAA has no data
+there; the chart shows the existing failure text and makes no NOAA call.
+
+**Summary numbers:** 17,226 pairs, 10,959 sites, 3,729 grid cells, 9,368
+requests, 622,864 days fetched. Pairs written 17,226 (804 with no data), failed
+0. 112 files, 3.64 MB in total, largest `r5.json` 0.73 MB. `--check 25`: 25 of
+25 random pairs match a live call exactly.
+
+**Rerun:** `python3 scripts/fetch_noaa_daily.py` (about 4 to 5 hours from an
+empty cache; seconds when cached). `--dry-run` prints the plan, `--limit N`
+fetches only N requests, `--check [N]` compares N stored pairs against live.
+Rerun it whenever `samples.json` changes, for example after `prep_v5.py` runs.
+
+**App:** `src/noaa.js` adds `loadRegionDaily` and `storedDaily` (spec code).
+The region file starts downloading when a region opens. `loadChart` uses the
+stored days; it falls back to the live call only when the file or the pair is
+missing. The loading coral now shows only after 150 ms: the drawer used to draw
+it at once, so it starts hidden (same space, no layout jump).
+
+**Checks (Hispaniola, region 41, dev server):**
+- Five sites in five months: charts in 6 to 11 ms, `r41.json` loaded once, no
+  daily NOAA request.
+- Same five with the file renamed (live): 0.6 to 5.7 s, loader shown, one NOAA
+  call each. One chart is byte-identical; four differ by at most 0.1 px in the
+  SVG, from float noise in NOAA's CSV (0.35000000000000003). Not visible.
+- NOAA blocked: stored charts still draw.
+- Null pair (site 1380, 15 Oct 2005): failure text at once, no NOAA request.
+- Cane Bay, Oct 2005: same chart, 7.9 °C-weeks. The list label now reads
+  "Survey 10 of 196", not the spec's "Site 1 of 2", because each survey has its
+  own entry since the review changes.
+- `npm run build`: `dist/data/noaa/` has 112 files.
+
+**Decision:** the spec's estimate was 3,730 cells and 9,367 requests. Matching
+`src/noaa.js` rounding gives 3,729 and 9,368 (user chose this).
+
+### E1 open questions
+
+1. (Closed.) The survey data is fixed, so the script will not need a rerun.
+2. (Closed.) Same reason: the live fallback should never be needed.
+3. 804 pairs have no NOAA data. Keep the current failure
+   text for them, or a clearer "no satellite data here" line?
