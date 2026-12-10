@@ -7,6 +7,7 @@ import { selectRegion } from './region.js';
 import { openSiteById } from './panel.js';
 import { goGlobal } from './global.js';
 import { showGuide, hideGuide, isGuideHash } from './guide.js';
+import { wave, mapSettled } from './transition.js';
 
 const ymToStr = k => { const y = Math.floor(k / 12), m = (k % 12) + 1; return `${y}-${String(m).padStart(2, '0')}`; };
 const strToYm = s => { const [y, m] = s.split('-').map(Number); return y * 12 + (m - 1); };
@@ -23,6 +24,17 @@ function currentHash() {
 export function updateHash() {
   const h = currentHash();
   if (location.hash !== h) history.replaceState(null, '', h);
+}
+
+// Which page a hash shows: the guide, a region, or the homepage.
+const pageOf = h => (isGuideHash(h) ? 'guide' : /^#\/region\//.test(h) ? 'region' : 'home');
+
+// On a hash change that switches page (for example opening the guide, or
+// Back from it), the change runs behind the wave. The first load does not animate.
+function onHashChange(e) {
+  const from = pageOf(new URL(e.oldURL).hash), to = pageOf(location.hash);
+  if (from === to) { applyHash(e); return; }
+  wave(() => { applyHash(e); return to === 'guide' ? null : mapSettled(400); });
 }
 
 function applyHash(e) {
@@ -48,5 +60,5 @@ function applyHash(e) {
 
 export function initRouter() {
   applyHash();
-  addEventListener('hashchange', applyHash);
+  addEventListener('hashchange', onHashChange);
 }

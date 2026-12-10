@@ -14,6 +14,7 @@ import { openGroup, openSiteById, closeDrawer, setOnChange as setPanelOnChange, 
 import { initCitations } from './citations.js';
 import { initLearn } from './learn.js';
 import { initGuide, hideGuide } from './guide.js';
+import { wave, mapSettled } from './transition.js';
 import { applyModeToMap } from './mode.js';
 import { initRouter, updateHash } from './router.js';
 
@@ -31,13 +32,23 @@ document.body.appendChild(loadScreen);
 function bindHomeLinks() {
   const goHome = e => {
     e.preventDefault();
-    hideGuide();
-    if (state.mode === 'region') goGlobal();
-    else worldView(600);
     closeResults();
+    history.replaceState(null, '', '#/');
+    const onGuide = !document.getElementById('guide').hidden;
+    // A different page (the guide or a region): change it behind the wave.
+    if (onGuide || state.mode === 'region') {
+      wave(() => {
+        hideGuide(false);
+        if (state.mode === 'region') goGlobal(0); else worldView(0);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        return mapSettled();
+      });
+      return;
+    }
+    // Already on the homepage: just zoom out and scroll up.
+    worldView(600);
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: still ? 'instant' : 'smooth' });
-    history.replaceState(null, '', '#/');
   };
   document.querySelector('nav .logo').addEventListener('click', goHome);
   document.getElementById('zworld').addEventListener('click', goHome);

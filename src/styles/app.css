@@ -157,10 +157,13 @@ html{scroll-behavior:smooth}
 .learnmore{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:6;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;background:none;border:0;cursor:pointer}
 .rbw{width:0;height:0;display:flex;align-items:center;justify-content:center}
 .maplibregl-marker.cl{z-index:200}
+/* hover: a black outline and a slight lift, the same on both pages */
+.cl{transition:scale .18s var(--ease),box-shadow .18s var(--ease)}
+.maplibregl-marker.cl:hover{z-index:202;scale:1.12;box-shadow:0 0 0 2px #0A0A0A,0 3px 10px rgba(10,10,10,.3)}
 /* selected survey dot: black ring with white on both sides, so it shows on any sea colour */
 .maplibregl-marker.selring{z-index:201;pointer-events:none;border-radius:50%;border:3px solid var(--ink);box-shadow:0 0 0 2px #fff,inset 0 0 0 3px #fff}
-.rb{flex:none;transition:width .4s var(--ease),height .4s var(--ease),background-color .4s var(--ease),opacity .4s var(--ease),transform .4s var(--ease);border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(10,10,10,.35),0 2px 7px rgba(10,10,10,.22);display:grid;place-items:center;font:700 12px/1 'Inter Tight',sans-serif;cursor:pointer}
-.rb:hover{box-shadow:0 0 0 2px var(--ink),0 2px 7px rgba(10,10,10,.3)}
+.rb{flex:none;transition:width .4s var(--ease),height .4s var(--ease),background-color .4s var(--ease),opacity .4s var(--ease),transform .4s var(--ease),scale .18s var(--ease),box-shadow .18s var(--ease);border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(10,10,10,.35),0 2px 7px rgba(10,10,10,.22);display:grid;place-items:center;font:700 12px/1 'Inter Tight',sans-serif;cursor:pointer}
+.rb:hover{box-shadow:0 0 0 2px var(--ink),0 2px 7px rgba(10,10,10,.3);scale:1.1}
 .app.global .mapwrap{min-height:0}
 .drawer{width:392px;transform:none;box-shadow:none;border-left:1px solid var(--hair);padding:18px 22px 28px}
 .app.region .rtop{right:408px}
@@ -236,3 +239,10 @@ body.glass .eyebrow,body.glass .legend h4,body.glass .rampl,body.glass .gnote{co
 
 /* E1: the loading coral keeps its space but stays hidden for the first 150 ms. */
 .loadc.wait{visibility:hidden}
+
+/* page transition (src/transition.js): black wave panel over everything */
+.wave{position:fixed;inset:0;z-index:1000;display:none;pointer-events:none}
+.wave.on{display:block;pointer-events:auto}
+.wave svg{width:100%;height:100%;display:block}
+.wave path{fill:#000}
+@media (prefers-reduced-motion:reduce){.cl,.rb{transition:none}}

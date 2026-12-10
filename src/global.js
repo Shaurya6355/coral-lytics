@@ -8,6 +8,7 @@ import { setMode } from './mode.js';
 import { worldView } from './map.js';
 import { closeDrawer } from './panel.js';
 import { selectRegion } from './region.js';
+import { wave, mapSettled } from './transition.js';
 
 const $ = s => document.querySelector(s);
 let onGoGlobalCb = null;
@@ -52,7 +53,7 @@ export function initSearch() {
     rows[sel].setAttribute('aria-selected', 'true');
     rows[sel].scrollIntoView({ block: 'nearest' });
   };
-  const choose = r => { closeResults(); q.blur(); selectRegion(r.id, null, 900); };
+  const choose = r => { closeResults(); q.blur(); wave(() => { selectRegion(r.id, null, 0); return mapSettled(); }); };
   q.addEventListener('focus', open);
   q.addEventListener('click', open);
   q.addEventListener('blur', closeResults);
@@ -74,7 +75,8 @@ export function initSearch() {
   });
 }
 
-export function goGlobal() {
+// dur: how long the map takes to zoom out. 0 when a page transition hides the move.
+export function goGlobal(dur = 600) {
   state.reg = null; state.showAll = false;
   const chk = $('#chkAll'); if (chk) chk.setAttribute('aria-checked', false);
   ['temp', 'bbox', 'all', 'cur'].forEach(s => state.map.getSource(s).setData({ type: 'FeatureCollection', features: [] }));
@@ -83,7 +85,7 @@ export function goGlobal() {
   closeDrawer();
   setActiveRegionBubble(null);
   setMode('global');
-  requestAnimationFrame(() => { state.map.resize(); worldView(600); renderGlobal(); });
+  requestAnimationFrame(() => { state.map.resize(); worldView(dur); renderGlobal(); });
   onGoGlobalCb && onGoGlobalCb();
 }
 
@@ -153,7 +155,7 @@ function createBubble(r) {
     const y = state.gyear;
     let b = 0, k = null;
     r.monthly.forEach(([yy, mm, nn]) => { if (yy === y && nn > b) { b = nn; k = yy * 12 + mm - 1; } });
-    selectRegion(r.id, k, 900);
+    wave(() => { selectRegion(r.id, k, 0); return mapSettled(); });
   };
   const lon = r.lon360 && r.center[0] > 180 ? r.center[0] - 360 : r.center[0];
   const marker = new maplibregl.Marker({ element: root }).setLngLat([lon, r.center[1]]).addTo(state.map);
@@ -282,7 +284,7 @@ export function scrub() {
 }
 
 export function bindGlobalControls() {
-  $('#back').onclick = goGlobal;
+  $('#back').onclick = () => wave(() => { goGlobal(0); return mapSettled(); });
   $('#play').onclick = togglePlay;
   scrub();
   initSearch();
