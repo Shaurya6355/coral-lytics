@@ -7,8 +7,7 @@ import { fmt, DOTC } from './data.js';
 import { setMode } from './mode.js';
 import { worldView } from './map.js';
 import { closeDrawer } from './panel.js';
-import { selectRegion } from './region.js';
-import { wave, mapSettled } from './transition.js';
+import { selectRegion, FLY_MS } from './region.js';
 
 const $ = s => document.querySelector(s);
 let onGoGlobalCb = null;
@@ -53,7 +52,7 @@ export function initSearch() {
     rows[sel].setAttribute('aria-selected', 'true');
     rows[sel].scrollIntoView({ block: 'nearest' });
   };
-  const choose = r => { closeResults(); q.blur(); wave(() => { selectRegion(r.id, null, 0); return mapSettled(); }); };
+  const choose = r => { closeResults(); q.blur(); selectRegion(r.id, null, FLY_MS); };
   q.addEventListener('focus', open);
   q.addEventListener('click', open);
   q.addEventListener('blur', closeResults);
@@ -75,18 +74,29 @@ export function initSearch() {
   });
 }
 
-// dur: how long the map takes to zoom out. 0 when a page transition hides the move.
-export function goGlobal(dur = 600) {
-  state.reg = null; state.showAll = false;
-  const chk = $('#chkAll'); if (chk) chk.setAttribute('aria-checked', false);
-  ['temp', 'bbox', 'all', 'cur'].forEach(s => state.map.getSource(s).setData({ type: 'FeatureCollection', features: [] }));
-  state.markers.filter(o => o.cl).forEach(o => o.m.remove());
-  state.markers = state.markers.filter(o => !o.cl);
-  closeDrawer();
-  setActiveRegionBubble(null);
-  setMode('global');
-  requestAnimationFrame(() => { state.map.resize(); worldView(dur); renderGlobal(); });
-  onGoGlobalCb && onGoGlobalCb();
+// Zoom transition back out: the region view fades, the map flies out to the
+// world and the bubbles grow back in. dur = 0 jumps (deep links, or when a
+// page transition hides the move).
+let goTimer = null;
+export function goGlobal(dur = FLY_MS) {
+  const app = $('#app');
+  const animate = dur > 0 && state.mode === 'region' && !reducedMotion();
+  clearTimeout(goTimer);
+  const leave = () => {
+    app.classList.remove('leaving', 'entering');
+    state.reg = null; state.showAll = false;
+    const chk = $('#chkAll'); if (chk) chk.setAttribute('aria-checked', false);
+    ['temp', 'bbox', 'all', 'cur'].forEach(s => state.map.getSource(s).setData({ type: 'FeatureCollection', features: [] }));
+    state.markers.filter(o => o.cl).forEach(o => o.m.remove());
+    state.markers = state.markers.filter(o => !o.cl);
+    closeDrawer();
+    setActiveRegionBubble(null);
+    setMode('global');
+    requestAnimationFrame(() => { state.map.resize(); worldView(animate ? dur : 0, animate); renderGlobal(); });
+    onGoGlobalCb && onGoGlobalCb();
+  };
+  if (animate) { app.classList.add('leaving'); goTimer = setTimeout(leave, 220); }
+  else leave();
 }
 
 /* ---------- year play bar */
@@ -155,7 +165,7 @@ function createBubble(r) {
     const y = state.gyear;
     let b = 0, k = null;
     r.monthly.forEach(([yy, mm, nn]) => { if (yy === y && nn > b) { b = nn; k = yy * 12 + mm - 1; } });
-    wave(() => { selectRegion(r.id, k, 0); return mapSettled(); });
+    selectRegion(r.id, k, FLY_MS);
   };
   const lon = r.lon360 && r.center[0] > 180 ? r.center[0] - 360 : r.center[0];
   const marker = new maplibregl.Marker({ element: root }).setLngLat([lon, r.center[1]]).addTo(state.map);
@@ -284,7 +294,7 @@ export function scrub() {
 }
 
 export function bindGlobalControls() {
-  $('#back').onclick = () => wave(() => { goGlobal(0); return mapSettled(); });
+  $('#back').onclick = () => goGlobal();
   $('#play').onclick = togglePlay;
   scrub();
   initSearch();

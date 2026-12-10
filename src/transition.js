@@ -5,7 +5,8 @@
 import { gsap } from 'gsap';
 import { state } from './state.js';
 
-const COVER_S = 0.46, REVEAL_S = 0.52;
+// Slow and gentle, so the change never feels abrupt.
+const COVER_S = 0.85, REVEAL_S = 1.0;
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let el = null, path = null, busy = false;
@@ -39,7 +40,7 @@ function revealShape(p) {
 function play(shape, dur) {
   const o = { p: 0 };
   return new Promise(resolve => gsap.to(o, {
-    p: 1, duration: dur, ease: 'power2.inOut',
+    p: 1, duration: dur, ease: 'sine.inOut',
     onUpdate: () => path.setAttribute('d', shape(o.p)), onComplete: resolve,
   }));
 }
@@ -69,6 +70,7 @@ export async function wave(swap) {
     path.setAttribute('d', 'M0,0 H100 V100 H0 Z');
     await swap();
     await frames(2); // let the new page lay out before it shows
+    await new Promise(r => setTimeout(r, 140)); // a short pause while covered, so it never snaps
     await play(revealShape, REVEAL_S);
   } finally {
     el.classList.remove('on');

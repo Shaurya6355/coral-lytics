@@ -247,3 +247,18 @@ body.glass .eyebrow,body.glass .legend h4,body.glass .rampl,body.glass .gnote{co
 .wave svg{width:100%;height:100%;display:block}
 .wave path{fill:#000}
 @media (prefers-reduced-motion:reduce){.cl,.rb{transition:none}}
+
+/* Zoom transition between the homepage and a region (src/region.js, global.js).
+   .leaving fades the old view out, the map flies, then the new cards rise in
+   and the survey data fades in (setDataOpacity in map.js). */
+.app .glob-only,.app .reg-only,.app .rbw{transition:opacity .22s ease}
+.app.leaving .glob-only,.app.leaving .reg-only,.app.leaving .rbw{opacity:0;pointer-events:none}
+.maplibregl-marker.cl{transition:opacity .5s var(--ease),box-shadow .15s var(--ease)}
+.app.entering .maplibregl-marker.cl{opacity:0}
+@keyframes vin{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@keyframes vside{from{opacity:0;translate:28px 0}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion: no-preference){
+ .app.region .fl .reg-only,.app.region #status,.app.global .fl .glob-only,.app.global .glegend,.app.global .pbar{animation:vin .6s var(--ease) both}
+ .app.region .time{animation:vin .7s var(--ease) .12s both}
+ .app.region .drawer{animation:vside .7s var(--ease) .08s both}
+}

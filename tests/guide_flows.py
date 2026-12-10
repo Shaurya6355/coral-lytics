@@ -10,9 +10,10 @@ def check(name, cond, extra=""):
     results.append(("PASS" if cond else "FAIL", name, extra))
 
 def settle(pg):
-    """Wait for a page change, including its wave transition (src/transition.js)."""
+    """Wait for a page change to finish: the wave (src/transition.js) or the map flight."""
     pg.wait_for_timeout(120)
-    pg.wait_for_function("!document.querySelector('.wave.on')", timeout=6000)
+    pg.wait_for_function("""!document.querySelector('.wave.on') && !document.querySelector('#app.leaving, #app.entering')
+      && !(window.APP && APP.map && APP.map.isMoving())""", timeout=8000)
     pg.wait_for_timeout(300)
 
 def state(pg):
@@ -40,7 +41,13 @@ with sync_playwright() as p:
 
     # A. Nav tab -> guide -> "Back to map"
     pg = fresh(p)
-    pg.click("#guide-link"); settle(pg)
+    t0 = pg.evaluate("performance.now()")
+    pg.click("#guide-link"); pg.wait_for_timeout(150)
+    check("A guide opens behind the wave", pg.evaluate("!!document.querySelector('.wave.on')"))
+    pg.wait_for_function("!document.querySelector('.wave.on')", timeout=8000)
+    took = pg.evaluate("performance.now()") - t0
+    check("A wave is slow and gentle (1.6 to 2.6 s)", 1600 <= took <= 2600, round(took))
+    pg.wait_for_timeout(300)
     s = state(pg)
     check("A nav tab opens guide", s["guide"] and s["hash"] == "#/guide" and not s["mapShown"] and not s["learnShown"], s)
     check("A tab marked current, heading focused", s["current"] == "page" and s["focus"] == "guide-h", s)

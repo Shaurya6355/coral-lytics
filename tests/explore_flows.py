@@ -9,9 +9,10 @@ NOAA_LIVE = "pacioos.hawaii.edu"
 results, errors, requests = [], [], []
 
 def settle(pg):
-    """Wait for a page change, including its wave transition (src/transition.js)."""
+    """Wait for a page change to finish: the wave (src/transition.js) or the map flight."""
     pg.wait_for_timeout(120)
-    pg.wait_for_function("!document.querySelector('.wave.on')", timeout=6000)
+    pg.wait_for_function("""!document.querySelector('.wave.on') && !document.querySelector('#app.leaving, #app.entering')
+      && !(window.APP && APP.map && APP.map.isMoving())""", timeout=8000)
     pg.wait_for_timeout(300)
 
 def check(name, cond, extra=""):
@@ -26,14 +27,29 @@ with sync_playwright() as p:
     pg.wait_for_selector("#load-screen.hide", state="attached", timeout=20000)
     pg.wait_for_timeout(1500)
 
-    # Clicking a homepage bubble opens its region behind the wave transition.
+    # Clicking a homepage bubble zooms into its region (no wave): the homepage
+    # cards fade out, then the map flies in.
+    z0 = pg.evaluate("APP.map.getZoom()")
     pg.evaluate("[...document.querySelectorAll('.rb')].sort((a,b)=>b.offsetWidth-a.offsetWidth)[0].click()")
-    pg.wait_for_timeout(150)
-    check("bubble click starts the wave", pg.evaluate("!!document.querySelector('.wave.on')"))
+    pg.wait_for_timeout(120)
+    check("bubble click fades the homepage cards out", pg.evaluate("document.getElementById('app').classList.contains('leaving')"))
+    pg.wait_for_timeout(500)
+    check("then the map flies in, with no wave", pg.evaluate("APP.map.isMoving()") and not pg.evaluate("!!document.querySelector('.wave.on')"))
     settle(pg)
-    check("wave ends on the region page", "region" in pg.evaluate("document.getElementById('app').className") and not pg.evaluate("!!document.querySelector('.wave.on')"))
-    pg.click("#back"); settle(pg)
-    check("Back to Global View returns home behind the wave", "global" in pg.evaluate("document.getElementById('app').className"))
+    z1 = pg.evaluate("APP.map.getZoom()")
+    check("lands on the region page, zoomed in", "region" in pg.evaluate("document.getElementById('app').className") and z1 > z0 + 1, (z0, z1))
+    check("survey data faded back in", pg.evaluate("APP.map.getPaintProperty('cur', 'circle-opacity')") == 1)
+    # World button zooms back out (no wave).
+    pg.click("#zworld"); pg.wait_for_timeout(500)
+    check("World button flies back out, with no wave", pg.evaluate("APP.map.isMoving()") and not pg.evaluate("!!document.querySelector('.wave.on')"))
+    settle(pg)
+    check("lands on the homepage, zoomed out", "global" in pg.evaluate("document.getElementById('app').className") and pg.evaluate("APP.map.getZoom()") < z1 - 1)
+    # Back to Global View does the same.
+    pg.evaluate("[...document.querySelectorAll('.rb')].sort((a,b)=>b.offsetWidth-a.offsetWidth)[0].click()"); settle(pg)
+    pg.click("#back"); pg.wait_for_timeout(500)
+    check("Back to Global View flies out, with no wave", pg.evaluate("APP.map.isMoving()") and not pg.evaluate("!!document.querySelector('.wave.on')"))
+    settle(pg)
+    check("and lands on the homepage", "global" in pg.evaluate("document.getElementById('app').className"))
 
     # Cane Bay, St Croix (site 8554), October 2005: the project's reference survey.
     rid = pg.evaluate("(() => { const S = APP.D.sites, i = S.id.indexOf(8554); return S.region[i]; })()")
