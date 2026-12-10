@@ -35,8 +35,14 @@ function bindHomeLinks() {
     closeResults();
     history.replaceState(null, '', '#/');
     const onGuide = !document.getElementById('guide').hidden;
-    // A different page (the guide or a region): change it behind the wave.
-    if (onGuide || state.mode === 'region') {
+    // From a region: fly back out to the world (zoom transition).
+    if (!onGuide && state.mode === 'region') {
+      goGlobal();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+    // From the How to read the map page: change it behind the wave.
+    if (onGuide) {
       wave(() => {
         hideGuide(false);
         if (state.mode === 'region') goGlobal(0); else worldView(0);

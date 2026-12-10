@@ -33,7 +33,8 @@ const pageOf = h => (isGuideHash(h) ? 'guide' : /^#\/region\//.test(h) ? 'region
 // Back from it), the change runs behind the wave. The first load does not animate.
 function onHashChange(e) {
   const from = pageOf(new URL(e.oldURL).hash), to = pageOf(location.hash);
-  if (from === to) { applyHash(e); return; }
+  // Only the How to read the map page uses the wave. Region changes fly the map.
+  if (from === to || (from !== 'guide' && to !== 'guide')) { applyHash(e); return; }
   wave(() => { applyHash(e); return to === 'guide' ? null : mapSettled(400); });
 }
 
@@ -44,7 +45,7 @@ function applyHash(e) {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'region' && parts[1]) {
     const target = state.R.find(r => r.slug === parts[1]);
-    if (!target) { goGlobal(); return; }
+    if (!target) { goGlobal(0); return; }
     const ym = parts[2] ? strToYm(parts[2]) : null;
     selectRegion(target.id, ym, 0);
     if (parts[3] === 'site' && parts[4]) {
@@ -55,7 +56,7 @@ function applyHash(e) {
     }
     return;
   }
-  if (state.mode !== 'global') goGlobal();
+  if (state.mode !== 'global') goGlobal(0);
 }
 
 export function initRouter() {

@@ -4,7 +4,7 @@
 import { state } from './state.js';
 import { fmt, monthLabel, peak } from './data.js';
 import { setMode } from './mode.js';
-import { drawTemp, drawAll, regroup, setBBox, fitRegion, setTemp as mapSetTemp, setAll as mapSetAll } from './map.js';
+import { drawTemp, drawAll, regroup, setBBox, fitRegion, setDataOpacity, setTemp as mapSetTemp, setAll as mapSetAll } from './map.js';
 import { drawTimeline } from './timeline.js';
 import { closeDrawer } from './panel.js';
 import { setActiveRegionBubble, stopPlay } from './global.js';
@@ -14,27 +14,49 @@ const $ = s => document.querySelector(s);
 let onChangeCb = null;
 export function setOnChange(fn) { onChangeCb = fn; }
 
+// Zoom transition into a region. The homepage cards fade out, the map flies
+// into the region, the region cards and timeline rise in, and the survey data
+// fades in once the camera arrives. dur = 0 (deep links, reduced motion)
+// jumps straight there.
+export const FLY_MS = 1600;
+const FADE_MS = 220;
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pending = null;
+
 export function selectRegion(id, startYM, dur = 0) {
   const reg = state.regIdx[id];
   if (!reg) return;
+  const animate = dur > 0 && !reducedMotion();
+  const app = $('#app');
+  clearTimeout(pending);
   stopPlay(); // a running play would clear the other regions' bubbles
-  state.reg = reg;
-  loadRegionDaily(reg.id); // precomputed daily temperature downloads while the map shows (E1)
-  setMode('region');
-  setActiveRegionBubble(reg.id);
-  const q = $('#q'); if (q) q.value = '';
-  closeResultsIfAny();
-  closeDrawer();
-  $('#rname').textContent = reg.name;
-  $('#rstat').textContent = `${fmt(reg.sites)} sites, ${fmt(reg.surveys)} surveys, ${reg.first} - ${reg.last}`;
-  setBBox(reg);
-  state.win = reg.first >= 2000 ? [reg.first * 12, reg.last * 12 + 11] : [Math.max(reg.first, 2000) * 12, reg.last * 12 + 11];
-  const ym = startYM != null ? startYM : peak(reg);
-  requestAnimationFrame(() => {
-    state.map.resize();
-    fitRegion(reg, dur);
-    setTimeout(() => { setMonth(ym); }, dur + 60);
-  });
+  loadRegionDaily(reg.id); // precomputed daily temperature downloads during the flight (E1)
+  const enter = () => {
+    app.classList.remove('leaving');
+    state.reg = reg;
+    setMode('region');
+    setActiveRegionBubble(reg.id);
+    const q = $('#q'); if (q) q.value = '';
+    closeResultsIfAny();
+    closeDrawer();
+    $('#rname').textContent = reg.name;
+    $('#rstat').textContent = `${fmt(reg.sites)} sites, ${fmt(reg.surveys)} surveys, ${reg.first} - ${reg.last}`;
+    setBBox(reg);
+    state.win = reg.first >= 2000 ? [reg.first * 12, reg.last * 12 + 11] : [Math.max(reg.first, 2000) * 12, reg.last * 12 + 11];
+    const ym = startYM != null ? startYM : peak(reg);
+    if (animate) { app.classList.add('entering'); setDataOpacity(false); }
+    else { app.classList.remove('entering'); setDataOpacity(true); }
+    requestAnimationFrame(() => {
+      state.map.resize();
+      fitRegion(reg, animate ? FLY_MS : 0, animate);
+      pending = setTimeout(() => {
+        setMonth(ym);
+        if (animate) requestAnimationFrame(() => { app.classList.remove('entering'); setDataOpacity(true); });
+      }, (animate ? FLY_MS : 0) + 60);
+    });
+  };
+  if (animate && state.mode === 'global') { app.classList.add('leaving'); pending = setTimeout(enter, FADE_MS); }
+  else enter();
 }
 
 function closeResultsIfAny() { const r = $('#results'); if (r) { r.classList.remove('open'); $('.search').setAttribute('aria-expanded', 'false'); } }

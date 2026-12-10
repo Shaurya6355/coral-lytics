@@ -61,13 +61,32 @@ function oceanVis() {
   state.markers.forEach(o => { if (o.z0 != null) o.el.style.display = z >= o.z0 && z <= o.z1 ? '' : 'none'; });
 }
 
-export function worldView(dur) {
-  state.map.fitBounds([[-172, -40], [186, 52]], { padding: { top: 70, bottom: 170, left: 20, right: 20 }, duration: dur || 0 });
+const WORLD = [[-172, -40], [186, 52]], WORLD_PAD = { top: 70, bottom: 170, left: 20, right: 20 };
+// fly = true uses MapLibre's flyTo arc (zooms out a little, then in) instead of
+// a straight ease, so moving between the world and a region reads as one motion.
+function frame(bounds, padding, dur, fly) {
+  const m = state.map;
+  if (fly && dur) {
+    const cam = m.cameraForBounds(bounds, { padding });
+    if (cam) { m.flyTo({ ...cam, duration: dur, curve: 1.3, essential: true }); return; }
+  }
+  m.fitBounds(bounds, { padding, duration: dur || 0 });
+}
+export function worldView(dur, fly) { frame(WORLD, WORLD_PAD, dur, fly); }
+
+export function fitRegion(reg, dur, fly) {
+  const [w, s, e, n] = lonBoxLocal(reg);
+  frame([[w, s], [e, n]], FIT_PAD, dur, fly);
 }
 
-export function fitRegion(reg, dur) {
-  const [w, s, e, n] = lonBoxLocal(reg);
-  state.map.fitBounds([[w, s], [e, n]], { padding: FIT_PAD, duration: dur || 0 });
+// Survey dots, groups and temperature cells fade in once the camera arrives.
+const DATA_OPACITY = [['temp', 'fill-opacity', .9], ['all', 'circle-opacity', .8], ['cur', 'circle-opacity', 1], ['cur', 'circle-stroke-opacity', 1], ['bbox', 'line-opacity', .55]];
+export function setDataOpacity(on) {
+  const t = { duration: on ? 650 : 0, delay: 0 };
+  DATA_OPACITY.forEach(([layer, prop, v]) => {
+    state.map.setPaintProperty(layer, `${prop}-transition`, t);
+    state.map.setPaintProperty(layer, prop, on ? v : 0);
+  });
 }
 function lonBoxLocal(r) {
   let [w, s, e, n] = r.bbox;
