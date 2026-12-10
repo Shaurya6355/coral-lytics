@@ -15,11 +15,12 @@ const LEARN_SOURCES = [
   ['Corals Tutorial: Importance of Coral Reefs', NOS, 'https://oceanservice.noaa.gov/education/tutorial_corals/coral07_importance.html'],
 ];
 
-// Photos in Learn More. Ocean Image Bank credit format: PHOTOGRAPHER / OCEAN IMAGE BANK.
+// Photos in Learn More, with their licences.
 const PHOTOS = [
-  ['Shallow coral reef, Ras Mohammed Marine Park, Egypt', 'Alex Mustard / Ocean Image Bank'],
-  ['Healthy corals (the bleached version is our edit of the same photo)', 'F. Ungaro / Unsplash'],
-];
+  ['Soft coral (Dendronephthya hemprichi), Gili Lawa Laut, Indonesia', 'Alexander Vasenin. CC BY-SA 3.0, via Wikimedia Commons.', 'https://commons.wikimedia.org/wiki/File:Dendronephthya_hemprichi_at_Gilli_Lawa_Laut.JPG'],
+  ['Coral reef at Palmyra Atoll National Wildlife Refuge', 'U.S. Fish and Wildlife Service, Pacific Region. CC BY 2.0, via Wikimedia Commons.', 'https://commons.wikimedia.org/wiki/File:Coral_reef_at_palmyra.jpg'],
+  ['Healthy corals (the bleached version is our edit of the same photo)', 'F. Ungaro / Unsplash.'],
+]
 
 function buildBody() {
   const src = state.SRC;
@@ -39,7 +40,7 @@ function buildBody() {
     'https://doi.org/10.5670/oceanog.2016.66');
   h += item('Natural Earth (land outlines)', 'Free vector and raster map data. Public domain.', 'https://www.naturalearthdata.com');
   h += '<h3>Learn More photos</h3>';
-  PHOTOS.forEach(([title, who]) => { h += item(title, who); });
+  PHOTOS.forEach(([title, who, url]) => { h += item(title, who, url); });
   h += '<h3>Learn More sources</h3>';
   LEARN_SOURCES.forEach(([label, publisher, url]) => { h += item(label, publisher, url); });
   return h;

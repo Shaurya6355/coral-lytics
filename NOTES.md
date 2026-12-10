@@ -402,12 +402,19 @@ Changes on 9 Dec 2026 (user flow and coherence):
 - Flow tests: `tests/guide_flows.py` (Playwright, uses installed Chrome via
   `~/.venvs/playwright`). 16 checks, all passing on 9 Dec.
 
-Photos (credited on each image and in Citations):
-- Corals are animals: healthy reef, Ras Mohammed, Egypt, Alex Mustard / Ocean
-  Image Bank.
+Photos (credited on each image, full credits and licence links in Citations):
+- Corals are animals: red soft coral (Dendronephthya hemprichi), Gili Lawa Laut,
+  Indonesia. Alexander Vasenin, CC BY-SA 3.0, Wikimedia Commons.
 - When corals turn white: drag-to-compare slider. Healthy corals by F. Ungaro /
   Unsplash (Unsplash licence allows edits). The bleached side is our edit of the
   same photo, made with `scripts/bleach_photo.py`, and the caption says so.
+- Tiny in area, vast in life: coral reef at Palmyra Atoll. U.S. Fish and
+  Wildlife Service, Pacific Region, CC BY 2.0, Wikimedia Commons.
+- Ocean Image Bank photos were removed (9 Dec). Their terms of service
+  (oceanimagebank.theoceanagency.org/terms-of-service, section 3 and 16) allow
+  personal, non-commercial use but exclude "public display" and re-posting on
+  other websites. To use them on the public site, ask info@theoceanagency.org
+  for written permission first.
 
 Open:
 1. Not ported from `learn-more-photos`: the smoother world-to-region flight

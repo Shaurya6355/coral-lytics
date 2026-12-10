@@ -18,19 +18,20 @@ const BASE = `${import.meta.env.BASE_URL}img/`;
 // A responsive <img>. `name` is a path under public/img/ without the size suffix.
 const img = (name, small, large, alt, eager = false) =>
   `<img src="${BASE}${name}-${small}.jpg" srcset="${BASE}${name}-${small}.jpg ${small}w, ${BASE}${name}-${large}.jpg ${large}w" sizes="(max-width: 899px) 100vw, 60vw" alt="${alt}" ${eager ? '' : 'loading="lazy" '}decoding="async">`;
-// Ocean Image Bank photo, credited on the image. Non-commercial use with credit.
+// Openly licensed photo from Wikimedia Commons, credited on the image.
+// Full credits and licence links are in Citations (src/citations.js).
 const photo = (name, alt, credit, cls = '') =>
-  `<figure class="ph ${cls}"><div class="ph-in">${img(`oib/${name}`, 1200, 2400, alt)}</div><figcaption class="credit">${credit} / Ocean Image Bank</figcaption></figure>`;
+  `<figure class="ph ${cls}"><div class="ph-in">${img(`commons/${name}`, 1200, 2400, alt)}</div><figcaption class="credit">${credit}</figcaption></figure>`;
 
 export const LEARN_HTML = `
 <section class="learn" id="learn" aria-label="Learn more about coral bleaching">
 
  <article class="sc sc-b sc-corals">
-  <h2 class="hl hook"><span class="ln">Corals</span><span class="ln">are</span><span class="ln">animals</span></h2>
   <div class="corals-body">
+   <h2 class="hl">Corals are animals</h2>
    <p class="tx">A reef looks like rock, but it is built by animals. Most reef-building corals have tiny algae living inside them. The algae make food for the coral. They also give many corals their colour.</p>
   </div>
-  ${photo('reef', 'A healthy shallow coral reef with schools of orange fish in the Ras Mohammed Marine Park, Egypt.', 'Alex Mustard', 'wipe corals-ph')}
+  ${photo('softcoral', 'A red and white soft coral, its branches covered in small polyps, against dark water.', 'Alexander Vasenin, CC BY-SA 3.0', 'wipe corals-ph')}
  </article>
 
  <article class="sc sc-w sc-white">
@@ -51,6 +52,7 @@ export const LEARN_HTML = `
  </article>
 
  <article class="sc sc-b sc-life">
+  ${photo('palmyra', 'A colourful coral reef at Palmyra Atoll, with pink and gold corals and small fish.', 'U.S. Fish and Wildlife Service, CC BY 2.0', 'wipe life-ph')}
   <h2 class="hl">Tiny in area, vast in life</h2>
   <p class="tx">Reefs cover only a tiny part of the ocean. Yet they are home to at least a quarter of all ocean life. They protect coasts from waves, storms and floods. Visitors to reefs bring billions of dollars to local economies.</p>
  </article>
