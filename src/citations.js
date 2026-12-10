@@ -6,15 +6,21 @@ function item(label, citation, doi) {
   return `<div class="citem"><b>${esc(label)}</b>${citation ? esc(citation) : ''}${doi ? ` <a href="${esc(doi)}" target="_blank" rel="noopener">${esc(doi)}</a>` : ''}</div>`;
 }
 
-const NOS = 'NOAA National Ocean Service.', CRW = 'NOAA Coral Reef Watch.';
+const NOS = 'NOAA National Ocean Service.';
 const LEARN_SOURCES = [
   ['Are corals animals or plants?', NOS, 'https://oceanservice.noaa.gov/facts/coral.html'],
   ['Corals Tutorial: What is Zooxanthellae?', NOS, 'https://oceanservice.noaa.gov/education/tutorial_corals/coral02_zooxanthellae.html'],
   ['What is coral bleaching?', NOS, 'https://oceanservice.noaa.gov/facts/coral_bleach.html'],
-  ['SST Anomaly Product (Version 3.1)', CRW, 'https://coralreefwatch.noaa.gov/product/5km/index_5km_ssta.php'],
-  ['Degree Heating Week Product (Version 3.1)', CRW, 'https://coralreefwatch.noaa.gov/product/5km/index_5km_dhw.php'],
-  ['5km Methodology', CRW, 'https://coralreefwatch.noaa.gov/product/5km/methodology.php'],
+  ['Overview of distribution patterns of zooxanthellate Scleractinia (eco-regions)', 'Veron, J., Stafford-Smith, M., DeVantier, L., & Turak, E. (2015). Frontiers in Marine Science 1, 81.', 'https://doi.org/10.3389/fmars.2014.00081'],
+  ['Corals Tutorial: Importance of Coral Reefs', NOS, 'https://oceanservice.noaa.gov/education/tutorial_corals/coral07_importance.html'],
 ];
+
+// Photos in Learn More, with their licences.
+const PHOTOS = [
+  ['Soft coral (Dendronephthya hemprichi), Gili Lawa Laut, Indonesia', 'Alexander Vasenin. CC BY-SA 3.0, via Wikimedia Commons.', 'https://commons.wikimedia.org/wiki/File:Dendronephthya_hemprichi_at_Gilli_Lawa_Laut.JPG'],
+  ['Coral reef at Palmyra Atoll National Wildlife Refuge', 'U.S. Fish and Wildlife Service, Pacific Region. CC BY 2.0, via Wikimedia Commons.', 'https://commons.wikimedia.org/wiki/File:Coral_reef_at_palmyra.jpg'],
+  ['Healthy corals (the bleached version is our edit of the same photo)', 'F. Ungaro / Unsplash.'],
+]
 
 function buildBody() {
   const src = state.SRC;
@@ -33,6 +39,8 @@ function buildBody() {
     'Thyng, K. M., Greene, C. A., Hetland, R. D., Zimmerle, H. M., & DiMarco, S. F. (2016). True colors of oceanography: Guidelines for effective and accurate colormap selection. Oceanography, 29(3), 9-13.',
     'https://doi.org/10.5670/oceanog.2016.66');
   h += item('Natural Earth (land outlines)', 'Free vector and raster map data. Public domain.', 'https://www.naturalearthdata.com');
+  h += '<h3>Learn More photos</h3>';
+  PHOTOS.forEach(([title, who, url]) => { h += item(title, who, url); });
   h += '<h3>Learn More sources</h3>';
   LEARN_SOURCES.forEach(([label, publisher, url]) => { h += item(label, publisher, url); });
   return h;

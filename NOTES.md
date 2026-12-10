@@ -360,3 +360,64 @@ These replace parts of the v5 spec.
 8. H7: both additions (headline line, sea colour) are removed. Bring either back later?
 9. F3: check the chapter wording and sources, and supply licensed photos.
 10. Should the percentage comment strings be removed from `details.json`?
+
+## Learn More story (branch `learn-more-story`, Dec 2026)
+
+Built from the approved text in `../LEARN_MORE_DRAFT.md` and the brief in
+`../LEARN_MORE_BRIEF.md`. Code: `src/learn.js` (markup, graphics, GSAP
+ScrollTrigger), `src/styles/learn.css`. Nine full-screen scenes, white and black
+in turn. Scenes 3 and 7 are the only ones that use the map's colours.
+
+Sources, resolved 8 Dec 2026 from the database paper's full text (Europe PMC, PMC8776938):
+- Scene 6, "Reef Check volunteers": the acknowledgements thank "the thousands of
+  volunteer scientists and citizen scientists who have collected Reef Check data".
+- Scene 7, eco-region: sites are assigned to Veron et al. (2015)'s 150 ecoregions.
+  Veron: "each ecoregion has a known internal consistency and significant external
+  differences from other ecoregions", based on coral species. The approved line
+  ("a stretch of ocean with similar reefs") is kept. A tighter option, if wanted:
+  "a part of the ocean whose reefs share a similar mix of coral species".
+
+Changes on 8 Dec 2026 (user request, to shorten the homepage):
+- Cut: "The trigger is heat", "Two decades of bleaching, on one map" and
+  "What the map can't tell you". Six scenes remain: How to read the map,
+  Corals are animals, When corals turn white, Tiny in area vast in life,
+  Thousands of dives one database, Pick a region.
+- "How to read the map" moved first, directly under the map.
+- Homepage map land is now neutral grey (#ECECEC, coast #D0D0D0) to match
+  Learn More. The region page keeps its warm land (#E9E2CF). MapLibre fades
+  between them when you switch (`src/mode.js`).
+
+Changes on 9 Dec 2026 (user flow and coherence):
+- "How to read the map" is its own page at `#/guide` (`src/guide.js`,
+  `src/styles/guide.css`), opened from a new nav tab, a link in the homepage
+  legend and a link on the last Learn More screen. A sticky "Back to map" link
+  (and one at the bottom) returns to the exact view you came from, homepage or
+  region, at the same scroll position. Browser Back/Forward work. Direct visits
+  to `#/guide` go back to `#/`. The logo also closes it.
+- New section on that page, "Inside an eco-region", explains the region page.
+  Its wording is taken from the site's own legend, info text and empty state,
+  but it was not in the approved draft. Check it.
+- The orange polyps photo is gone from the homepage entirely. "Tiny in area,
+  vast in life" is now type only. Learn More is five screens.
+- Flow tests: `tests/guide_flows.py` (Playwright, uses installed Chrome via
+  `~/.venvs/playwright`). 26 checks, all passing on 9 Dec, including the
+  guide step-through on desktop and with phone taps.
+
+Photos (credited on each image, full credits and licence links in Citations):
+- Corals are animals: red soft coral (Dendronephthya hemprichi), Gili Lawa Laut,
+  Indonesia. Alexander Vasenin, CC BY-SA 3.0, Wikimedia Commons.
+- When corals turn white: drag-to-compare slider. Healthy corals by F. Ungaro /
+  Unsplash (Unsplash licence allows edits). The bleached side is our edit of the
+  same photo, made with `scripts/bleach_photo.py`, and the caption says so.
+- Tiny in area, vast in life: coral reef at Palmyra Atoll. U.S. Fish and
+  Wildlife Service, Pacific Region, CC BY 2.0, Wikimedia Commons.
+- Ocean Image Bank photos were removed (9 Dec). Their terms of service
+  (oceanimagebank.theoceanagency.org/terms-of-service, section 3 and 16) allow
+  personal, non-commercial use but exclude "public display" and re-posting on
+  other websites. To use them on the public site, ask info@theoceanagency.org
+  for written permission first.
+
+Open:
+1. Not ported from `learn-more-photos`: the smoother world-to-region flight
+   (`src/region.js`, `src/global.js`, `src/map.js`). It is outside this brief.
+   Port it separately if wanted.

@@ -6,10 +6,13 @@ import { state } from './state.js';
 import { selectRegion } from './region.js';
 import { openSiteById } from './panel.js';
 import { goGlobal } from './global.js';
+import { showGuide, hideGuide, isGuideHash } from './guide.js';
 
 const ymToStr = k => { const y = Math.floor(k / 12), m = (k % 12) + 1; return `${y}-${String(m).padStart(2, '0')}`; };
 const strToYm = s => { const [y, m] = s.split('-').map(Number); return y * 12 + (m - 1); };
 
+// The guide (#/guide) sits on top of whatever view was open. Leaving it goes
+// back to that view without reloading it.
 function currentHash() {
   if (!state.reg) return '#/';
   let h = `#/region/${state.reg.slug}/${ymToStr(state.ym)}`;
@@ -22,7 +25,10 @@ export function updateHash() {
   if (location.hash !== h) history.replaceState(null, '', h);
 }
 
-function applyHash() {
+function applyHash(e) {
+  if (isGuideHash()) { showGuide(e && e.oldURL ? new URL(e.oldURL).hash || '#/' : null); return; }
+  const wasGuide = hideGuide();
+  if (wasGuide && location.hash === currentHash()) return; // same view as before: nothing to redo
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'region' && parts[1]) {
     const target = state.R.find(r => r.slug === parts[1]);
