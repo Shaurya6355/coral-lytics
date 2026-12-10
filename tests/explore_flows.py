@@ -60,8 +60,14 @@ with sync_playwright() as p:
     check("closing the panel removes the ring", not pg.evaluate("!!document.querySelector('.maplibregl-marker.selring')"))
 
     # Hover: a grouped circle lifts slightly with a black outline.
-    pg.hover(".maplibregl-marker.cl >> nth=0"); pg.wait_for_timeout(300)
-    check("hovering a grouped circle highlights it", pg.evaluate("getComputedStyle(document.querySelector('.maplibregl-marker.cl:hover')).scale") == "1.12")
+    box = lambda: pg.evaluate("(() => { const r = document.querySelectorAll('.maplibregl-marker.cl')[0].getBoundingClientRect(); return [r.x, r.y, r.width]; })()")
+    b0 = box()
+    pg.mouse.move(b0[0] + b0[2] / 2, b0[1] + b0[2] / 2); pg.wait_for_timeout(300)
+    check("hovering a grouped circle outlines it", "rgb(10, 10, 10)" in pg.evaluate("getComputedStyle(document.querySelectorAll('.maplibregl-marker.cl')[0]).boxShadow"))
+    check("the grouped circle stays put under the pointer (no jump)", box() == b0 and pg.evaluate("!!document.querySelector('.maplibregl-marker.cl:hover')"), (b0, box()))
+    # Homepage-style bubbles are not on this page, but grouped circles must not flicker: hold for a while.
+    pg.wait_for_timeout(600)
+    check("hover holds steady", pg.evaluate("!!document.querySelector('.maplibregl-marker.cl:hover')"))
     pg.screenshot(path=f"{OUT}/explore-hover-group.png")
     pg.mouse.move(5, 300)
 
