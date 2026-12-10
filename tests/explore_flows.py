@@ -8,6 +8,12 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "."
 NOAA_LIVE = "pacioos.hawaii.edu"
 results, errors, requests = [], [], []
 
+def settle(pg):
+    """Wait for a page change, including its wave transition (src/transition.js)."""
+    pg.wait_for_timeout(120)
+    pg.wait_for_function("!document.querySelector('.wave.on')", timeout=6000)
+    pg.wait_for_timeout(300)
+
 def check(name, cond, extra=""):
     results.append(("PASS" if cond else "FAIL", name, extra))
 
@@ -19,6 +25,15 @@ with sync_playwright() as p:
     pg.goto(URL + "#/")
     pg.wait_for_selector("#load-screen.hide", state="attached", timeout=20000)
     pg.wait_for_timeout(1500)
+
+    # Clicking a homepage bubble opens its region behind the wave transition.
+    pg.evaluate("[...document.querySelectorAll('.rb')].sort((a,b)=>b.offsetWidth-a.offsetWidth)[0].click()")
+    pg.wait_for_timeout(150)
+    check("bubble click starts the wave", pg.evaluate("!!document.querySelector('.wave.on')"))
+    settle(pg)
+    check("wave ends on the region page", "region" in pg.evaluate("document.getElementById('app').className") and not pg.evaluate("!!document.querySelector('.wave.on')"))
+    pg.click("#back"); settle(pg)
+    check("Back to Global View returns home behind the wave", "global" in pg.evaluate("document.getElementById('app').className"))
 
     # Cane Bay, St Croix (site 8554), October 2005: the project's reference survey.
     rid = pg.evaluate("(() => { const S = APP.D.sites, i = S.id.indexOf(8554); return S.region[i]; })()")
@@ -44,8 +59,30 @@ with sync_playwright() as p:
     pg.keyboard.press("Escape"); pg.wait_for_timeout(600)
     check("closing the panel removes the ring", not pg.evaluate("!!document.querySelector('.maplibregl-marker.selring')"))
 
+    # Hover: a grouped circle lifts slightly with a black outline.
+    pg.hover(".maplibregl-marker.cl >> nth=0"); pg.wait_for_timeout(300)
+    check("hovering a grouped circle highlights it", pg.evaluate("getComputedStyle(document.querySelector('.maplibregl-marker.cl:hover')).scale") == "1.12")
+    pg.screenshot(path=f"{OUT}/explore-hover-group.png")
+    pg.mouse.move(5, 300)
+
+    # Hover: a single survey dot grows and gets a black outline (map feature state).
+    # Zoom in on St Croix first, as a person would, so sites show singly.
+    pg.evaluate("(() => { const S = APP.D.sites, i = S.id.indexOf(8554); APP.map.jumpTo({ center: [S.lon[i], S.lat[i]], zoom: 10 }); })()")
+    pg.wait_for_timeout(1500)
+    pt = pg.evaluate("""(() => { const m = APP.map, f = m.queryRenderedFeatures({ layers: ['cur'] })[0];
+      if (!f) return null; const p = m.project(f.geometry.coordinates), r = m.getContainer().getBoundingClientRect();
+      return { x: r.left + p.x, y: r.top + p.y, gi: f.properties.gi }; })()""")
+    if pt:
+        pg.mouse.move(pt["x"], pt["y"]); pg.wait_for_timeout(250)
+        check("hovering a survey dot highlights it", pg.evaluate(f"!!APP.map.getFeatureState({{ source: 'cur', id: {pt['gi']} }}).hover"))
+        pg.screenshot(path=f"{OUT}/explore-hover-dot.png", clip={"x": pt["x"] - 90, "y": pt["y"] - 60, "width": 180, "height": 120})
+        pg.mouse.move(5, 300); pg.wait_for_timeout(250)
+        check("moving away removes the highlight", not pg.evaluate(f"!!APP.map.getFeatureState({{ source: 'cur', id: {pt['gi']} }}).hover"))
+    else:
+        check("a single survey dot is on screen to hover", False)
+
     # Homepage and guide still work after visiting a region.
-    pg.click("nav .logo"); pg.wait_for_timeout(1500)
+    pg.click("nav .logo"); settle(pg)
     check("logo returns to the homepage", "global" in pg.evaluate("document.getElementById('app').className"))
     check("homepage bubbles drawn", pg.evaluate("document.querySelectorAll('.rb').length") > 10)
     b.close()

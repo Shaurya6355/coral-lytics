@@ -26,13 +26,19 @@ export function initMap(container) {
       map.addSource('land', { type: 'geojson', data: state.LAND });
       map.addSource('bbox', { type: 'geojson', data: EMPTY });
       map.addSource('all', { type: 'geojson', data: EMPTY });
-      map.addSource('cur', { type: 'geojson', data: EMPTY });
+      map.addSource('cur', { type: 'geojson', data: EMPTY, promoteId: 'gi' });
       map.addLayer({ id: 'temp', type: 'fill', source: 'temp', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': .9, 'fill-antialias': false } });
       map.addLayer({ id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#E9E2CF' } });
       map.addLayer({ id: 'coast', type: 'line', source: 'land', paint: { 'line-color': '#C9BFA6', 'line-width': .8 } });
       map.addLayer({ id: 'bbox', type: 'line', source: 'bbox', paint: { 'line-color': '#0A0A0A', 'line-width': 1, 'line-dasharray': [3, 3], 'line-opacity': .55 } });
       map.addLayer({ id: 'all', type: 'circle', source: 'all', paint: { 'circle-color': ['get', 'c'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 2.6, 8, 4.2, 12, 6.5], 'circle-opacity': .8, 'circle-stroke-color': '#fff', 'circle-stroke-width': .6 } });
-      map.addLayer({ id: 'cur', type: 'circle', source: 'cur', paint: { 'circle-color': ['get', 'c'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 4.5, 8, 7.5, 12, 10], 'circle-stroke-color': ['case', ['==', ['get', 'k'], 0], '#9AA3AC', '#FFFFFF'], 'circle-stroke-width': 1.6 } });
+      // A hovered dot grows a little and gets a black outline (feature state 'hover').
+      const HOV = ['boolean', ['feature-state', 'hover'], false];
+      // The halo is a black disc just outside the dot's white border, so the
+      // highlight shows on every class, Severe (black) included. Same look as
+      // the homepage bubbles and the selected-dot ring.
+      map.addLayer({ id: 'cur-halo', type: 'circle', source: 'cur', paint: { 'circle-color': '#0A0A0A', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 9, 8, 12.5, 12, 15.5], 'circle-opacity': ['case', HOV, 1, 0], 'circle-opacity-transition': { duration: 150 } } });
+      map.addLayer({ id: 'cur', type: 'circle', source: 'cur', paint: { 'circle-color': ['get', 'c'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, ['case', HOV, 5.5, 4.5], 8, ['case', HOV, 9, 7.5], 12, ['case', HOV, 12, 10]], 'circle-stroke-color': ['case', HOV, '#FFFFFF', ['==', ['get', 'k'], 0], '#9AA3AC', '#FFFFFF'], 'circle-stroke-width': ['case', HOV, 2.5, 1.6] } });
       OCEANS.forEach(([name, lon, lat, z0, z1]) => {
         const el = document.createElement('div'); el.className = 'olab'; el.textContent = name;
         const m = new maplibregl.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
@@ -42,6 +48,7 @@ export function initMap(container) {
       map.on('moveend', () => regroup());
       map.on('click', onClick);
       map.on('mousemove', onMove);
+      map.getCanvas().addEventListener('mouseleave', () => setHover(null));
       state.ready = true;
       oceanVis();
       resolve(map);
@@ -196,6 +203,8 @@ export function regroup() {
     x: c.x, y: c.y,
   }));
   const singles = state.groups.filter(g => g.sites.length === 1), multi = state.groups.filter(g => g.sites.length > 1);
+  // Dot ids change when sites regroup, so drop any hover left on the old ones.
+  hovered = null; state.map.removeFeatureState({ source: 'cur' });
   state.map.getSource('cur').setData({
     type: 'FeatureCollection',
     features: singles.map((g, i) => ({ type: 'Feature', id: i, properties: { c: DOTC[g.cls], k: g.cls, gi: state.groups.indexOf(g) }, geometry: { type: 'Point', coordinates: [g.lon, g.lat] } })),
@@ -230,10 +239,18 @@ export function markSelected() {
   ring = new maplibregl.Marker({ element: el }).setLngLat([g.lon, g.lat]).addTo(state.map);
 }
 
+let hovered = null; // gi of the survey dot under the pointer
+function setHover(gi) {
+  if (gi === hovered) return;
+  if (hovered != null) state.map.setFeatureState({ source: 'cur', id: hovered }, { hover: false });
+  hovered = gi;
+  if (gi != null) state.map.setFeatureState({ source: 'cur', id: gi }, { hover: true });
+}
 function onMove(e) {
   if (!state.ready) return;
   const f = state.map.queryRenderedFeatures(e.point, { layers: ['cur'] })[0];
   state.map.getCanvas().style.cursor = f ? 'pointer' : '';
+  setHover(f ? f.properties.gi : null);
 }
 function onClick(e) {
   if (!state.ready || !state.reg) return;

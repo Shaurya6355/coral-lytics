@@ -9,6 +9,12 @@ results, errors = [], []
 def check(name, cond, extra=""):
     results.append(("PASS" if cond else "FAIL", name, extra))
 
+def settle(pg):
+    """Wait for a page change, including its wave transition (src/transition.js)."""
+    pg.wait_for_timeout(120)
+    pg.wait_for_function("!document.querySelector('.wave.on')", timeout=6000)
+    pg.wait_for_timeout(300)
+
 def state(pg):
     return pg.evaluate("""() => ({
       hash: location.hash,
@@ -34,12 +40,12 @@ with sync_playwright() as p:
 
     # A. Nav tab -> guide -> "Back to map"
     pg = fresh(p)
-    pg.click("#guide-link"); pg.wait_for_timeout(400)
+    pg.click("#guide-link"); settle(pg)
     s = state(pg)
     check("A nav tab opens guide", s["guide"] and s["hash"] == "#/guide" and not s["mapShown"] and not s["learnShown"], s)
     check("A tab marked current, heading focused", s["current"] == "page" and s["focus"] == "guide-h", s)
     pg.screenshot(path=f"{OUT}/flow-guide-top.png")
-    pg.click(".gd-top .gd-back"); pg.wait_for_timeout(600)
+    pg.click(".gd-top .gd-back"); settle(pg)
     s = state(pg)
     check("A Back to map returns to homepage", not s["guide"] and s["mapShown"] and s["hash"] in ("#/", "") and s["current"] is None, s)
     pg.close()
@@ -49,21 +55,21 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('.sc-go').scrollIntoView()"); pg.wait_for_timeout(1500)
     y0 = pg.evaluate("Math.round(scrollY)")
     bb = pg.locator(".go-2").bounding_box()  # click in place, as a person would (pg.click scrolls first)
-    pg.mouse.click(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2); pg.wait_for_timeout(400)
+    pg.mouse.click(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2); settle(pg)
     s = state(pg)
     check("B Learn More link opens guide at top", s["guide"] and s["y"] == 0, s)
-    pg.go_back(); pg.wait_for_timeout(800)
+    pg.go_back(); settle(pg)
     s = state(pg)
     check("B browser Back returns to same scroll spot", not s["guide"] and abs(s["y"] - y0) < 5, f"y0={y0} {s}")
-    pg.go_forward(); pg.wait_for_timeout(500)
+    pg.go_forward(); settle(pg)
     check("B browser Forward reopens guide", state(pg)["guide"])
     pg.close()
 
     # C. Homepage legend link
     pg = fresh(p)
-    pg.click(".gnote-link"); pg.wait_for_timeout(400)
+    pg.click(".gnote-link"); settle(pg)
     check("C legend link opens guide", state(pg)["guide"])
-    pg.click(".gd-end .gd-go"); pg.wait_for_timeout(600)
+    pg.click(".gd-end .gd-go"); settle(pg)
     check("C bottom Back to map returns", not state(pg)["guide"] and state(pg)["mapShown"])
     pg.close()
 
@@ -71,9 +77,9 @@ with sync_playwright() as p:
     pg = fresh(p)
     pg.evaluate("window.APP.selectRegion(42, 2005*12+9, 0)"); pg.wait_for_timeout(2500)
     h0 = state(pg)["hash"]
-    pg.click("#guide-link"); pg.wait_for_timeout(400)
+    pg.click("#guide-link"); settle(pg)
     back_href = pg.get_attribute(".gd-top .gd-back", "href")
-    pg.click(".gd-top .gd-back"); pg.wait_for_timeout(1200)
+    pg.click(".gd-top .gd-back"); settle(pg)
     s = state(pg)
     check("D region -> guide -> back keeps region", s["hash"] == h0 and "region" in s["mode"] and not s["guide"], f"h0={h0} href={back_href} {s}")
     pg.screenshot(path=f"{OUT}/flow-region-after-back.png")
@@ -83,14 +89,14 @@ with sync_playwright() as p:
     pg = fresh(p, "#/guide")
     s = state(pg)
     check("E direct link shows guide", s["guide"] and not s["mapShown"], s)
-    pg.click(".gd-top .gd-back"); pg.wait_for_timeout(800)
+    pg.click(".gd-top .gd-back"); settle(pg)
     s = state(pg)
     check("E Back to map goes to homepage", not s["guide"] and s["mapShown"] and s["hash"] == "#/", s)
     pg.close()
 
     # F. Logo from the guide goes home
     pg = fresh(p, "#/guide")
-    pg.click("nav .logo"); pg.wait_for_timeout(800)
+    pg.click("nav .logo"); settle(pg)
     s = state(pg)
     check("F logo closes guide and goes home", not s["guide"] and s["mapShown"], s)
     pg.close()

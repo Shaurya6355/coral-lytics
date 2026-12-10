@@ -160,8 +160,8 @@ export function showGuide(prevHash) {
   $('#guide-h').focus({ preventScroll: true });
 }
 
-// Returns true if the guide was open.
-export function hideGuide() {
+// Returns true if the guide was open. restore=false leaves the page at the top.
+export function hideGuide(restore = true) {
   const g = $('#guide');
   if (g.hidden) return false;
   g.hidden = true;
@@ -171,7 +171,7 @@ export function hideGuide() {
   document.title = 'Coral-lytics: coral bleaching by eco-region';
   // Put the page back where it was. Again after Learn More re-measures its
   // scroll effects (about 120 ms), since that can shift the layout.
-  const y = fromScroll, put = () => scrollTo({ top: y, behavior: 'instant' });
+  const y = restore ? fromScroll : 0, put = () => scrollTo({ top: y, behavior: 'instant' });
   requestAnimationFrame(() => { if (state.map) state.map.resize(); put(); });
   setTimeout(put, 200);
   return true;
