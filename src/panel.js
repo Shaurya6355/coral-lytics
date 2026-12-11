@@ -5,6 +5,7 @@ import { state } from './state.js';
 import { DOTC, CLS, MON, monthSamples, avg, monthLabel, dominantClass } from './data.js';
 import { dailyAnomaly, storedDaily, loadRegionDaily, NOAA_START } from './noaa.js';
 import { markSelected } from './map.js';
+import { tempRange, heatMeter, turStrip } from './panelviz.js';
 
 const $ = s => document.querySelector(s);
 let onChangeCb = null;
@@ -195,8 +196,17 @@ function drawDrawer(list, k) {
   const lab = surveyLabel(cur);
   h += `<h2>${lab.name}${lab.sid ? ` <small>(${lab.sid})</small>` : ''}</h2><div class="sev"><i class="dot" style="background:${DOTC[c]}"></i>${CLS[c]}</div><div class="sub">${monthLabel(state.ym)}</div>`;
   h += `<div class="sec"><h3>Sea temperature vs normal</h3><div id="chart30">${loadingChart(true)}</div><div class="cap2">Normal is NOAA's long-term average temperature for each calendar month at this spot (baseline 1985 to 1990 and 1993), estimated for each day from the monthly averages.</div>`;
-  h += `<table class="kt"><tr><td>This survey month vs normal</td><td>${sgc(ssta)}</td></tr><tr><td>Warmest week on record here</td><td>${sgc(avg(sample.map(i => T.smax[i])))}</td></tr><tr><td>Coldest week on record here</td><td>${sgc(avg(sample.map(i => T.smin[i])))}</td></tr><tr><td>Heat stress</td><td>${dhw == null ? 'n/a' : dhw.toFixed(1) + ' °C-weeks'}</td></tr></table>${alert ? `<div class="cap2">${alert}.</div>` : ''}<details class="how"><summary>How are these measured?</summary><div class="cap2">The three temperature rows come from the survey dataset (NOAA CoRTAD). Each one is a weekly sea temperature minus that spot's weekly normal. Records cover 1982 to 2019. The chart above uses NOAA Coral Reef Watch daily data, so its normal is slightly different.</div></details></div>`;
-  h += `<div class="dh">Details</div><dl class="dl"><dt>Exposure:</dt><dd>${common(T.expT, T.exp, sample) || 'Not recorded'}</dd><dt>Depth:</dt><dd>${fmtDepth(depth) || 'Not recorded'}</dd><dt class="tip">Turbidity:<span class="info" tabindex="0" aria-label="About turbidity" aria-describedby="turpop">i<span class="pop" id="turpop" role="tooltip">How fast light fades as it goes down into the water. Higher means murkier water. It is measured for blue-green light (Kd490, in m⁻¹). It uses a 100 km buffer around the site.</span></span></dt><dd>${tur == null ? 'Not recorded' : `${tur.toFixed(3)} m⁻¹`}</dd><dt>Bleaching comments:</dt><dd>${comments.length ? comments.join('; ') : 'None recorded'}</dd></dl>`;
+  // The three temperature numbers share one scale, so they share one chart;
+  // heat stress is a meter against NOAA's alert levels (src/panelviz.js).
+  // If a value is missing, the old table row is shown instead.
+  const smax = avg(sample.map(i => T.smax[i])), smin = avg(sample.map(i => T.smin[i]));
+  const range = tempRange(smin, ssta, smax), meter = heatMeter(dhw);
+  h += range ? `<h4 class="pvh">This survey month, against the record here</h4>${range}`
+    : `<table class="kt"><tr><td>This survey month vs normal</td><td>${sgc(ssta)}</td></tr><tr><td>Warmest week on record here</td><td>${sgc(smax)}</td></tr><tr><td>Coldest week on record here</td><td>${sgc(smin)}</td></tr></table>`;
+  h += meter ? `<h4 class="pvh">Heat stress</h4>${meter}`
+    : `<table class="kt"><tr><td>Heat stress</td><td>n/a</td></tr></table>${alert ? `<div class="cap2">${alert}.</div>` : ''}`;
+  h += `<details class="how"><summary>How are these measured?</summary><div class="cap2">The three temperature rows come from the survey dataset (NOAA CoRTAD). Each one is a weekly sea temperature minus that spot's weekly normal. Records cover 1982 to 2019. The chart above uses NOAA Coral Reef Watch daily data, so its normal is slightly different.</div></details></div>`;
+  h += `<div class="dh">Details</div><dl class="dl"><dt>Exposure:</dt><dd>${common(T.expT, T.exp, sample) || 'Not recorded'}</dd><dt>Depth:</dt><dd>${fmtDepth(depth) || 'Not recorded'}</dd><dt class="tip">Turbidity:<span class="info" tabindex="0" aria-label="About turbidity" aria-describedby="turpop">i<span class="pop" id="turpop" role="tooltip">How fast light fades as it goes down into the water. Higher means murkier water. It is measured for blue-green light (Kd490, in m⁻¹). It uses a 100 km buffer around the site.</span></span></dt><dd>${tur == null ? 'Not recorded' : `${tur.toFixed(3)} m⁻¹`}</dd>${tur == null ? '' : `<dd class="pv-full">${turStrip(tur)}</dd>`}<dt>Bleaching comments:</dt><dd>${comments.length ? comments.join('; ') : 'None recorded'}</dd></dl>`;
   h += `<div class="sec"><div class="sub">Survey source: ${sc.label}</div><div class="srcrow"><span class="chip">reported values</span><button class="btn" id="copyc" aria-live="polite">Copy citation</button></div></div>`;
   $('#dbody').innerHTML = h;
 

@@ -7,7 +7,7 @@ import { GUIDE_HTML } from './guide.js';
 export const APP_HTML = `
 <nav aria-label="Coral-lytics">
   <a class="logo" href="#/" aria-label="Coral-lytics home">Coral-lytics</a>
-  <div class="links"><a id="guide-link" href="#/guide">How to read the map</a><a id="cite-link" role="button" tabindex="0">Citations</a></div>
+  <div class="links"><a id="guide-link" href="#/guide"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1v.3"/><circle cx="8" cy="11.4" r=".35" fill="currentColor"/></svg>How to read the map</a><a id="cite-link" role="button" tabindex="0"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5h7.5L13 5v8.5H3z"/><path d="M5.5 7h5M5.5 9.5h5"/></svg>Citations</a></div>
 </nav>
 <h1 class="sr">Explore coral bleaching surveys and ocean temperature by eco-region</h1>
 <div class="app global" id="app">
