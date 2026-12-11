@@ -24,21 +24,19 @@
 .gd-hint{margin:clamp(20px,3vh,32px) 0 0;font-size:15px;font-weight:600;color:#000;display:flex;align-items:center;gap:8px}
 .gd-hint::before{content:'';width:8px;height:8px;border-radius:50%;background:#000;flex:none}
 
-/* steps: buttons, one always selected */
+/* steps: one is current; only Previous and Next change it */
 .gd-steps{list-style:none;margin:12px 0 0 -14px;padding:0;display:grid;gap:4px;max-width:36em}
-.gd-step{display:grid;grid-template-columns:28px 1fr;gap:16px;align-items:start;width:100%;margin:0;padding:12px 14px;border:0;border-radius:14px;background:transparent;font:inherit;font-size:clamp(16px,1.12vw,19px);line-height:1.42;text-align:left;color:#5E5E5E;cursor:pointer;transition:background-color .2s ease,color .2s ease}
-.gd-step:hover{background:#F5F5F5;color:#000}
-.gd-step[aria-pressed="true"]{background:#EFEFEF;color:#000}
-.gd-step:focus-visible{outline:2px solid #000;outline-offset:2px}
+.gd-step{display:grid;grid-template-columns:28px 1fr;gap:16px;align-items:start;padding:12px 14px;border-radius:14px;font-size:clamp(16px,1.12vw,19px);line-height:1.42;color:#5E5E5E;transition:background-color .3s ease,color .3s ease}
+.gd-step.on{background:#EFEFEF;color:#000}
 .gd-n{width:28px;height:28px;margin-top:-1px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1;transition:background-color .2s ease,color .2s ease}
-.gd-step[aria-pressed="true"] .gd-n{background:#000;border-color:#000;color:#fff}
+.gd-step.on .gd-n{background:#000;border-color:#000;color:#fff}
 
 .gd-nav{display:flex;align-items:center;gap:16px;margin-top:18px}
 .gd-nav button{min-height:40px;padding:0 18px;border:1.5px solid #000;border-radius:999px;background:#fff;color:#000;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .gd-nav button:hover:not(:disabled){background:#000;color:#fff}
 .gd-nav button:disabled{opacity:.3;cursor:default}
 .gd-nav button:focus-visible{outline:2px solid #000;outline-offset:3px}
-.gd-count{font-size:15px;color:#6B6B6B;min-width:3.5em;text-align:center;font-variant-numeric:tabular-nums}
+.gd-count{font-size:15px;color:#6B6B6B;min-width:6em;text-align:center;font-variant-numeric:tabular-nums}
 
 .gd-fig svg{width:100%;height:auto;max-height:calc(100vh - 160px);display:block;overflow:visible}
 .gd-svg .d-t{font-size:16px;fill:#0A0A0A}
@@ -47,7 +45,7 @@
 .gd-svg .grp-n{font-size:20px;font-weight:700;fill:#fff}
 .gd-svg .bd circle{fill:#fff;stroke:#0A0A0A;stroke-width:2}
 .gd-svg .bd text{font-size:15px;font-weight:700;fill:#0A0A0A}
-.gd-svg .p,.gd-svg .bd{transition:opacity .3s ease;cursor:pointer}
+.gd-svg .p,.gd-svg .bd{transition:opacity .3s ease}
 .gd-svg .bd circle{transition:fill .3s ease}
 .gd-svg .bd text{transition:fill .3s ease}
 /* the selected step's part stays sharp, the rest fades but stays readable */

@@ -116,25 +116,25 @@ with sync_playwright() as p:
     check("G Shift+Tab from heading lands on Back to map", f == "Back to map", f)
     pg.close()
 
-    # H. Step-through: every way to select a step
+    # H. Step-through: only Previous and Next change the step
     pg = fresh(p, "#/guide")
-    sel = lambda: pg.evaluate("[...document.querySelectorAll('.gd-world .gd-step')].findIndex(b=>b.getAttribute('aria-pressed')==='true')+1")
+    sel = lambda: pg.evaluate("[...document.querySelectorAll('.gd-world .gd-step')].findIndex(li=>li.classList.contains('on'))+1")
     hi = lambda: pg.evaluate("document.querySelector('.gd-world-svg').dataset.hi")
     check("H starts on step 1, diagram matches", sel() == 1 and hi() == "1", (sel(), hi()))
     check("H Previous disabled on step 1", pg.is_disabled(".gd-world .gd-prev"))
-    pg.click(".gd-world .gd-step[data-k='3']"); check("H click selects step 3", sel() == 3 and hi() == "3")
-    pg.click(".gd-world .gd-next"); check("H Next goes to 4", sel() == 4 and pg.inner_text(".gd-world .gd-count") == "4 of 5")
-    pg.focus(".gd-world .gd-step[data-k='4']"); pg.keyboard.press("ArrowDown")
-    check("H arrow key moves to 5 and focus follows", sel() == 5 and pg.evaluate("document.activeElement.dataset.k") == "5")
-    check("H Next disabled on last step", pg.is_disabled(".gd-world .gd-next"))
-    pg.click(".gd-world-svg .bd[data-k='2']"); check("H clicking diagram marker 2 selects step 2", sel() == 2)
-    pg.hover(".gd-world .gd-step[data-k='4']"); check("H mouse hover selects step 4", sel() == 4)
-    pg.close()
-    pg = fresh(p, "#/guide", 390, 844)
-    pg.screenshot(path=f"{OUT}/390-guide.png")
-    pg.tap(".gd-world .gd-step[data-k='3']") if False else pg.click(".gd-world .gd-step[data-k='3']")
-    pg.wait_for_timeout(300); pg.screenshot(path=f"{OUT}/390-guide-step3.png")
-    check("H phone: diagram stays in view after choosing step 3", pg.evaluate("document.querySelector('.gd-world .gd-fig').getBoundingClientRect().top") < 200)
+    check("H current step marked for screen readers", pg.get_attribute(".gd-world .gd-step.on", "aria-current") == "step")
+    pg.hover(".gd-world .gd-step[data-k='4']"); pg.wait_for_timeout(200)
+    check("H hovering a step does not change it", sel() == 1)
+    pg.click(".gd-world .gd-step[data-k='3']"); pg.wait_for_timeout(200)
+    check("H clicking a step does not change it", sel() == 1)
+    pg.click(".gd-world-svg .bd[data-k='2']", force=True); pg.wait_for_timeout(200)
+    check("H clicking a diagram marker does not change it", sel() == 1)
+    pg.click(".gd-world .gd-next"); check("H Next goes to step 2", sel() == 2 and hi() == "2" and pg.inner_text(".gd-world .gd-count") == "Step 2 of 5")
+    for _ in range(3): pg.click(".gd-world .gd-next")
+    check("H Next reaches step 5 and is then disabled", sel() == 5 and pg.is_disabled(".gd-world .gd-next"))
+    pg.click(".gd-world .gd-prev"); check("H Previous goes back to step 4", sel() == 4 and hi() == "4")
+    pg.mouse.move(5, 5); pg.wait_for_timeout(500)  # let the highlight finish fading in
+    pg.screenshot(path=f"{OUT}/1440-guide-step4.png")
     pg.close()
     # Phone: tapping Next repeatedly, the button never leaves the screen
     pg = b.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
@@ -146,9 +146,30 @@ with sync_playwright() as p:
         bb = pg.locator(".gd-world .gd-next").bounding_box()
         ok = ok and 0 <= bb["y"] and bb["y"] + bb["height"] <= 844
         pg.touchscreen.tap(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2); pg.wait_for_timeout(900)
-    vis = pg.evaluate("""() => { const s = document.querySelector('.gd-world .gd-step[aria-pressed=true]').getBoundingClientRect(),
+    vis = pg.evaluate("""() => { const s = document.querySelector('.gd-world .gd-step.on').getBoundingClientRect(),
       f = document.querySelector('.gd-world .gd-fig').getBoundingClientRect(); return s.top >= f.bottom - 2 && s.bottom <= innerHeight }""")
-    check("H phone: four Next taps reach step 5, Next always on screen, step visible", ok and vis and pg.inner_text(".gd-world .gd-count") == "5 of 5")
+    check("H phone: four Next taps reach step 5, Next always on screen, step visible", ok and vis and pg.inner_text(".gd-world .gd-count") == "Step 5 of 5")
+    pg.close()
+
+    # R. Learn More animations replay after visiting a region or the guide
+    pg = fresh(p)
+    op = lambda sel: float(pg.evaluate(f"getComputedStyle(document.querySelector('{sel}')).opacity"))
+    TX = ".sc-data .tx"
+    check("R before scrolling, a lower paragraph is hidden, waiting to animate", op(TX) < 0.05, op(TX))
+    pg.evaluate(f"document.querySelector('{TX}').scrollIntoView({{block:'center'}})"); pg.wait_for_timeout(1800)
+    check("R scrolling to it plays its animation", op(TX) > 0.95, op(TX))
+    pg.evaluate("scrollTo(0,0)"); pg.wait_for_timeout(400)
+    pg.evaluate("[...document.querySelectorAll('.rb')].sort((a,b)=>b.offsetWidth-a.offsetWidth)[0].click()"); settle(pg)
+    pg.click("#zworld"); settle(pg); pg.wait_for_timeout(400)
+    check("R back from a region, it is rewound", op(TX) < 0.05, op(TX))
+    pg.evaluate(f"document.querySelector('{TX}').scrollIntoView({{block:'center'}})"); pg.wait_for_timeout(1800)
+    check("R and plays again when scrolled to", op(TX) > 0.95, op(TX))
+    # From the last screen to the guide and back: the page returns to the same
+    # spot, and what is on screen animates in again straight away.
+    pg.evaluate("document.querySelector('.sc-go').scrollIntoView()"); pg.wait_for_timeout(1800)
+    bb = pg.locator(".go-2").bounding_box(); pg.mouse.click(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2); settle(pg)
+    pg.go_back(); settle(pg); pg.wait_for_timeout(1500)
+    check("R back from the guide, the on-screen text has animated in again", op(".sc-go .tx") > 0.95, op(".sc-go .tx"))
     pg.close()
 
     # Screens: guide at three widths, hover state, Learn More scenes

@@ -18,7 +18,7 @@ export const GUIDE_HTML = `
   <div class="gd-text">
    <h1 class="gd-h" id="guide-h" tabindex="-1">How to read the map</h1>
    <p class="gd-eg">A real example: South Ryukyu Islands, Japan, in 2016.</p>
-   <p class="gd-hint">Point to a step, or tap it, to see it on the diagram.</p>
+   <p class="gd-hint">Use Previous and Next to go through the steps.</p>
    <ol class="gd-steps" data-for="world">
     <li data-k="1"><b>The bubble.</b> Each bubble is one eco-region: a stretch of ocean with similar reefs.</li>
     <li data-k="2"><b>The number.</b> How many bleaching surveys were done there in the chosen year. Here, 70.</li>
@@ -35,7 +35,7 @@ export const GUIDE_HTML = `
   <div class="gd-text">
    <h2 class="gd-h2" id="guide-h2">Inside an <span class="nw">eco-region</span></h2>
    <p class="gd-eg">Click a bubble, or search for a place, to open its eco-region.</p>
-   <p class="gd-hint">Point to a step, or tap it, to see it on the diagram.</p>
+   <p class="gd-hint">Use Previous and Next to go through the steps.</p>
    <ol class="gd-steps" data-for="region">
     <li data-k="1"><b>The dots.</b> Each dot is a survey site. Its colour is the bleaching level found there: None, Mild, Moderate or Severe. Click a dot to see its details.</li>
     <li data-k="2"><b>Grouped sites.</b> Nearby sites are grouped into one circle with a number. The colour shows the worst.</li>
@@ -169,6 +169,8 @@ export function hideGuide(restore = true) {
   const link = $('#guide-link');
   link.classList.remove('on'); link.removeAttribute('aria-current');
   document.title = 'Coral-lytics: coral bleaching by eco-region';
+  // Back on the homepage (unless the guide was opened over a region).
+  if (state.mode === 'global') dispatchEvent(new Event('coral:home'));
   // Put the page back where it was. Again after Learn More re-measures its
   // scroll effects (about 120 ms), since that can shift the layout.
   const y = restore ? fromScroll : 0, put = () => scrollTo({ top: y, behavior: 'instant' });
@@ -193,53 +195,39 @@ export function initGuide() {
   $$('.gd-sec').forEach(bindSteps);
 }
 
-// Step-through: one step is always selected (step 1 to start). Its part of the
-// diagram stays sharp and the rest fades. Select by hovering, clicking or
-// tapping a step, with the arrow keys, with Previous and Next, or by clicking
-// a numbered marker on the diagram.
+// Step-through: one step is shown at a time (step 1 to start), and only the
+// Previous and Next buttons move between them. The current step is highlighted
+// in the list and its part of the diagram stays sharp while the rest fades.
 function bindSteps(sec) {
   const svg = $('svg', sec), ol = $('.gd-steps', sec);
   const lis = $$('li', ol), n = lis.length;
-  // Each step becomes a button holding its number and text.
-  const btns = lis.map(li => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'gd-step'; b.dataset.k = li.dataset.k;
-    b.innerHTML = `<span class="gd-n" aria-hidden="true">${li.dataset.k}</span><span class="gd-t">${li.innerHTML}</span>`;
-    li.replaceChildren(b);
-    return b;
+  // Each step gets its number shown in a circle.
+  lis.forEach(li => {
+    li.className = 'gd-step';
+    li.innerHTML = `<span class="gd-n" aria-hidden="true">${li.dataset.k}</span><span class="gd-t">${li.innerHTML}</span>`;
   });
   const prev = $('.gd-prev', sec), next = $('.gd-next', sec), count = $('.gd-count', sec);
   let cur = 1;
-  const select = (k, focus = false, reveal = false) => {
+  const select = (k, reveal = false) => {
     cur = Math.max(1, Math.min(n, +k));
     svg.dataset.hi = cur;
-    btns.forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === cur)));
-    count.textContent = `${cur} of ${n}`;
+    lis.forEach(li => {
+      const on = +li.dataset.k === cur;
+      li.classList.toggle('on', on);
+      if (on) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    count.textContent = `Step ${cur} of ${n}`;
     prev.disabled = cur === 1; next.disabled = cur === n;
-    if (focus) btns[cur - 1].focus({ preventScroll: true });
-    // Keep the chosen step in view (on phones, below the pinned diagram).
-    if (focus || reveal) btns[cur - 1].scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    // Keep the current step in view (on phones, below the pinned diagram).
+    if (reveal) lis[cur - 1].scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   };
-  btns.forEach(b => {
-    b.addEventListener('click', () => select(b.dataset.k));
-    b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') select(b.dataset.k); });
-    b.addEventListener('focus', () => select(b.dataset.k));
-  });
-  ol.addEventListener('keydown', e => {
-    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-    if (d) { e.preventDefault(); select(cur + d, true); }
-    if (e.key === 'Home') { e.preventDefault(); select(1, true); }
-    if (e.key === 'End') { e.preventDefault(); select(n, true); }
-  });
-  prev.addEventListener('click', () => select(cur - 1, false, true));
-  next.addEventListener('click', () => select(cur + 1, false, true));
+  prev.addEventListener('click', () => select(cur - 1, true));
+  next.addEventListener('click', () => select(cur + 1, true));
   // Phones: Previous and Next live in the pinned panel with the diagram, so
   // they never scroll out of reach. Wider screens: under the list.
   const nav = $('.gd-nav', sec), fig = $('.gd-fig', sec), home = nav.parentElement;
   const narrow = matchMedia('(max-width: 899px)');
   const place = () => { if (narrow.matches) fig.append(nav); else home.append(nav); };
   narrow.addEventListener('change', place); place();
-  // Clicking a part or marker on the diagram selects its step too.
-  svg.addEventListener('click', e => { const g = e.target.closest('[data-k]'); if (g) select(g.dataset.k); });
   select(1);
 }

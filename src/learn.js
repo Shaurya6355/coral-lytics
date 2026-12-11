@@ -141,25 +141,33 @@ function splitWords(h) {
   walk(h);
 }
 
+// Every Learn More animation, so they can be rewound when the visitor comes
+// back to the homepage and played again as they scroll (see replay()).
+const anims = [];
+
 function motion() {
   const root = $('#learn');
   root.classList.add('anim');
+  // Each one plays when its element scrolls into view. Scrolling back up does
+  // not reverse it; only coming back to the homepage resets it.
+  const st = (trigger, start) => ({ trigger, start, toggleActions: 'play none none none' });
 
   $$('.hl', root).forEach(h => {
     splitWords(h);
-    gsap.from($$('.wi', h), {
+    anims.push(gsap.from($$('.wi', h), {
       yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.06,
-      scrollTrigger: { trigger: h, start: 'top 85%', once: true },
-    });
+      scrollTrigger: st(h, 'top 85%'),
+    }));
   });
-  $$('.tx, .go-row, .lm-src, .cmp-fig figcaption', root).forEach(p => gsap.from(p, {
+  $$('.tx, .go-row, .lm-src, .cmp-fig figcaption', root).forEach(p => anims.push(gsap.from(p, {
     y: 32, autoAlpha: 0, duration: 1, ease: 'power3.out', delay: 0.15,
-    scrollTrigger: { trigger: p, start: 'top 94%', once: true },
-  }));
+    scrollTrigger: st(p, 'top 94%'),
+  })));
 
   // Photo wipes: the mask opens from the left while the image settles.
   $$('.wipe', root).forEach(el => {
-    const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 80%', once: true } });
+    const tl = gsap.timeline({ scrollTrigger: st(el, 'top 80%') });
+    anims.push(tl);
     tl.fromTo(el, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.4, ease: 'expo.inOut' });
     const inner = $$('img', el);
     if (inner.length) tl.from(inner, { scale: 1.18, duration: 1.8, ease: 'expo.out' }, 0.1);
@@ -168,6 +176,26 @@ function motion() {
   // The section is hidden in region mode, so measure again when it reappears.
   let rt;
   new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => ScrollTrigger.refresh(), 120); }).observe(root);
+
+  // Back on the homepage (from a region or the How to read the map page):
+  // rewind everything so the text and photos animate in again on scroll.
+  addEventListener('coral:home', replay);
+}
+
+let replayTimer = null;
+function replay() {
+  clearTimeout(replayTimer);
+  // Wait for the section to be shown and measured again (the ResizeObserver above).
+  replayTimer = setTimeout(() => {
+    ScrollTrigger.refresh();
+    anims.forEach(a => {
+      a.pause(0);
+      // Anything already on screen or scrolled past plays straight away;
+      // the rest waits for its element to scroll into view.
+      const t = a.scrollTrigger;
+      if (t && scrollY >= t.start) a.play(0);
+    });
+  }, 180);
 }
 
 export function initLearn() {

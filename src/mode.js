@@ -34,12 +34,15 @@ export function applyModeToMap() {
 
 export function setMode(m) {
   const a = $('#app');
+  const back = m === 'global' && state.mode === 'region';
   a.classList.toggle('global', m === 'global');
   a.classList.toggle('region', m === 'region');
   state.mode = m;
   applyModeToMap();
   const learn = $('#learn');
   if (learn) learn.style.display = m === 'global' ? '' : 'none';
+  // Tell the homepage it is being shown again, so Learn More replays its animations.
+  if (back) dispatchEvent(new Event('coral:home'));
   if (state.ready) requestAnimationFrame(() => {
     state.map.resize();
     if (m === 'region') drawTimeline();
