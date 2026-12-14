@@ -5,6 +5,8 @@ import { state } from './state.js';
 import { DOTC, CLS, MON, monthSamples, avg, monthLabel, dominantClass } from './data.js';
 import { dailyAnomaly, storedDaily, loadRegionDaily, NOAA_START } from './noaa.js';
 import { markSelected } from './map.js';
+import { tempRange, heatMeter, heatVerdict, heatPlain } from './panelviz.js';
+import { VS_NORMAL, NORMAL_DEF } from './words.js';
 
 const $ = s => document.querySelector(s);
 let onChangeCb = null;
@@ -57,7 +59,7 @@ const isoOf = dt => dt.toISOString().slice(0, 10);
 const addDays = (dt, n) => new Date(dt.getTime() + n * 86400000);
 
 function chartSVG(days, surveyISO) {
-  const W = 340, L = 34, Rt = 8, n = days.length, x = i => L + i * (W - L - Rt) / (n - 1), RED = '#BF573A', BLU = '#0C5EBE';
+  const W = 340, L = 44, Rt = 8, n = days.length, x = i => L + i * (W - L - Rt) / (n - 1), RED = '#BF573A', BLU = '#0C5EBE';
   const an = days.map(p => p.ssta_c), lo = Math.min(0, Math.floor(Math.min(...an))), hi = Math.max(1, Math.ceil(Math.max(...an)));
   const T0 = 16, TH = 110, yT = v => T0 + TH - (v - lo) / (hi - lo) * TH, AX = T0 + TH + 4;
   let sv = days.findIndex(p => p.date === surveyISO);
@@ -66,7 +68,7 @@ function chartSVG(days, surveyISO) {
   const line = an.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + yT(v).toFixed(1)).join('');
   const area = `M${x(0)} ${yT(0)}${an.map((v, i) => 'L' + x(i).toFixed(1) + ' ' + yT(v).toFixed(1)).join('')}L${x(n - 1)} ${yT(0)}Z`;
   let s = `<svg viewBox="0 0 ${W} ${AX + 24}" role="img" aria-label="Daily sea temperature compared with normal, 30 days before and after the survey"><defs><clipPath id="cu"><rect x="${L}" y="${T0 - 4}" width="${W}" height="${yT(0) - T0 + 4}"/></clipPath><clipPath id="cd"><rect x="${L}" y="${yT(0)}" width="${W}" height="${TH}"/></clipPath></defs>`;
-  for (let v = lo; v <= hi; v++) s += `<line x1="${L}" x2="${W - Rt}" y1="${yT(v)}" y2="${yT(v)}" stroke="${v === 0 ? '#0A0A0A' : '#E3E8ED'}"/><text x="${L - 5}" y="${yT(v) + 3.5}" font-size="10" fill="#3d4650" text-anchor="end">${v > 0 ? '+' + v : v}</text>`;
+  for (let v = lo; v <= hi; v++) s += `<line x1="${L}" x2="${W - Rt}" y1="${yT(v)}" y2="${yT(v)}" stroke="${v === 0 ? '#0A0A0A' : '#E3E8ED'}"/><text x="${L - 5}" y="${yT(v) + 3.5}" font-size="10" fill="#3d4650" text-anchor="end">${v === 0 ? 'normal' : (v > 0 ? '+' : '−') + Math.abs(v)}</text>`;
   s += `<path d="${area}" fill="${RED}" opacity=".3" clip-path="url(#cu)"/><path d="${area}" fill="${BLU}" opacity=".3" clip-path="url(#cd)"/><path d="${line}" fill="none" stroke="#0A0A0A" stroke-width="1.8" stroke-linejoin="round"/>`;
   if (sv >= 0) s += `<line x1="${xs}" x2="${xs}" y1="${T0 - 4}" y2="${AX}" stroke="#0A0A0A" stroke-dasharray="3 3"/><circle cx="${xs}" cy="${yT(an[sv])}" r="4" fill="#0A0A0A"/><text x="${xs + 6}" y="${T0 + 4}" font-size="10" font-weight="700">Survey</text>`;
   const tickIdx = [0, Math.round(sIdx / 2), sIdx, sIdx + Math.round((n - 1 - sIdx) / 2), n - 1];
@@ -188,14 +190,23 @@ function drawDrawer(list, k) {
   const arrR = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2l5 5-5 5"/></svg>';
   const tur = avg(sample.map(i => T.tur[i]));
   const ssta = avg(sample.map(i => v.ssta[i])), dhw = avg(sample.map(i => v.dhw[i]));
-  const alert = dhw == null ? '' : dhw >= 8 ? 'Severe bleaching likely (NOAA)' : dhw >= 4 ? 'Bleaching likely (NOAA)' : 'Below NOAA bleaching alert levels';
+  const alert = dhw == null ? '' : heatVerdict(dhw);
   const opt = list.map((e, q) => { const dp = fmtDepth(avg(e.rows.map(i => v.depth[i]))); return `<li role="option" aria-selected="${q === k}" data-q="${q}" class="${q === k ? 'cur' : ''}"><i class="dot" style="background:${DOTC[e.cls]}"></i><span>${labelText(surveyLabel(e))}<span class="lmeta">${CLS[e.cls]}${dp ? `, ${dp}` : ''}</span></span></li>`; }).join('');
 
   let h = `<div class="pn"><button class="nbtn" id="kprev" aria-label="Previous survey" ${n > 1 ? '' : 'disabled'}>${arrL}</button><div class="dd"><button id="ddb" class="ddb" aria-haspopup="listbox" aria-expanded="false" ${n > 1 ? '' : 'disabled'}>${n > 1 ? `Survey ${k + 1} of ${n}` : '1 survey at this location'}<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4l4 4 4-4"/></svg></button><ul id="ddl" class="ddl" role="listbox" aria-label="Surveys at this location" hidden>${opt}</ul></div><button class="nbtn" id="knext" aria-label="Next survey" ${n > 1 ? '' : 'disabled'}>${arrR}</button></div>`;
   const lab = surveyLabel(cur);
   h += `<h2>${lab.name}${lab.sid ? ` <small>(${lab.sid})</small>` : ''}</h2><div class="sev"><i class="dot" style="background:${DOTC[c]}"></i>${CLS[c]}</div><div class="sub">${monthLabel(state.ym)}</div>`;
-  h += `<div class="sec"><h3>Sea temperature vs normal</h3><div id="chart30">${loadingChart(true)}</div><div class="cap2">Normal is NOAA's long-term average temperature for each calendar month at this spot (baseline 1985 to 1990 and 1993), estimated for each day from the monthly averages.</div>`;
-  h += `<table class="kt"><tr><td>This survey month vs normal</td><td>${sgc(ssta)}</td></tr><tr><td>Warmest week on record here</td><td>${sgc(avg(sample.map(i => T.smax[i])))}</td></tr><tr><td>Coldest week on record here</td><td>${sgc(avg(sample.map(i => T.smin[i])))}</td></tr><tr><td>Heat stress</td><td>${dhw == null ? 'n/a' : dhw.toFixed(1) + ' °C-weeks'}</td></tr></table>${alert ? `<div class="cap2">${alert}.</div>` : ''}<details class="how"><summary>How are these measured?</summary><div class="cap2">The three temperature rows come from the survey dataset (NOAA CoRTAD). Each one is a weekly sea temperature minus that spot's weekly normal. Records cover 1982 to 2019. The chart above uses NOAA Coral Reef Watch daily data, so its normal is slightly different.</div></details></div>`;
+  h += `<div class="sec"><h3>${VS_NORMAL}</h3><div class="h3s">Daily, in °C, a month either side of the survey</div><div id="chart30">${loadingChart(true)}</div><div class="cap2">${NORMAL_DEF}</div>`;
+  // The three temperature numbers share one scale, so they share one chart;
+  // heat stress is a meter against NOAA's alert levels (src/panelviz.js).
+  // If a value is missing, the old table row is shown instead.
+  const smax = avg(sample.map(i => T.smax[i])), smin = avg(sample.map(i => T.smin[i]));
+  const range = tempRange(smin, ssta, smax), meter = heatMeter(dhw);
+  h += range ? `<section class="pvbox"><h4 class="pvh">This survey vs the record here<span class="info" tabindex="0" aria-label="About the coldest and warmest weeks" aria-describedby="rngpop">i<span class="pop" id="rngpop" role="tooltip"><b>Same measure, longer view</b>This is ${VS_NORMAL.toLowerCase()} again. ${NORMAL_DEF} The two ends are the coldest and warmest single weeks at this spot from 1982 to 2019, at any time of year.</span></span></h4>${range}</section>`
+    : `<table class="kt"><tr><td>This survey</td><td>${sgc(ssta)}</td></tr><tr><td>Warmest week on record here</td><td>${sgc(smax)}</td></tr><tr><td>Coldest week on record here</td><td>${sgc(smin)}</td></tr></table>`;
+  h += meter ? `<section class="pvbox"><h4 class="pvh">Heat stress<span class="info" tabindex="0" aria-label="About heat stress" aria-describedby="dhwpop">i<span class="pop" id="dhwpop" role="tooltip"><b>A different measure</b>Heat stress is not compared with normal. It only counts water at least 1 °C hotter than the usual summer high (the warmest month of the year here, on average). It adds that heat up over the 12 weeks before the survey. 1 week at 1 °C above the summer high adds 1. NOAA expects bleaching from 4 and severe bleaching from 8.</span></span></h4><div class="hv"><span class="vd">${heatVerdict(dhw)}</span><span class="hn"><b>${dhw.toFixed(1)}</b> °C-weeks</span></div><p class="hplain">${heatPlain(dhw)}</p>${meter}</section>`
+    : `<table class="kt"><tr><td>Heat stress</td><td>n/a</td></tr></table>${alert ? `<div class="cap2">${alert}.</div>` : ''}`;
+  h += `<details class="how"><summary>How are these measured?</summary><div class="cap2">Both temperature charts compare the sea with normal. The daily chart and the map use NOAA Coral Reef Watch. The record highs and lows, and heat stress, come with the survey data (NOAA CoRTAD). The two sources work out normal from slightly different years, so a value can differ by a little.</div></details></div>`;
   h += `<div class="dh">Details</div><dl class="dl"><dt>Exposure:</dt><dd>${common(T.expT, T.exp, sample) || 'Not recorded'}</dd><dt>Depth:</dt><dd>${fmtDepth(depth) || 'Not recorded'}</dd><dt class="tip">Turbidity:<span class="info" tabindex="0" aria-label="About turbidity" aria-describedby="turpop">i<span class="pop" id="turpop" role="tooltip">How fast light fades as it goes down into the water. Higher means murkier water. It is measured for blue-green light (Kd490, in m⁻¹). It uses a 100 km buffer around the site.</span></span></dt><dd>${tur == null ? 'Not recorded' : `${tur.toFixed(3)} m⁻¹`}</dd><dt>Bleaching comments:</dt><dd>${comments.length ? comments.join('; ') : 'None recorded'}</dd></dl>`;
   h += `<div class="sec"><div class="sub">Survey source: ${sc.label}</div><div class="srcrow"><span class="chip">reported values</span><button class="btn" id="copyc" aria-live="polite">Copy citation</button></div></div>`;
   $('#dbody').innerHTML = h;

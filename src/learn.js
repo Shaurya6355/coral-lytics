@@ -199,6 +199,9 @@ function replay() {
 }
 
 export function initLearn() {
+  // The Learn More button bounces gently until the visitor starts scrolling.
+  const onScroll = () => document.body.classList.toggle('scrolled', scrollY > 40);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
   drawSources();
   bindCompare();
   bindCta();

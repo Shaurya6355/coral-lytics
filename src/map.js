@@ -21,6 +21,26 @@ export function initMap(container) {
       center: [-150, 8], zoom: 1.6, attributionControl: false, renderWorldCopies: false, dragRotate: false, pitchWithRotate: false, fadeDuration: 0,
     });
     state.map = map;
+    // Keep the map from being dragged or zoomed out into empty white space above
+    // the Arctic or below Antarctica. Zoom flights are left alone.
+    const LAT_N = 78, LAT_S = -66;
+    const keepInside = () => {
+      const h = map.getContainer().clientHeight, c = map.getCenter().lng;
+      const top = map.project([c, LAT_N]).y, bot = map.project([c, LAT_S]).y;
+      if (top > 1 && bot < h - 1) map.easeTo({ zoom: map.getZoom() + Math.log2(h / (bot - top)) + .01, duration: 250 });
+      else if (top > 1) map.panBy([0, top], { duration: 250 });
+      else if (bot < h - 1) map.panBy([0, bot - h], { duration: 250 });
+    };
+    // Skip the zoom flights between the world and a region.
+    let keepT;
+    const later = () => {
+      clearTimeout(keepT);
+      keepT = setTimeout(() => {
+        if (map.isMoving() || document.querySelector('.app.leaving,.app.entering')) return later();
+        keepInside();
+      }, 120);
+    };
+    map.on('moveend', later);
     map.on('load', () => {
       map.addSource('temp', { type: 'geojson', data: EMPTY });
       map.addSource('land', { type: 'geojson', data: state.LAND });
@@ -104,8 +124,45 @@ export function clearBBox() { state.map.getSource('bbox') && state.map.getSource
 let tempTimer = null, tempToken = 0;
 const monthCache = new Map();
 
-function cellFeature(lo, la, h, v) {
-  return { type: 'Feature', properties: { c: balance(v) }, geometry: { type: 'Polygon', coordinates: [[[lo - h, la - h], [lo + h, la - h], [lo + h, la + h], [lo - h, la + h], [lo - h, la - h]]] } };
+function rectFeature(w, s, e, n, v) {
+  return { type: 'Feature', properties: { c: balance(v) }, geometry: { type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] } };
+}
+
+// Turns scattered satellite cells into a gapless grid that covers the box
+// exactly. NOAA has no value over land or right at the coast, so empty cells
+// copy the average of their filled neighbours, spreading outward until the box
+// is full. The land layer sits above the temperature layer, so cells that end up
+// under land are hidden. Returns rectangles [w, s, e, n, value], clipped to the box.
+function fillBox(cells, d, [bw, bs, be, bn]) {
+  if (!cells.length) return [];
+  const [lo0, la0] = cells[0], ix = lo => Math.round((lo - lo0) / d), iy = la => Math.round((la - la0) / d);
+  const i0 = Math.floor((bw - lo0) / d + .5), i1 = Math.ceil((be - lo0) / d - .5);
+  const j0 = Math.floor((bs - la0) / d + .5), j1 = Math.ceil((bn - la0) / d - .5);
+  const W = i1 - i0 + 1, H = j1 - j0 + 1;
+  if (W < 1 || H < 1 || W * H > 90000) return cells.map(([lo, la, v]) => [lo - d / 2, la - d / 2, lo + d / 2, la + d / 2, v]);
+  const g = new Array(W * H).fill(null);
+  for (const [lo, la, v] of cells) { const i = ix(lo) - i0, j = iy(la) - j0; if (i >= 0 && i < W && j >= 0 && j < H) g[j * W + i] = v; }
+  let left = g.reduce((n, v) => n + (v == null), 0);
+  while (left && left < g.length) {
+    const nxt = g.slice();
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      if (g[j * W + i] != null) continue;
+      let sum = 0, n = 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const a = i + di, b = j + dj; if (a < 0 || a >= W || b < 0 || b >= H) continue;
+        const v = g[b * W + a]; if (v != null) { sum += v; n++; }
+      }
+      if (n) { nxt[j * W + i] = sum / n; left--; }
+    }
+    for (let k = 0; k < g.length; k++) g[k] = nxt[k];
+  }
+  const out = [];
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const v = g[j * W + i]; if (v == null) continue;
+    const cx = lo0 + (i + i0) * d, cy = la0 + (j + j0) * d;
+    out.push([Math.max(cx - d / 2, bw), Math.max(cy - d / 2, bs), Math.min(cx + d / 2, be), Math.min(cy + d / 2, bn), v]);
+  }
+  return out;
 }
 
 function requestBoxes(reg) {
@@ -126,7 +183,10 @@ function fetchMonthCells(reg, y, m) {
     for (const box of boxes) {
       const stride = (box[2] - box[0]) > 30 ? 10 : 5, cellDeg = stride * .05;
       const cells = await monthAnomaly(box, y, m);
-      for (const [lo, la, v] of cells) { let lon = lo; if (reg.lon360 && lon < 0) lon += 360; out.push([lon, la, v, cellDeg]); }
+      for (const [w, s, e, n, v] of fillBox(cells, cellDeg, box)) {
+        const off = reg.lon360 && w < 0 ? 360 : 0;
+        out.push([w + off, s, e + off, n, v]);
+      }
     }
     return out;
   })();
@@ -136,7 +196,7 @@ function fetchMonthCells(reg, y, m) {
 }
 
 function setTempFeatures(cells) {
-  const f = cells.map(([lo, la, v, cellDeg]) => cellFeature(lo, la, cellDeg / 2, v));
+  const f = cells.map(([w, s, e, n, v]) => rectFeature(w, s, e, n, v));
   state.map.getSource('temp').setData({ type: 'FeatureCollection', features: f });
 }
 
@@ -148,9 +208,9 @@ export function drawTemp() {
     clearTimeout(tempTimer);
     const key = `2005-${String(m).padStart(2, '0')}`, g = state.SSTA.ssta[key];
     if (!g) { src.setData(EMPTY); return; }
-    const h = state.SSTA.cell_deg / 2, f = [];
-    state.SSTA.lats.forEach((la, r) => state.SSTA.lons.forEach((lo, c) => { const v = g[r][c]; if (v == null) return; f.push(cellFeature(lo, la, h, v)); }));
-    src.setData({ type: 'FeatureCollection', features: f });
+    const raw = [];
+    state.SSTA.lats.forEach((la, r) => state.SSTA.lons.forEach((lo, c) => { const v = g[r][c]; if (v != null) raw.push([lo, la, v]); }));
+    setTempFeatures(fillBox(raw, state.SSTA.cell_deg, lonBoxLocal(reg)));
     return;
   }
   if (y < 1985 || (y === 1985 && m < 4)) { clearTimeout(tempTimer); src.setData(EMPTY); return; }

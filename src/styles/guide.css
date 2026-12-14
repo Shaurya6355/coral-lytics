@@ -26,7 +26,9 @@
 
 /* steps: one is current; only Previous and Next change it */
 .gd-steps{list-style:none;margin:12px 0 0 -14px;padding:0;display:grid;gap:4px;max-width:36em}
-.gd-step{display:grid;grid-template-columns:28px 1fr;gap:16px;align-items:start;padding:12px 14px;border-radius:14px;font-size:clamp(16px,1.12vw,19px);line-height:1.42;color:#5E5E5E;transition:background-color .3s ease,color .3s ease}
+.gd-step{border-radius:14px;color:#5E5E5E;transition:background-color .3s ease,color .3s ease}
+.gd-sb{display:grid;grid-template-columns:28px 1fr;gap:16px;align-items:start;width:100%;margin:0;padding:12px 14px;border:0;border-radius:14px;background:none;font:inherit;font-size:clamp(16px,1.12vw,19px);line-height:1.42;text-align:left;color:inherit;cursor:pointer}
+.gd-sb:focus-visible{outline:2px solid #000;outline-offset:2px}
 .gd-step.on{background:#EFEFEF;color:#000}
 .gd-n{width:28px;height:28px;margin-top:-1px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1;transition:background-color .2s ease,color .2s ease}
 .gd-step.on .gd-n{background:#000;border-color:#000;color:#fff}
@@ -76,3 +78,7 @@
 @media (prefers-reduced-motion:reduce){
   .gd-svg .p,.gd-svg .bd,.gd-svg .bd circle,.gd-svg .bd text,.gd-step,.gd-n,.gd-go{transition:none}
 }
+
+/* the plain-language line under each diagram */
+.gd-say{margin:10px 0 0;min-height:2.6em;font-size:clamp(18px,1.4vw,24px);font-weight:700;letter-spacing:-.015em;line-height:1.25;text-align:center;color:#000}
+@media (max-width:899px){.gd-say{font-size:16px;min-height:2.4em;margin-top:4px}}

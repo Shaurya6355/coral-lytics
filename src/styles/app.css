@@ -262,3 +262,68 @@ body.glass .eyebrow,body.glass .legend h4,body.glass .rampl,body.glass .gnote{co
  .app.region .time{animation:vin .7s var(--ease) .12s both}
  .app.region .drawer{animation:vside .7s var(--ease) .08s both}
 }
+
+/* Survey panel charts (src/panelviz.js) */
+.pvbox{margin:12px 0 0;padding:12px 14px 10px;border:1px solid var(--hair);border-radius:12px;background:#F6F8FA}
+.pvh{display:flex;align-items:center;gap:7px;margin:0 0 2px;font-size:12.5px;font-weight:650;color:var(--ink)}
+.pvh .info{flex:none}
+.pv{margin:0}
+.pv svg{width:100%;height:auto;display:block;overflow:visible}
+.pv .pv-s{font-size:11.5px;fill:#5C6670;font-weight:500}
+.pv .pv-v{font-size:13px;fill:#0A0A0A;font-weight:700}
+.pv .pv-zero{stroke:#0A0A0A;stroke-width:1.5}
+.pv .pv-end{fill:#fff;stroke:#0A0A0A;stroke-width:1.5}
+.pv .pv-mark{fill:#0A0A0A}
+.pv .pv-track{fill:#ECF0F4}
+.pv .pv-heat{fill:var(--warm-fill)}
+.pv .pv-tick{stroke:#0A0A0A;stroke-width:1.5}
+.pv .pv-axis{stroke:#9AA3AC;stroke-width:1.5}
+.pv .pv-ring{fill:#fff;stroke:#0A0A0A;stroke-width:2.5}
+
+/* Top bar: two plain text links in full ink. Hover tints them like the other
+   controls; the current page keeps the black underline. */
+nav .links{gap:6px}
+nav .links a{display:inline-flex;align-items:center;height:34px;padding:0 12px;border:0;border-radius:8px;color:var(--ink);font-size:14px;font-weight:600;position:relative;transition:background-color .15s ease}
+nav .links a:hover{background:var(--band)}
+nav .links a.on::after{content:'';position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:1px;background:var(--ink)}
+nav .links a:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+
+/* Learn More: a small line of text just above the year bar, with an arrow
+   that dips gently until the visitor scrolls. */
+.pbar{bottom:16px}
+.pbar .learnmore{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:3px 6px;border:0;background:none;box-shadow:none;height:auto;font:600 12.5px/1.2 'Inter Tight',sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap;text-shadow:0 0 6px #fff,0 0 2px #fff}
+.pbar .learnmore:hover{text-decoration:underline;text-underline-offset:3px}
+.pbar .learnmore:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+@keyframes nudge{0%,60%,100%{translate:0 0}30%{translate:0 3px}}
+@media (prefers-reduced-motion:no-preference){
+ .pbar .learnmore svg{animation:nudge 1.8s ease-in-out infinite}
+ body.scrolled .pbar .learnmore svg,.pbar .learnmore:hover svg{animation:none}
+}
+
+/* Info pop-ups in the left cards open in front of the cards below them. */
+.fl .fc{position:relative}
+.fl .legend{left:auto;bottom:auto}
+.fl .fc:has(.info:hover),.fl .fc:has(.info:focus),.fl .fc:has(.info.show){z-index:40}
+
+/* Survey panel: bigger headings, more room between sections */
+.sec{margin-top:30px}
+.sec h3,.sec h3{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:8px}
+#dbody .cap2{font-size:13px;line-height:1.45}
+.pvbox{margin:22px 0 0;padding:16px 16px 12px}
+.pvh{font-size:15px;font-weight:700;margin:0 0 10px}
+.pv .pv-s{font-size:12.5px}
+.pv .pv-v{font-size:14px}
+.info .pop b{display:block;margin-bottom:3px;font-size:12.5px}
+.dh{margin-top:30px;font-size:15px}
+.how{margin-top:14px}.how summary{font-size:13px}
+.pvbox{position:relative}
+.pvh .info{position:static}
+.pvh .info .pop{left:10px;right:10px;top:44px;width:auto}
+/* Chart subtitles and the heat stress readout (verdict first, number second) */
+.h3s{font-size:13px;color:#3d4650;margin:-4px 0 8px}
+.hv{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0 0 4px}
+.hv .vd{font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.hv .hn{font-size:13px;color:#3d4650}.hv .hn b{font-size:13px;font-weight:700;color:var(--ink)}
+.hplain{margin:0 0 6px;font-size:13px;line-height:1.45;color:#2c333a}
+
+

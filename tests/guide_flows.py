@@ -116,7 +116,7 @@ with sync_playwright() as p:
     check("G Shift+Tab from heading lands on Back to map", f == "Back to map", f)
     pg.close()
 
-    # H. Step-through: only Previous and Next change the step
+    # H. Step-through: Previous/Next and clicking a step change it; hover does not
     pg = fresh(p, "#/guide")
     sel = lambda: pg.evaluate("[...document.querySelectorAll('.gd-world .gd-step')].findIndex(li=>li.classList.contains('on'))+1")
     hi = lambda: pg.evaluate("document.querySelector('.gd-world-svg').dataset.hi")
@@ -125,13 +125,25 @@ with sync_playwright() as p:
     check("H current step marked for screen readers", pg.get_attribute(".gd-world .gd-step.on", "aria-current") == "step")
     pg.hover(".gd-world .gd-step[data-k='4']"); pg.wait_for_timeout(200)
     check("H hovering a step does not change it", sel() == 1)
-    pg.click(".gd-world .gd-step[data-k='3']"); pg.wait_for_timeout(200)
-    check("H clicking a step does not change it", sel() == 1)
+    say = lambda: pg.inner_text(".gd-world .gd-say")
+    check("H a plain line sums up step 1", "One bubble" in say(), say())
     pg.click(".gd-world-svg .bd[data-k='2']", force=True); pg.wait_for_timeout(200)
     check("H clicking a diagram marker does not change it", sel() == 1)
-    pg.click(".gd-world .gd-next"); check("H Next goes to step 2", sel() == 2 and hi() == "2" and pg.inner_text(".gd-world .gd-count") == "Step 2 of 5")
+    pg.click(".gd-world .gd-next"); pg.wait_for_timeout(150)
+    n_mid = pg.text_content(".gd-world-svg .num")
+    check("H Next goes to step 2", sel() == 2 and hi() == "2" and pg.inner_text(".gd-world .gd-count") == "Step 2 of 5")
+    check("H step 2 counts the number up to 70", n_mid != "70" and int(n_mid) < 70, n_mid)
+    pg.wait_for_timeout(1400)
+    check("H and ends on 70", pg.text_content(".gd-world-svg .num") == "70")
+    check("H the plain line follows the step", "70 = surveys" in say(), say())
+    pg.click(".gd-world .gd-step[data-k='1'] button"); pg.wait_for_timeout(200)
+    check("H clicking a step jumps to it", sel() == 1 and hi() == "1")
+    pg.click(".gd-world .gd-next")
     for _ in range(3): pg.click(".gd-world .gd-next")
     check("H Next reaches step 5 and is then disabled", sel() == 5 and pg.is_disabled(".gd-world .gd-next"))
+    pg.wait_for_timeout(1500)
+    check("H other steps' parts stay faded after their animations (bubble on step 5)",
+          pg.evaluate("s => getComputedStyle(document.querySelector(s)).opacity", '.gd-world-svg .p[data-k="1"]') == "0.2")
     pg.click(".gd-world .gd-prev"); check("H Previous goes back to step 4", sel() == 4 and hi() == "4")
     pg.mouse.move(5, 5); pg.wait_for_timeout(500)  # let the highlight finish fading in
     pg.screenshot(path=f"{OUT}/1440-guide-step4.png")
