@@ -21,12 +21,12 @@ export function tempRange(lo, mid, hi) {
   const stops = Array.from({ length: 13 }, (_, i) => { const v = a + (b - a) * i / 12; return `<stop offset="${i / 12}" stop-color="${rampAt(v)}"/>`; }).join('');
   const xm = x(mid), x0 = x(0);
   const anchor = xm < 70 ? 'start' : xm > W - 70 ? 'end' : 'middle';
-  return `<figure class="pv" aria-label="At this survey the sea was ${sgn(mid)} against normal. The coldest week on record here was ${sgn(lo)} and the warmest was ${sgn(hi)}.">
+  return `<figure class="pv" aria-label="At this survey the sea was ${sgn(mid)} against the average. The coldest week on record here was ${sgn(lo)} and the warmest was ${sgn(hi)}.">
 <svg viewBox="0 0 ${W} 92" aria-hidden="true">
  <defs><linearGradient id="${id}">${stops}</linearGradient></defs>
  <rect x="${L}" y="${y - 5}" width="${R - L}" height="10" rx="5" fill="url(#${id})"/>
  <line x1="${x0}" x2="${x0}" y1="${y - 11}" y2="${y + 11}" class="pv-zero"/>
- <text x="${x0}" y="${y + 26}" text-anchor="middle" class="pv-s">normal</text>
+ <text x="${x0}" y="${y + 26}" text-anchor="middle" class="pv-s">average</text>
  <circle cx="${x(lo)}" cy="${y}" r="3.5" class="pv-end"/><circle cx="${x(hi)}" cy="${y}" r="3.5" class="pv-end"/>
  <text x="${L}" y="${y + 26}" class="pv-s">coldest week</text><text x="${L}" y="${y + 41}" class="pv-v">${sgn(lo)}</text>
  <text x="${R}" y="${y + 26}" text-anchor="end" class="pv-s">warmest week</text><text x="${R}" y="${y + 41}" text-anchor="end" class="pv-v">${sgn(hi)}</text>

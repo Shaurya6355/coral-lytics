@@ -88,8 +88,12 @@ with sync_playwright() as p:
     pg.mouse.move(5, 300)
 
     # Hover: a single survey dot grows and gets a black outline (map feature state).
-    # Zoom in on St Croix first, as a person would, so sites show singly.
-    pg.evaluate("(() => { const S = APP.D.sites, i = S.id.indexOf(8554); APP.map.jumpTo({ center: [S.lon[i], S.lat[i]], zoom: 10 }); })()")
+    # Centre on a dot that holds a single survey (circles hold more than one).
+    # Oct 2005 here has repeat surveys everywhere, so step back month by month
+    # until a single-survey dot exists.
+    pg.evaluate("""(() => { const k0 = APP.ym; for (let k = k0; k > k0 - 120; k--) { APP.setMonth(k); if (APP.groups.some(g => g.n === 1)) break; } })()""")
+    pg.wait_for_timeout(800)
+    pg.evaluate("(() => { const g = APP.groups.find(g => g.n === 1); APP.map.jumpTo({ center: [g.lon, g.lat], zoom: APP.map.getZoom() + 1 }); })()")
     pg.wait_for_timeout(1500)
     pt = pg.evaluate("""(() => { const m = APP.map, f = m.queryRenderedFeatures({ layers: ['cur'] })[0];
       if (!f) return null; const p = m.project(f.geometry.coordinates), r = m.getContainer().getBoundingClientRect();

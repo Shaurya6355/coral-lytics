@@ -39,8 +39,8 @@ export const GUIDE_HTML = `
    <p class="gd-eg">Click a bubble, or search for a place, to open its eco-region.</p>
    <p class="gd-hint">Use Previous and Next, or click a step, to go through them.</p>
    <ol class="gd-steps" data-for="region">
-    <li data-k="1"><b>The dots.</b> Each dot is a survey site. Its colour is the bleaching level found there: None, Mild, Moderate or Severe. Click a dot to see its details.</li>
-    <li data-k="2"><b>Grouped sites.</b> Nearby sites are grouped into one circle with a number. The colour shows the worst.</li>
+    <li data-k="1"><b>The dots.</b> Each dot is one survey. Its colour is the bleaching level found there: None, Mild, Moderate or Severe. Click a dot to see its details.</li>
+    <li data-k="2"><b>Grouped surveys.</b> Nearby surveys are grouped into one circle. The number is how many surveys it holds. The colour shows the worst.</li>
     <li data-k="3"><b>${VS_NORMAL}.</b> How far the sea was from normal, averaged over the month. ${NORMAL_DEF} ${COLOURS}</li>
     <li data-k="4"><b>The timeline.</b> It shows surveys per month. Drag the frame to choose the years. Click a month to see its surveys.</li>
    </ol>
@@ -202,7 +202,7 @@ export function initGuide() {
 // A short plain-language line for each step, shown under the diagram.
 const SAY = {
   world: ['One bubble = one stretch of ocean with similar reefs.', '70 = surveys done there in 2016.', 'Black = most surveys found Severe bleaching.', 'Bigger bubble = more surveys that year.', 'One bar per year. Dark part = severe surveys.'],
-  region: ['Each dot is a survey site, coloured by what it found.', 'Nearby sites join into one circle with a number.', 'Red sea = warmer than normal. Blue = cooler.', 'Drag the frame to pick years. Click a month.'],
+  region: ['Each dot is one survey, coloured by what it found.', 'Nearby surveys join into one circle. Number = surveys.', 'Red sea = warmer than normal. Blue = cooler.', 'Drag the frame to pick years. Click a month.'],
 };
 
 // Each step plays a short animation of its part of the diagram, ending in the

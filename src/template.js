@@ -39,7 +39,7 @@ export const APP_HTML = `
     <div class="it"><i class="dot" style="background:var(--d1)"></i>Mild</div>
     <div class="it"><i class="dot" style="background:var(--d2)"></i>Moderate</div>
     <div class="it"><i class="dot" style="background:var(--d3)"></i>Severe</div>
-    <div class="grpnote"><span class="cl" style="width:22px;height:22px;background:var(--d3);color:#fff;font-size:10px">3</span>Nearby sites grouped. Colour shows the worst.</div>
+    <div class="grpnote"><span class="cl" style="width:22px;height:22px;background:var(--d3);color:#fff;font-size:10px">3</span>Nearby surveys grouped. Number = surveys. Colour shows the worst.</div>
     <hr>
     <div class="chk" id="chkAll" role="checkbox" aria-checked="false" tabindex="0"><i></i>Show all surveys for this eco-region</div>
    </div>
