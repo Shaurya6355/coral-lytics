@@ -277,11 +277,13 @@ export function regroup() {
   }
   state.groups = cs.map(c => ({
     members: c.m, sites: c.m.flatMap(o => o.sites), cls: Math.max(...c.m.map(o => o.cls)),
-    n: c.m.reduce((a, o) => a + o.ix.length, 0),
+    // Count surveys (Sample IDs), not sites, to match the panel and the homepage.
+    n: new Set(c.m.flatMap(o => o.ix.map(i => state.D.samples.sid[i]))).size,
     lon: c.m.reduce((a, o) => a + o.lon, 0) / c.m.length, lat: c.m.reduce((a, o) => a + o.lat, 0) / c.m.length,
     x: c.x, y: c.y,
   }));
-  const singles = state.groups.filter(g => g.sites.length === 1), multi = state.groups.filter(g => g.sites.length > 1);
+  // A dot is one survey. Anything holding more than one survey is a numbered circle.
+  const singles = state.groups.filter(g => g.n === 1), multi = state.groups.filter(g => g.n > 1);
   // Dot ids change when sites regroup, so drop any hover left on the old ones.
   hovered = null; state.map.removeFeatureState({ source: 'cur' });
   state.map.getSource('cur').setData({
@@ -289,10 +291,10 @@ export function regroup() {
     features: singles.map((g, i) => ({ type: 'Feature', id: i, properties: { c: DOTC[g.cls], k: g.cls, gi: state.groups.indexOf(g) }, geometry: { type: 'Point', coordinates: [g.lon, g.lat] } })),
   });
   multi.forEach(g => {
-    const el = document.createElement('div'), s = clusterSize(g.sites.length);
+    const el = document.createElement('div'), s = clusterSize(g.n);
     el.className = 'cl';
     el.style.cssText = `width:${s}px;height:${s}px;background:${DOTC[g.cls]};color:${g.cls >= 2 ? '#fff' : '#0A0A0A'}`;
-    el.textContent = g.sites.length;
+    el.textContent = g.n;
     el.onclick = ev => { ev.stopPropagation(); handlers.onGroupClick && handlers.onGroupClick(g); };
     const m = new maplibregl.Marker({ element: el }).setLngLat([g.lon, g.lat]).addTo(state.map);
     state.markers.push({ m, el, cl: true, z0: -1, z1: 99 });
@@ -313,7 +315,7 @@ export function markSelected() {
   if (!g) return;
   const el = document.createElement('div');
   el.className = 'selring';
-  const s = (g.sites.length > 1 ? clusterSize(g.sites.length) : dotSize(state.map.getZoom())) + 12;
+  const s = (g.n > 1 ? clusterSize(g.n) : dotSize(state.map.getZoom())) + 12;
   el.style.width = el.style.height = `${s}px`;
   ring = new maplibregl.Marker({ element: el }).setLngLat([g.lon, g.lat]).addTo(state.map);
 }
