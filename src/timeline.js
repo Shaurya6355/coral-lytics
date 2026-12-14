@@ -33,7 +33,7 @@ export function drawTimeline() {
   for (let y = Math.ceil(A / 12 / 5) * 5; y <= B / 12; y += 5) out.push(`<text x="${nx(y * 12)}" y="${NY + NH + 12}" font-size="11" fill="#5C6670" text-anchor="middle">${y}</text>`);
   // detail
   const Wn = win[1] - win[0] + 1, dx = k => L + (k - win[0]) / Wn * wdt, bw = wdt / Wn, TY = 74;
-  out.push(`<text x="0" y="${TY + 14}" font-size="13" font-weight="600">Temp. vs normal</text><text x="0" y="${TY + 29}" font-size="12" fill="#5C6670">at survey sites</text>`);
+  out.push(`<text x="0" y="${TY + 14}" font-size="13" font-weight="600">Temperature</text><text x="0" y="${TY + 29}" font-size="12" fill="#5C6670">vs normal, at sites</text>`);
   out.push(`<rect x="${L}" y="${TY}" width="${wdt}" height="16" fill="#fff"/>`);
   for (let k = win[0]; k <= win[1]; k++) { const s = ss.get(k); if (s != null) out.push(`<rect x="${dx(k).toFixed(1)}" y="${TY}" width="${Math.max(bw, 1).toFixed(2)}" height="16" fill="${balance(s)}"/>`); }
   const BY = TY + 26, BH = 56;

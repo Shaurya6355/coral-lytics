@@ -2,6 +2,7 @@
 // the homepage legend and the end of Learn More. "Back to map" returns to the
 // exact view the visitor came from (homepage or a region), and so does the
 // browser's Back button. The map stays alive underneath, just hidden.
+import { VS_NORMAL, NORMAL_DEF, COLOURS } from './words.js';
 import { state } from './state.js';
 import { DOTC } from './data.js';
 import { gsap } from 'gsap';
@@ -40,7 +41,7 @@ export const GUIDE_HTML = `
    <ol class="gd-steps" data-for="region">
     <li data-k="1"><b>The dots.</b> Each dot is a survey site. Its colour is the bleaching level found there: None, Mild, Moderate or Severe. Click a dot to see its details.</li>
     <li data-k="2"><b>Grouped sites.</b> Nearby sites are grouped into one circle with a number. The colour shows the worst.</li>
-    <li data-k="3"><b>Temperature vs normal.</b> How much warmer or cooler the sea surface is than normal for the time of year, as a monthly average from NOAA Coral Reef Watch. White is normal. Blue is cooler. Brown-red is warmer.</li>
+    <li data-k="3"><b>${VS_NORMAL}.</b> How far the sea was from normal, averaged over the month. ${NORMAL_DEF} ${COLOURS}</li>
     <li data-k="4"><b>The timeline.</b> It shows surveys per month. Drag the frame to choose the years. Click a month to see its surveys.</li>
    </ol>
    <div class="gd-nav"><button type="button" class="gd-prev">Previous</button><span class="gd-count" aria-live="polite"></span><button type="button" class="gd-next">Next</button></div>

@@ -3,11 +3,12 @@
 // are not part of v4). Filled in and wired up by main.js.
 import { LEARN_HTML } from './learn.js';
 import { GUIDE_HTML } from './guide.js';
+import { VS_NORMAL, NORMAL_DEF, COLOURS } from './words.js';
 
 export const APP_HTML = `
 <nav aria-label="Coral-lytics">
   <a class="logo" href="#/" aria-label="Coral-lytics home">Coral-lytics</a>
-  <div class="links"><a id="guide-link" href="#/guide"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6.6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1v.3"/><circle cx="8" cy="11.4" r=".35" fill="currentColor"/></svg>How to read the map</a><a id="cite-link" role="button" tabindex="0"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5h7.5L13 5v8.5H3z"/><path d="M5.5 7h5M5.5 9.5h5"/></svg>Citations</a></div>
+  <div class="links"><a id="guide-link" href="#/guide">How to read the map</a><a id="cite-link" role="button" tabindex="0">Citations</a></div>
 </nav>
 <h1 class="sr">Explore coral bleaching surveys and ocean temperature by eco-region</h1>
 <div class="app global" id="app">
@@ -29,7 +30,7 @@ export const APP_HTML = `
     <button class="back" id="back"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8.2"/><path d="M11.5 6.5L8 10l3.5 3.5"/></svg>Back to Global View</button>
    </div>
    <div class="fc tcard reg-only" id="tcard">
-    <div class="trow"><span class="l">Temperature vs normal <span class="info" id="tinfo" tabindex="0" aria-label="About this layer">i<span class="pop">How much warmer or cooler the sea surface is than normal for the time of year, as a monthly average from NOAA Coral Reef Watch. White is normal. Blue is cooler. Brown-red is warmer. Seasons are removed, so a hot summer only shows as warm if it beats a normal summer.</span></span></span><button class="switch" id="tTemp" role="switch" aria-checked="true" aria-label="Temperature layer"></button></div>
+    <div class="trow"><span class="l">${VS_NORMAL} <span class="info" id="tinfo" tabindex="0" aria-label="About this layer">i<span class="pop">How far the sea surface was from normal, averaged over the month (NOAA Coral Reef Watch). ${NORMAL_DEF} ${COLOURS} So a hot summer only shows as warm if it beats a usual summer.</span></span></span><button class="switch" id="tTemp" role="switch" aria-checked="true" aria-label="Temperature layer"></button></div>
     <div class="ramp" id="ramp"></div><div class="rampl"><span>-3 °C</span><span>normal</span><span>+3 °C</span></div>
    </div>
    <div class="fc legend reg-only" id="legend">
@@ -51,8 +52,7 @@ export const APP_HTML = `
    <div class="gnote">Number = surveys in that eco-region this year. Colour = most common bleaching class. Bubble size compares regions within this year. <a class="gnote-link" href="#/guide">How to read the map</a></div></div>
   <div class="pbar glob-only" id="pbar"><button class="play" id="play" aria-label="Play years"><svg viewBox="0 0 20 20"><path d="M4 2l14 8-14 8z"/></svg></button>
    <div class="pscr"><svg id="gsv" viewBox="0 0 1000 64" preserveAspectRatio="none" role="slider" aria-label="Year" tabindex="0"></svg><div class="pax" id="pax"></div></div>
-   <div class="yr" id="yr">2016</div></div>
-  <button class="learnmore glob-only" id="lm">Learn More<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l5 5 5-5"/></svg></button>
+   <div class="yr" id="yr">2016</div><button class="learnmore" id="lm" type="button">Scroll down to learn more<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 1.5v8M2.5 6.5L6 10l3.5-3.5"/></svg></button></div>
   <div id="status" class="reg-only" role="status"></div>
   <div class="rtop"><div class="mctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button class="txt reg-only" id="zreg">Region</button><button class="txt reg-only" id="zworld">World</button></div></div>
   <div id="tip"></div>

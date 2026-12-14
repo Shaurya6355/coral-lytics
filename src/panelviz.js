@@ -21,7 +21,7 @@ export function tempRange(lo, mid, hi) {
   const stops = Array.from({ length: 13 }, (_, i) => { const v = a + (b - a) * i / 12; return `<stop offset="${i / 12}" stop-color="${rampAt(v)}"/>`; }).join('');
   const xm = x(mid), x0 = x(0);
   const anchor = xm < 70 ? 'start' : xm > W - 70 ? 'end' : 'middle';
-  return `<figure class="pv" aria-label="This survey month was ${sgn(mid)} against normal. The coldest week on record here was ${sgn(lo)} and the warmest was ${sgn(hi)}.">
+  return `<figure class="pv" aria-label="At this survey the sea was ${sgn(mid)} against normal. The coldest week on record here was ${sgn(lo)} and the warmest was ${sgn(hi)}.">
 <svg viewBox="0 0 ${W} 92" aria-hidden="true">
  <defs><linearGradient id="${id}">${stops}</linearGradient></defs>
  <rect x="${L}" y="${y - 5}" width="${R - L}" height="10" rx="5" fill="url(#${id})"/>
@@ -31,44 +31,27 @@ export function tempRange(lo, mid, hi) {
  <text x="${L}" y="${y + 26}" class="pv-s">coldest week</text><text x="${L}" y="${y + 41}" class="pv-v">${sgn(lo)}</text>
  <text x="${R}" y="${y + 26}" text-anchor="end" class="pv-s">warmest week</text><text x="${R}" y="${y + 41}" text-anchor="end" class="pv-v">${sgn(hi)}</text>
  <path d="M${xm - 7},${y - 17} L${xm + 7},${y - 17} L${xm},${y - 8} Z" class="pv-mark"/>
- <text x="${xm}" y="${y - 23}" text-anchor="${anchor}" class="pv-v"><tspan class="pv-s">This survey month </tspan>${sgn(mid)}</text>
+ <text x="${xm}" y="${y - 23}" text-anchor="${anchor}" class="pv-v"><tspan class="pv-s">this survey </tspan>${sgn(mid)}</text>
 </svg></figure>`;
 }
 
-// 2. Heat stress as a meter against NOAA's alert levels (4 and 8 °C-weeks).
+// 2. Heat stress as a meter on NOAA's warning scale. Numbers sit above the
+// marks and plain words sit below, so nobody has to know what "8" means.
+// The number in everyday terms: N °C-weeks is the same as N weeks at 1 °C
+// above the usual summer high.
+export const heatPlain = dhw => dhw < 0.5 ? 'Little or no extra heat in the 12 weeks before the survey.'
+  : `About the same as ${Math.round(dhw)} week${Math.round(dhw) === 1 ? '' : 's'} at 1 °C above the usual summer high.`;
+export const heatVerdict = dhw => dhw >= 8 ? 'Severe bleaching likely' : dhw >= 4 ? 'Bleaching likely' : 'Low risk of bleaching';
 export function heatMeter(dhw) {
   if (dhw == null) return '';
-  const W = 320, L = 8, R = W - 8, y = 34, max = 12, x = v => L + Math.min(v, max) / max * (R - L);
-  const label = dhw >= 8 ? 'Severe bleaching likely' : dhw >= 4 ? 'Bleaching likely' : 'Below alert levels';
-  return `<figure class="pv" aria-label="Heat stress ${dhw.toFixed(1)} °C-weeks. ${label} (NOAA). NOAA's alert levels are 4 and 8 °C-weeks.">
-<svg viewBox="0 0 ${W} 70" aria-hidden="true">
- <text x="${L}" y="14" class="pv-v">${dhw.toFixed(1)}<tspan class="pv-s"> °C-weeks</tspan></text>
- <text x="${R}" y="14" text-anchor="end" class="pv-s">${label} (NOAA)</text>
- <rect x="${L}" y="${y - 5}" width="${R - L}" height="10" rx="5" class="pv-track"/>
- <rect x="${L}" y="${y - 5}" width="${Math.max(10, x(dhw) - L)}" height="10" rx="5" class="pv-heat"/>
- ${[4, 8].map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="${y - 9}" y2="${y + 9}" class="pv-tick"/><text x="${x(t)}" y="${y + 24}" text-anchor="middle" class="pv-s">${t}${t === 4 ? ' risk' : ' likely'}</text>`).join('')}
- <text x="${L}" y="${y + 24}" class="pv-s">0</text><text x="${R}" y="${y + 24}" text-anchor="end" class="pv-s">${max}+</text>
+  const W = 320, L = 8, R = W - 8, y = 40, max = 12, x = v => L + Math.min(v, max) / max * (R - L);
+  const zones = [[0, 4, 'Low risk'], [4, 8, 'Bleaching likely'], [8, 12, 'Severe bleaching']];
+  return `<figure class="pv" aria-label="Heat stress ${dhw.toFixed(1)} degree-weeks. ${heatVerdict(dhw)}. Under 4 is low risk, 4 to 8 bleaching is likely, 8 or more severe bleaching is likely.">
+<svg viewBox="0 0 ${W} 74" aria-hidden="true">
+ <rect x="${L}" y="${y - 6}" width="${R - L}" height="12" rx="6" class="pv-track"/>
+ <rect x="${L}" y="${y - 6}" width="${Math.max(12, x(dhw) - L)}" height="12" rx="6" class="pv-heat"/>
+ ${[4, 8].map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="${y - 11}" y2="${y + 11}" class="pv-tick"/>`).join('')}
+ ${[[0, 'start', L], [4, 'middle', x(4)], [8, 'middle', x(8)], [12, 'end', R]].map(([t, a, px]) => `<text x="${px}" y="${y - 17}" text-anchor="${a}" class="pv-v">${t}${t === 12 ? '+' : ''}</text>`).join('')}
+ ${zones.map(([a, b, t]) => `<text x="${(x(a) + x(b)) / 2}" y="${y + 29}" text-anchor="middle" class="pv-s">${t}</text>`).join('')}
 </svg></figure>`;
-}
-
-// 3. Turbidity against every survey in the database: where this one sits
-// between the clearest and the murkiest water.
-let turSorted = null;
-function turRank(v) {
-  if (!turSorted) turSorted = Float64Array.from(state.DT.tur.filter(t => t != null)).sort();
-  let lo = 0, hi = turSorted.length;
-  while (lo < hi) { const m = (lo + hi) >> 1; if (turSorted[m] < v) lo = m + 1; else hi = m; }
-  return lo / turSorted.length;
-}
-export function turStrip(tur) {
-  if (tur == null || !state.DT || !state.DT.tur) return '';
-  const p = turRank(tur), pct = Math.round(p * 100);
-  const W = 320, L = 10, R = W - 10, y = 16, x = L + p * (R - L);
-  const words = pct >= 50 ? `Murkier than ${pct} out of 100 surveys` : `Clearer than ${100 - pct} out of 100 surveys`;
-  return `<figure class="pv pv-tur" aria-label="${words} in the database.">
-<svg viewBox="0 0 ${W} 40" aria-hidden="true">
- <line x1="${L}" x2="${R}" y1="${y}" y2="${y}" class="pv-axis"/>
- <circle cx="${x}" cy="${y}" r="6" class="pv-ring"/>
- <text x="${L}" y="${y + 20}" class="pv-s">clearest</text><text x="${R}" y="${y + 20}" text-anchor="end" class="pv-s">murkiest</text>
-</svg><figcaption>${words} in the database.</figcaption></figure>`;
 }
